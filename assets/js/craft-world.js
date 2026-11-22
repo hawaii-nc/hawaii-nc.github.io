@@ -56,7 +56,7 @@ function paint(now,dt){
   if(world)g.drawImage(world,v.ox,v.oy,WORLD_W*s,WORLD_H*s);
   // Nathan at the workshop door; waves every few seconds
   const av=IMG[(waveT>0&&Math.sin(t*9)>-.3)?"avatar-wave.png":"avatar.png"];
-  if(av){const k=s*1.5*Z,x=v.ox+HOME.x*s-8*k,y=v.oy+HOME.y*s-32*k+Math.sin(t*2)*.6;g.fillStyle="rgba(0,0,0,.25)";g.fillRect(x+2*k,y+31*k,12*k,2*k);g.drawImage(av,x,y,16*k,32*k)}
+  if(av){const k=s*1.5*Z,x=v.ox+HOME.x*s-8*k,base=v.oy+HOME.y*s+Math.sin(t*2)*.6;g.fillStyle="rgba(0,0,0,.25)";g.fillRect(x+2*k,base-k,12*k,2*k);g.drawImage(av,x,base-av.height*k,16*k,av.height*k)}
   // XP orbs drifting up around the workshop
   for(const o of orbs){const a=Math.max(0,Math.min(1,o.l*2));g.fillStyle=`rgba(${Math.round(150+80*Math.sin(t*6+o.ph))},255,40,${a.toFixed(2)})`;
     const x=v.ox+o.x*s,y=v.oy+o.y*s;g.fillRect(x-3,y-3,6,6);g.fillStyle=`rgba(40,90,0,${(a*.8).toFixed(2)})`;g.fillRect(x-3,y+3,6,2)}

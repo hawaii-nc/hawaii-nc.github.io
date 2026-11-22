@@ -2534,6 +2534,17 @@ document.querySelectorAll('svg[data-web="corner"]').forEach(svg=>{
   function measure(){
     W=hero.clientWidth;H=hero.clientHeight;layer.setAttribute("viewBox",`0 0 ${W} ${H}`);
     const m=W<861;ax=W*(m?.8:.92);L=m?74:205;scale=m?.66:.8;
+    // never hang onto the photo or its comic-cover badge: use the open sky beside it, or stop above it
+    const ph=hero.querySelector(".photo");
+    if(!m&&ph&&ph.offsetParent){
+      // layout boxes (offsets ignore the photo's entrance animation and tilt)
+      const box=el=>{let x=0,y=0,e=el;while(e&&e!==hero){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return e?{l:x,t:y,r:x+el.offsetWidth}:null};
+      let r=null;
+      for(const el of [ph,...ph.querySelectorAll(".sp-cover")]){const b=el.offsetWidth&&box(el);if(!b)continue;
+        r=r?{l:Math.min(r.l,b.l),r:Math.max(r.r,b.r),t:Math.min(r.t,b.t)}:b}
+      if(r){const right=W-r.r,top=r.t;
+        if(right>=110){ax=W-right/2;L=205}else{L=Math.max(64,Math.min(205,top-66))}}
+    }
   }
   function draw(){
     px=ax+l*Math.sin(th);py=l*Math.cos(th);
@@ -2563,6 +2574,7 @@ document.querySelectorAll('svg[data-web="corner"]').forEach(svg=>{
     if(running)requestAnimationFrame(frame);
   }
   measure();
+  addEventListener("load",measure);document.addEventListener("skinchange",()=>setTimeout(measure,60));
   let lastW=innerWidth;addEventListener("resize",()=>{if(innerWidth!==lastW||hero.clientHeight!==H){lastW=innerWidth;measure()}});
   if(REDUCE){l=L;th=0;draw();return}
   // only swings while the hero is on screen and the Spider-Man theme is on

@@ -436,7 +436,7 @@ const CRAFT={
     walkers(s.mobs,dt,W);
     for(const m of s.mobs){const sp=MC_S[m.k],y=s.surf(m.x+6)-sp.height+((Math.sin(t*8+m.x)>.6)?-1:0);put(g,sp,m.x,y,m.v<0)}
     const n=s.nate;if(s.wave>0)s.wave-=dt;else{n.x+=n.v*dt;if(n.x<4||n.x>W-20)n.v=-n.v;if(Math.random()<dt*.12)s.wave=1.8}
-    const av=MCAV[s.wave>0&&Math.sin(t*9)>-.3?1:0];if(av.complete)g.drawImage(av,n.x|0,s.surf(n.x+8)-32+((s.wave<=0&&(t*6|0)%2)?-1:0));
+    const av=MCAV[s.wave>0&&Math.sin(t*9)>-.3?1:0];if(av.complete)g.drawImage(av,n.x|0,s.surf(n.x+8)-av.height+((s.wave<=0&&(t*6|0)%2)?-1:0));
   }},
   /* map: the Mojave at Edwards, a runway, cacti, a tumbleweed, and the RAAR drone docking overhead */
   mojave:{h:112,px:2,build(W,H,R){
@@ -493,7 +493,7 @@ const CRAFT={
     for(const[x,y]of s.wins){const f=.75+.25*Math.sin(t*3+x);box(g,x,y,8,8,`rgba(255,${(180+40*f)|0},80,${f.toFixed(2)})`);glow(g,x+4,y+4,12,"rgba(255,190,90,.25)")}
     for(const f of s.flies){f.x+=Math.sin(t+f.p)*dt*8;f.y+=Math.cos(t*1.3+f.p)*dt*5;if(Math.sin(t*4+f.p)>0)box(g,f.x,f.y,1,1,"#DFFF5A")}
     const k=s.cat;k.x+=k.v*dt;if(k.x<10||k.x>W-20)k.v=-k.v;put(g,MC_S.cat,k.x,H-55,k.v<0);
-    const av=MCAV[(t%5)<1.6&&Math.sin(t*9)>-.3?1:0];if(av.complete)g.drawImage(av,s.nate|0,H-80);
+    const av=MCAV[(t%5)<1.6&&Math.sin(t*9)>-.3?1:0];if(av.complete)g.drawImage(av,s.nate|0,H-48-av.height);
   }},
 };
 
@@ -511,7 +511,7 @@ const PERCH={
   hail:{missions:"rocky",tracker:"beetle",projects:"astro",contact:"rocky"},
   craft:{missions:"chicken",tracker:"pig",projects:"sheep",contact:"nathan"},
 };
-const PSIZE={spider:[11,16],rocky:[20,17],astro:[12,16],chicken:[10,10],pig:[16,8],sheep:[17,9],nathan:[16,32]};
+const PSIZE={spider:[11,16],rocky:[20,17],astro:[12,16],chicken:[10,10],pig:[16,8],sheep:[17,9],nathan:[16,36]};
 function perchFrame(kind,g,t,w,h){
   g.clearRect(0,0,w,h);
   if(kind==="pigeon")put(g,S.pigeon[(Math.sin(t*3)>.5)?1:0],5,h-4,true);
@@ -524,7 +524,7 @@ function perchFrame(kind,g,t,w,h){
   else if(kind==="beetle"){const y=4+Math.round(Math.sin(t*2)*1.5);put(g,H_S.beetle,6,y,false);exhaust(g,5,y+1,4,t,1)}
   else if(kind==="astro"){const y=3+Math.round(Math.sin(t*1.4)*2);put(g,H_S.astro[(t*1.2|0)%2],3,y,false)}
   else if(kind==="chicken"||kind==="pig"||kind==="sheep"){const sp=MC_S[kind];put(g,sp,1+((t*1.5|0)%2),h-sp.height-((Math.sin(t*5)>.7)?1:0),true)}
-  else if(kind==="nathan"){const av=MCAV[(t%4)<1.4&&Math.sin(t*9)>-.3?1:0];if(av.complete)g.drawImage(av,0,0)}
+  else if(kind==="nathan"){const av=MCAV[(t%4)<1.4&&Math.sin(t*9)>-.3?1:0];if(av.complete)g.drawImage(av,0,h-av.height)}
   else if(kind==="cat"||kind==="catY"){const sp=S[kind];put(g,sp[(t%4)<3.8?0:1],3,h-7,false);box(g,11,h-2-((Math.sin(t*2.4)>0)?1:0),2,1,"#05060B")}
 }
 

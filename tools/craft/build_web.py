@@ -61,16 +61,20 @@ for k in range(3):
 
 av = art.avatar()
 save(av, 'avatar.png')
-wave = av.copy()
-for y in range(0, 20):                       # right arm up: clear the arm, redraw it raised
+# waving: the right arm swings straight up beside the head, Minecraft style (pivot at the shoulder),
+# so the sprite is 4px taller (16x36); the game draws both frames bottom-aligned
+wave = Image.new('RGBA', (16, 36), (0, 0, 0, 0))
+wave.alpha_composite(av, (0, 4))
+for y in range(12, 24):                      # clear the hanging arm (rows 8-19 of the 16x32 avatar)
     for x in range(12, 16):
         wave.putpixel((x, y), (0, 0, 0, 0))
-for y in range(1, 8):
+for y in range(0, 7):                        # hand and forearm up top
     for x in range(12, 16):
         wave.putpixel((x, y), (0xD9, 0xA8, 0x77, 255))
-for y in range(8, 11):
+for y in range(7, 12):                       # sleeve down at the shoulder
     for x in range(12, 16):
         wave.putpixel((x, y), (0x2B, 0x2D, 0x33, 255))
+wave.putpixel((12, 7), (0x20, 0x22, 0x27, 255))
 save(wave, 'avatar-wave.png')
 
 # ---- project scenes (panel art) and world icons (mission cards), as in the PDF
