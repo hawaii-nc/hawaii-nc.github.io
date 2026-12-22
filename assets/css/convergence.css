@@ -155,6 +155,24 @@ button.cv-row:hover b,a.cv-row:hover b{color:var(--gold)}
 [data-skin=converge] #tracker .filters button{text-transform:none;letter-spacing:0}
 [data-skin=converge] #tracker .credit{text-transform:none;letter-spacing:0}
 
+/* the globe sits under the (now transparent) map canvas, which still takes the drags */
+[data-skin=converge] #tracker #globe{display:block;position:absolute;inset:0;width:100%;height:100%}
+[data-skin=converge] #tracker .stage{background:#020305;height:clamp(600px,84vh,860px)}
+[data-skin=converge] #tracker .vignette{background:none}
+[data-skin=converge] #tracker .pin svg{visibility:hidden}
+[data-skin=converge] #tracker .pin::before{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:currentColor;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 16px 2px currentColor;transition:transform .2s;z-index:2}
+[data-skin=converge] #tracker .pin:is(:hover,.active)::before{transform:scale(1.3)}
+[data-skin=converge] #tracker .pin .q{top:auto;bottom:10px;transform:none;font-weight:650;text-shadow:0 1px 4px #000}
+[data-skin=converge] #tracker .pin .ring{width:30px;height:30px;margin-left:-15px;bottom:-15px;border-width:1.5px}
+[data-skin=converge] #tracker .pin .tag{background:rgba(6,9,13,.78);padding:3px 8px;margin-top:7px}
+[data-skin=converge] #tracker .cluster{width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:rgba(6,9,13,.72);border:1.5px solid #fff;color:#fff;font-weight:650;box-shadow:0 0 18px rgba(255,255,255,.28)}
+[data-skin=converge] #tracker .cluster:is(::before,::after){display:none}
+[data-skin=converge] #tracker .cluster small{color:#fff;font-weight:400;text-shadow:0 1px 4px #000}
+[data-skin=converge] #tracker .credit{color:rgba(236,231,221,.6)}
+[data-skin=converge] #tracker .hint{font-family:var(--f);text-transform:none;border:1px solid var(--rule)}
+@media (min-width:761px){[data-skin=converge] #tracker .hud{width:290px}}
+@media (max-width:760px){[data-skin=converge] #tracker .stage{height:min(86svh,720px)}}
+
 /* ---------- contact ---------- */
 .cv-contact{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate}
 [data-skin=converge] .cv-contact{display:flex;align-items:flex-start}

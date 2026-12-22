@@ -6,3 +6,9 @@
 - `dusk.webp`: Unsplash photo-1541336032412-2048a678540d, cropped and graded.
 
 Unsplash photos are used under the Unsplash License (https://unsplash.com/license).
+
+## Globe
+
+- `earth.webp`, `earth-us.webp`, `earth-hi.webp`: NASA Blue Marble Next Generation, July 2004, topography and bathymetry (public domain).
+- `earth-aux.webp`: red = city lights from NASA Black Marble 2016 (public domain); green = clouds from the texture shipped with
+  github.com/turban/webgl-earth (Natural Earth III, Tom Patterson); blue = ocean mask.

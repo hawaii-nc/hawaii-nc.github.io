@@ -2261,7 +2261,7 @@ html.lite .pw-strip{image-rendering:pixelated}
         <div class="ticker-view"><div class="ticker-track" id="ticker"></div></div>
       </div>
       <div class="stage" id="stage">
-        <canvas id="map" aria-label="World map of Nathan's sightings" role="img"></canvas>
+        <canvas id="globe" class="sk-converge" aria-hidden="true"></canvas><canvas id="map" aria-label="World map of Nathan's sightings" role="img"></canvas>
         <div class="scan"></div><div class="vignette"></div>
         <div id="pins"></div>
 
@@ -2295,7 +2295,7 @@ html.lite .pw-strip{image-rendering:pixelated}
           <div class="log-head" id="logHead"><div>Sightings log <span id="logCount"></span></div><span class="log-toggle">▲</span></div>
           <ul class="log-list" id="logList"></ul>
         </aside>
-        <div class="credit">Map data: Natural Earth</div>
+        <div class="credit"><span class="sk-spider">Map data: Natural Earth</span><span class="sk-cyber">Map data: Natural Earth</span><span class="sk-hail">Map data: Natural Earth</span><span class="sk-craft">Map data: Natural Earth</span><span class="sk-converge">Imagery: NASA Blue Marble</span></div>
         <div class="hint" id="hint" aria-live="polite"></div>
         <div class="boot" id="boot" aria-hidden="true"><pre id="bootText"></pre></div>
       </div>
@@ -2845,17 +2845,24 @@ let W=0,H=0,dpr=1;
 const view={x:180,y:60,s:6};
 const toWorld=(lat,lon)=>({x:lon+180,y:LAT_TOP-lat});
 const mobile=()=>W<=760;
-function minScale(){return Math.max(W/360,(H/WORLD_H)*(W<=760?.6:.92))}
+/* Convergence swaps the pixel map for a 3D globe (assets/js/globe.js). Same view numbers: x, y in degrees at the centre
+   of the globe, s in pixels per degree there. isG() is true while the globe is in charge. */
+const isG=()=>document.documentElement.dataset.skin==="converge"&&!!window.ncGlobe&&ncGlobe.state!=="fail";
+const midX=()=>isG()&&!mobile()?W/2-8:W/2,midY=()=>isG()?(mobile()?H*.56:H*.52):H/2;
+const lonK=()=>isG()?Math.max(.3,Math.cos((LAT_TOP-view.y)*Math.PI/180)):1; // a degree of longitude shrinks away from the equator
+const globeFit=()=>{const r=mobile()?W*.45:Math.min(H*.45,Math.max(180,(W-640)/2));return r/ncGlobe.limb(1)};
+function minScale(){if(isG())return globeFit()*.8;return Math.max(W/360,(H/WORLD_H)*(W<=760?.6:.92))}
 const MAX_S=64; // the land grid is 0.25 deg cells, closer than this it is just big squares
 function clamp(){
   view.s=Math.min(MAX_S,Math.max(minScale(),view.s));
   view.x=((view.x%360)+360)%360;
+  if(isG()){view.y=Math.min(WORLD_H+8,Math.max(6,view.y));return}
   const half=H/2/view.s;
   const slack=H*.35/view.s;
   if(WORLD_H<=half*2)view.y=Math.min(half+slack,Math.max(WORLD_H-half-slack,view.y));
   else view.y=Math.min(WORLD_H-half+6/view.s,Math.max(half-6/view.s,view.y));
 }
-function scr(x,y){let d=x-view.x;d=((d%360)+540)%360-180;return[d*view.s+W/2,(y-view.y)*view.s+H/2]}
+function scr(x,y){if(isG())return ncGlobe.project(x,y,view,midX(),midY());let d=x-view.x;d=((d%360)+540)%360-180;return[d*view.s+W/2,(y-view.y)*view.s+H/2]}
 
 function resize(){
   const r=stage.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(ncLite()?1.5:2,window.devicePixelRatio||1);
@@ -2877,6 +2884,7 @@ document.addEventListener("skinchange",()=>invalidate());
 function level(){for(const L of LEVELS)if(L.c*view.s>=5.2)return L;return LEVELS[LEVELS.length-1]}
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  if(isG()){if(ncGlobe.state==="ok"&&onScreen)ncGlobe.draw(view,W,H,midX(),midY(),Math.min(1.75,dpr)*(window.ncPerf?ncPerf.res("hero"):1),REDUCE?0:performance.now()/1000);return}
   const s=view.s,L=level(),cp=L.c*s,COL=isCy()?COL_CY:isHm()?COL_HM:isMc()?COL_MC:isCv()?COL_CV:COL_SP;
   const gap=cp<4?0:Math.max(1,Math.round(cp*.13));
   // graticule
@@ -2966,8 +2974,8 @@ function placePins(){
   for(const s of SIGHTINGS){
     const el=pinEls[s.id];
     if(!visible(s)){el.style.display="none";continue}
-    const[x,y]=scr(s.x,s.y);
-    if(x<-60||x>W+60||y<-60||y>H+80){el.style.display="none";continue}
+    const[x,y,front=1]=scr(s.x,s.y);
+    if(front<.02||x<-60||x>W+60||y<-60||y>H+80){el.style.display="none";continue}
     pts.push({s,x,y});
   }
   const R=mobile()?30:34,used=new Set(),groups=[];
@@ -2987,7 +2995,7 @@ function placePins(){
     if(el.dataset.ids!==ids){el.innerHTML=`${g.length}<small>${[...new Set(g.map(p=>p.s.state))].join(" / ")}</small>`;el.dataset.ids=ids;el.setAttribute("aria-label",`${g.length} sightings here, zoom in`)}
   }
   for(let i=ci;i<clusterPool.length;i++)clusterPool[i].style.display="none";
-  pinsEl.classList.toggle("labels",view.s>=34);
+  pinsEl.classList.toggle("labels",view.s>=(isG()?15:34));
   // keep the card glued to its pin (or to the cluster it's listing)
   if(listAt){const[x,y]=scr(listAt.x,listAt.y);card.style.transform=`translate(${(x-90).toFixed(1)}px,${(y-30-card.offsetHeight).toFixed(1)}px)`}
   if(activeId){
@@ -3119,12 +3127,13 @@ function safeRect(){
 }
 function fitIds(ids){
   const pts=SIGHTINGS.filter(s=>ids.includes(s.id)&&s.lat!=null);if(!pts.length)return null;
+  if(isG()&&ids.length===confirmed.length)return{x:toWorld(0,-113).x,y:LAT_TOP-31,s:globeFit()}; // home: the whole Earth, Hawaii to Florida facing you
   // unwrap longitudes around the first point so Hawaii to Florida stays one span
   const ref=pts[0].x;const xs=pts.map(p=>{let d=p.x-ref;d=((d%360)+540)%360-180;return ref+d}),ys=pts.map(p=>p.y);
   let minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
-  const R=safeRect(),bw=Math.max(maxx-minx,1.2),bh=Math.max(maxy-miny,1.2);
+  const R=isG()?{l:mobile()?30:330,r:mobile()?W-60:W-340,t:mobile()?H*.36:80,b:mobile()?H*.76:H-80}:safeRect(),bw=Math.max(maxx-minx,1.2),bh=Math.max(maxy-miny,1.2);
   let s=Math.min((R.r-R.l)/bw,(R.b-R.t)/bh);s=Math.min(60,Math.max(minScale(),s));
-  const cx=(minx+maxx)/2-((R.l+R.r)/2-W/2)/s,cy=(miny+maxy)/2-((R.t+R.b)/2-H/2)/s;
+  const cx=(minx+maxx)/2-((R.l+R.r)/2-midX())/s,cy=(miny+maxy)/2-((R.t+R.b)/2-midY())/s;
   return{x:cx,y:cy,s};
 }
 function flyToPin(s,done){
@@ -3132,6 +3141,7 @@ function flyToPin(s,done){
   for(const o of SIGHTINGS){if(o===s||isRumor(o)||!visible(o)||o.lat==null)continue;let dx=o.x-s.x;dx=((dx%360)+540)%360-180;const d=Math.hypot(dx,o.y-s.y);if(d>0)need=Math.max(need,(R+10)/d)}
   const sc=Math.min(MAX_S,Math.max(view.s,need));
   const rc=safeRect(),sx=(rc.l+rc.r)/2,sy=mobile()?H*.66:Math.max(H*.62,rc.t+230);
+  if(isG()){flyTo(s.x,s.y-(sy-midY())/sc,sc,done);return}
   flyTo(s.x-(sx-W/2)/sc,s.y-(sy-H/2)/sc,sc,done);
 }
 function clusterClick(ids){
@@ -3146,12 +3156,12 @@ let fly=null;
 function flyTo(x,y,s,done){
   let dx=x-view.x;dx=((dx%360)+540)%360-180;
   if(REDUCE){view.x+=dx;view.y=y;view.s=s;clamp();invalidate();done&&done();return}
-  fly={fx:view.x,fy:view.y,fs:view.s,tx:view.x+dx,ty:y,ts:s,t0:performance.now(),dur:Math.min(1100,650+Math.hypot(dx,y-view.y)*4),done};
+  fly={fx:view.x,fy:view.y,fs:view.s,tx:view.x+dx,ty:y,ts:s,t0:performance.now(),dur:isG()?Math.min(2400,1100+Math.hypot(dx,y-view.y)*13):Math.min(1100,650+Math.hypot(dx,y-view.y)*4),done};
   vel.x=vel.y=0;invalidate();
 }
 function zoomAt(f,px,py){
-  const wx=view.x+(px-W/2)/view.s,wy=view.y+(py-H/2)/view.s;
-  view.s*=f;clamp();view.x=wx-(px-W/2)/view.s;view.y=wy-(py-H/2)/view.s;clamp();invalidate();
+  const k=lonK(),mX=midX(),mY=midY(),wx=view.x+(px-mX)/view.s/k,wy=view.y+(py-mY)/view.s;
+  view.s*=f;clamp();view.x=wx-(px-mX)/view.s/k;view.y=wy-(py-mY)/view.s;clamp();invalidate();
 }
 function zoomBy(f){const cx=view.x,cy=view.y;flyTo(cx,cy,Math.min(MAX_S,Math.max(minScale(),view.s*f)))}
 $("zin").addEventListener("click",()=>zoomBy(2.2));
@@ -3170,11 +3180,11 @@ cvs.addEventListener("pointermove",e=>{
   const r=stage.getBoundingClientRect();
   if(ptrs.size===1){
     const dx=cur.x-prev.x,dy=cur.y-prev.y,now=performance.now(),dt=Math.max(8,now-lastMove);
-    view.x-=dx/view.s;view.y-=dy/view.s;clamp();
-    vel.x=vel.x*.5+(-dx/view.s)/(dt/1000)*.5;vel.y=vel.y*.5+(-dy/view.s)/(dt/1000)*.5;lastMove=now;invalidate();
+    view.x-=dx/view.s/lonK();view.y-=dy/view.s;clamp();
+    vel.x=vel.x*.5+(-dx/view.s/lonK())/(dt/1000)*.5;vel.y=vel.y*.5+(-dy/view.s)/(dt/1000)*.5;lastMove=now;invalidate();
   }else if(ptrs.size===2&&pinch){
     const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
-    view.x-=(mx-pinch.mx)/view.s;view.y-=(my-pinch.my)/view.s;
+    view.x-=(mx-pinch.mx)/view.s/lonK();view.y-=(my-pinch.my)/view.s;
     zoomAt(d/pinch.d,mx-r.left,my-r.top);pinch={d,mx,my};vel.x=vel.y=0;
   }
 });
@@ -3186,7 +3196,7 @@ function up(e){
     const now=performance.now();if(now-lastMove>90){vel.x=vel.y=0}
     if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<6&&now-downAt.t<320){
       const r=stage.getBoundingClientRect();
-      if(now-lastTap<300){const px=e.clientX-r.left,py=e.clientY-r.top;const wx=view.x+(px-W/2)/view.s,wy=view.y+(py-H/2)/view.s;flyTo(wx,wy,Math.min(MAX_S,view.s*2));lastTap=0}
+      if(now-lastTap<300){const px=e.clientX-r.left,py=e.clientY-r.top;const wx=view.x+(px-midX())/view.s/lonK(),wy=view.y+(py-midY())/view.s;flyTo(wx,wy,Math.min(MAX_S,view.s*2));lastTap=0}
       else{closeCard();lastTap=now}
       vel.x=vel.y=0;
     }
@@ -3202,7 +3212,7 @@ cvs.addEventListener("wheel",e=>{
 },{passive:false});
 
 /* ---------- frame loop (only runs while something moves) ---------- */
-let raf=0,prevT=performance.now();
+let raf=0,prevT=performance.now(),idleT=0;
 function invalidate(){if(!raf)raf=requestAnimationFrame(frame)}
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function frame(now){
@@ -3217,7 +3227,7 @@ function frame(now){
   const rt=Math.min(1,(now-roam.t0)/roam.dur);
   if(rt<1){const k=ease(rt);roam.x=roam.fx+(roam.tx-roam.fx)*k;roam.y=roam.fy+(roam.ty-roam.fy)*k;more=true}else{roam.x=roam.tx;roam.y=roam.ty}
   draw();placePins();
-  if(more)invalidate();
+  if(more)invalidate();else if(isG()&&onScreen&&!REDUCE&&!ncLite()&&ncGlobe.state==="ok"&&!idleT)idleT=setTimeout(()=>{idleT=0;invalidate()},45); // clouds keep drifting
 }
 
 /* ---------- in-page behavior: hints, touch lock, visibility ---------- */
@@ -3229,6 +3239,18 @@ new IntersectionObserver(([e])=>{onScreen=e.isIntersecting;if(onScreen)invalidat
 new ResizeObserver(()=>resize()).observe(stage);
 resize();
 (function(){const t=fitIds(confirmed.map(s=>s.id));if(t){view.x=t.x;view.y=t.y;view.s=t.s;clamp()}invalidate()})();
+/* the globe and the flat map use different scales: re-frame when either takes over. The first look at the globe is a slow turn in */
+function reframe(){
+  if(!W)return;closeCard();fly=null;vel.x=vel.y=0;const t=fitIds(confirmed.map(s=>s.id));if(!t)return;
+  view.x=t.x;view.y=t.y;view.s=t.s;clamp();
+  invalidate();
+}
+let turned=false;
+function turnIn(){if(turned||REDUCE||!isG()||ncGlobe.state!=="ok"||!onScreen)return;turned=true;const t=fitIds(confirmed.map(s=>s.id));view.x=t.x-120;view.y=t.y+14;view.s=t.s*.82;clamp();flyTo(t.x,t.y,t.s)}
+document.addEventListener("skinchange",()=>{turned=false;setTimeout(reframe,40)});
+document.addEventListener("globechange",()=>{if(ncGlobe.state!=="loading")reframe();if(booted)turnIn()});
+onBoot.push(()=>setTimeout(turnIn,150));
+if(document.documentElement.dataset.skin==="converge")addEventListener("DOMContentLoaded",()=>setTimeout(reframe,0)); // globe.js is deferred
 function dropPins(){if(REDUCE)return;Object.values(pinEls).forEach((b,i)=>{b.style.animationDelay=(i*.07)+"s";b.classList.add("drop")})}
 function finishBoot(){booted=true;dropPins();onBoot.splice(0).forEach(f=>f())}
 function whenBooted(f){booted?f():onBoot.push(f)}
@@ -4872,5 +4894,6 @@ function jump(to){
 <script src="assets/js/hail-sim.js" defer></script>
 <script src="assets/js/craft-world.js" defer></script>
 <script src="assets/js/convergence.js" defer></script>
+<script src="assets/js/globe.js" defer></script>
 </body>
 </html>
