@@ -13,7 +13,9 @@ def states(fmt,n,scale,tag):
     return o
 def far(st,spp,envspp=10):
     w,h=int(st["W"]*st["scale"]),int(st["H"]*st["scale"]);near=(1400,3300) if abs(st["h"])<900 else(0,0)
-    if not os.path.exists(st["far"]):p=st["far"]+".job";open(p,"w").write(path.job(st,st["far"]+".t",TX,(w,h),spp,near,light=st["light"],seed=st["i"]+1,**pm()));subprocess.run([W+"/far",p],check=True);os.remove(p);os.replace(st["far"]+".t",st["far"])
+    if not os.path.exists(st["far"]):
+        p=st["far"]+".job";open(p,"w").write(path.job(st,st["far"]+".t",TX,(w,h),spp,near,light=st["light"],seed=st["i"]+1,**pm()));subprocess.run([W+"/far",p],check=True);os.remove(p);os.replace(st["far"]+".t",st["far"])
+        if abs(st["h"])<6e4 and "thru" in st:open(st["light"],"w").write("".join("%.4f %.4f %.4f\n"%(v,v,v) for v in(st["thru"],st["thru"]**.7)))
     if not os.path.exists(st["env"]):p=st["env"]+".job";t=st["env"]+".f";open(p,"w").write(path.job(st,t,TX,(512,256),envspp,(0,0),env=1,**pm()));subprocess.run([W+"/far",p],check=True);a=np.fromfile(t,np.float32).reshape(256,512,7)[...,:3];comp.writexr(st["env"],np.ascontiguousarray(np.minimum(a,50)));os.remove(p);os.remove(t)
 def near(sts,all_,spp,threads=None,name="f"):
     fj=os.path.dirname(sts[0]["out"])+f"/{name}.json";json.dump(sts,open(fj,"w"));json.dump([dict(ship=s["ship"],drift=s["drift"],h=s["h"],fwd=s["fwd"],up=s["up"],right=s["right"],ypr=s["ypr"]) for s in all_ if abs(s["h"])<400 and s.get("base",1)],open(fj+".keep","w"));r=subprocess.run([os.environ["BLENDER"],"-b","-P",HERE+"/near.py","--",fj,str(spp)]+([str(threads)] if threads else []),capture_output=True,text=True)

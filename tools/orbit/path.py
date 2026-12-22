@@ -38,9 +38,11 @@ def state(s,tall=False):
     # drift through the ice: how far the camera has moved in the ring's own frame
     w=key(HT,s)[0];along=-15*math.sinh(max(-8,min(8,w*.80)))*2.1
     g,dy,dz,dr=key(DOCK,s);ev,st=key(EXPO,s);fi,fd=key(FILL,s)
-    return dict(s=s,W=W,H=H,pos=(x,y,h/R_M),h=h,fwd=f,up=U,right=Rt,tanw=tw,ship=c,dist=d,ypr=(yaw,pit,rol),dock=(g,dy,dz,dr),drift=(along*math.cos(math.radians(-8)),along*math.sin(math.radians(-8))),exp=2**ev,fill=fi,flood=fd,stars=st)
+    # near the ring the camera stays over one even stretch of it, and the sun that reaches the ship through the ice changes smoothly
+    a=abs(h);sm=lambda lo,hi,v:(lambda t:t*t*(3-2*t))(max(0,min(1,math.log(max(v,1e-3)/lo)/math.log(hi/lo))));rc=math.hypot(x,y);hold=1-sm(3e4,6e5,a);thru=1 if h>=0 or a>6e4 else 1-.5*min(1,a/15)*(1-sm(3e3,6e4,a))
+    return dict(roff=((2.5828 if h>0 else 2.6028)-rc)*hold,rcam=rc,thru=thru,s=s,W=W,H=H,pos=(x,y,h/R_M),h=h,fwd=f,up=U,right=Rt,tanw=tw,ship=c,dist=d,ypr=(yaw,pit,rol),dock=(g,dy,dz,dr),drift=(along*math.cos(math.radians(-8)),along*math.sin(math.radians(-8))),exp=2**ev,fill=fi,flood=fd,stars=st)
 def job(st,out,tex,res,spp,near=(0,0),**k):
-    j=dict(tex=tex,ri=1.2,ro=2.72,suna=SUNA,sunacol=COLA,sunarad=.0135,sunb=SUNB,sunbcol=COLB,sunbrad=.0016,moon=MOON,moonr=MOONR,mlon=1.047,mair=.42,mhaze=.6,lon=0,pos=st["pos"],fwd=st["fwd"],up=st["up"],tanw=st["tanw"],res=res,spp=spp,near=near,out=out);j.update(k);sv=lambda v:" ".join(repr(float(x)) if not isinstance(x,str) else x for x in v) if isinstance(v,(tuple,list)) else str(v)
+    j=dict(tex=tex,ri=1.2,ro=2.72,suna=SUNA,sunacol=COLA,sunarad=.0135,sunb=SUNB,sunbcol=COLB,sunbrad=.0016,moon=MOON,moonr=MOONR,mlon=1.047,mair=.42,mhaze=.6,lon=0,pos=st["pos"],fwd=st["fwd"],up=st["up"],tanw=st["tanw"],res=res,spp=spp,near=near,out=out,roff=st.get("roff",0),rcam=st.get("rcam",2.6));j.update(k);sv=lambda v:" ".join(repr(float(x)) if not isinstance(x,str) else x for x in v) if isinstance(v,(tuple,list)) else str(v)
     return "\n".join(f"{a} {sv(b)}" for a,b in j.items())
 # The film runs on 81 evenly spaced moments; around the ring crossing, where the ice streams past, each step is split further so the passage gets time and stays clean.
 SUB={41:2,42:3,43:4,44:5,45:5,46:5,47:5,48:5,49:4,50:3,51:2,52:2}

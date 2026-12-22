@@ -68,9 +68,11 @@ static inline V sq(V p){return{p.x,p.y,p.z/OBL};}
 V planetTrans(V p,V l){V a=sq(p),b=nrm(sq(l));D t0,t1;if(!sph(a,b,1+AP.top,t0,t1))return V(1);if(t0>0)a=a+b*t0;return AP.sun(a,b);} // light reaching p past the giant, reddened by its air
 
 struct Hit{V c,T;};
+D ROFF=0,RCAM=2.6;/* holds the camera over one stretch of ring while it is close, so ringlets rushing past underneath do not flicker */
+static inline D rHold(D r){return ROFF==0?r:r+ROFF*exp(-(r-RCAM)*(r-RCAM)/.0036);}
 V ringDim,planetShine; // small fills
 V ringRad(V p,V d,D foot,D&T,Rng&g){
-  D r=sqrt(p.x*p.x+p.y*p.y),o[3];ringAt(r,foot,o);if(o[0]<1e-6){T=1;return V(0);}
+  D r=sqrt(p.x*p.x+p.y*p.y),o[3];if(r<=RI||r>=RO){T=1;return V(0);}ringAt(rHold(r),foot,o);if(o[0]<1e-6){T=1;return V(0);}
   D mu=max(1e-5,fabs(d.z)),tau=o[0];T=exp(-tau/mu);V c(0);
   V tint=mix(V(.80,.72,.62),V(.93,.90,.85),o[1]);
   for(int s=0;s<NS;s++){V l=S[s].sample(g.qa,g.qb);V tr=planetTrans(p,l);if(tr.x<1e-5)continue;D m0=max(1e-4,fabs(l.z)),cs=dot(d,l);/* cos of scattering angle */D al=acos(cl(-cs,-1,1));
@@ -152,7 +154,7 @@ int main(int c,char**v){
   NS=S[1].col.x+S[1].col.z>0?2:1;
   AP.R=1;AP.H[0]=.0030;AP.H[1]=.0019;AP.beta[0]=V(.16,.34,.72)*(jd("air",1)*.36/.0030);AP.beta[1]=V(.40,.52,.72)*(jd("haze",1)*.34/.0019);AP.top=.030;AP.g=.80;AP.det=.030;AP.detH=.0115;
   AM.R=1;AM.H[0]=.0072;AM.H[1]=.0024;AM.beta[0]=V(.14,.33,.80)*(jd("mair",1)*.30/.0072);AM.beta[1]=V(.045,.050,.056)*(jd("mhaze",1)/.0024);AM.top=.070;AM.g=.78;AM.det=0;AM.detH=.02;
-  M=jv("moon",V(9,9,9));RM=jd("moonr",.06);planetShine=jv("pshine",V(.0085,.0105,.0150));ringDim=jv("rdim",V(.0016,.0015,.0014));NEAR0=jd("near",0,0);NEAR1=jd("near",0,1);
+  M=jv("moon",V(9,9,9));RM=jd("moonr",.06);planetShine=jv("pshine",V(.0085,.0105,.0150));ringDim=jv("rdim",V(.0016,.0015,.0014));NEAR0=jd("near",0,0);ROFF=jd("roff",0);RCAM=jd("rcam",2.6);NEAR1=jd("near",0,1);
   ringshine();
   int W=(int)jd("res",960,0),Hh=(int)jd("res",540,1),N=(int)jd("spp",8);V P=jv("pos",V(-3,1,.01));V F=nrm(jv("fwd",V(1,0,0))),U=jv("up",V(0,0,1)),R=nrm(cross(F,U));U=cross(R,F);D tw=jd("tanw",.36);bool env=jd("env",0)>0;
   // light arriving at the camera, for the lamps in Blender
