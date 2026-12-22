@@ -64,7 +64,7 @@
 .ob-lead .ph{grid-column:1/-1;min-height:min(56vw,14rem)}
 .ob-lead:not(.last) .ph{margin-top:clamp(.6rem,1.6vw,1.6rem)}
 .ob-lead.last{padding-top:0}
-.ob-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4rem,8vw,8rem) clamp(2rem,7vw,8rem);padding:clamp(5rem,10vw,10rem) 0}
+.ob-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4rem,8vw,8rem) clamp(2rem,7vw,8rem);padding:clamp(5rem,10vw,10rem) 0 clamp(4rem,5.5vw,6rem)}
 .ob-plate .ph{margin-bottom:1.7rem}
 .ob-plate.low{margin-top:clamp(4rem,11vw,12rem);margin-bottom:calc(-1*clamp(4rem,11vw,12rem))}
 .ob-pair{padding-bottom:calc(clamp(5rem,10vw,10rem) + clamp(4rem,11vw,12rem))}
