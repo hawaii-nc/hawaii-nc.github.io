@@ -126,5 +126,7 @@
   .wh-bench{height:78svh}.wh-camp{height:88svh}
   .wh-end .bg::after{background:linear-gradient(rgba(6,9,18,.62),rgba(6,9,18,.42) 48%,rgba(6,9,18,0) 66% 86%,#1B120B),linear-gradient(#1B120B,rgba(27,18,11,0) 10%)}
   .wh-end .wrap{padding-top:6.4rem}
+  .wh-end{min-height:max(100svh,43rem)}
+  [data-world=home] .wh-end .wd-btn{padding-inline:clamp(.8rem,4.4vw,1.25rem)}
 }
 @media (prefers-reduced-motion:reduce){[data-world=home] #wdTop{margin-top:0}}
