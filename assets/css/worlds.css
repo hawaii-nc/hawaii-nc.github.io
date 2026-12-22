@@ -148,4 +148,10 @@
 .warp.to-wd{background:none}
 .warp .wdw{position:absolute;inset:0;overflow:hidden;background:#000}
 .warp .wdw img{width:100%;height:100%;object-fit:cover;display:block}
-@media (prefers-reduced-motion:reduce){.wd-hero{height:100vh;height:100svh}.js .wd .rise{opacity:1;transform:none}}
+/* case files open with a plain fade: the page's older power-on, tear and typing effects are switched off in these worlds */
+@keyframes wdFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+[data-world] :is(.cm-in,.cm-wrap.show .cm-in,.cm-gal img,.cm-body.swap){animation:none}
+[data-world] .cm-wrap.show .cm-head::after{animation:none}
+[data-world] .cm-wrap.show .cm{animation:wdFade .28s cubic-bezier(.2,.7,.2,1) both}
+[data-world] .cm-wrap.closing .cm{animation:none}
+@media (prefers-reduced-motion:reduce){.wd-hero{height:100vh;height:100svh}[data-world] .header::after{display:none}.js .wd .rise{opacity:1;transform:none}}
