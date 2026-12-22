@@ -1,0 +1,101 @@
+/* ================= First Light (data-world=orbit) =================
+   A mission log in near-black. One family, Commissioner (OFL): flared like an engraved plaque when large, plain when small.
+   Amber belongs to the big sun and is only used for things you can act on, dates and the current item. */
+@font-face{font-family:"Commissioner F";src:url(../fonts/Commissioner-flare.woff2) format("woff2");font-weight:200 700;font-display:swap}
+[data-world=orbit]{--bg:#030406;--panel:#0B0D12;--ink:#EDE7DB;--dim:#A6A6A4;--accent:#F0B46A;--on-accent:#120B04;--rule:rgba(237,231,219,.17);--r:2px;
+  --f:"Commissioner F","Helvetica Neue",Arial,sans-serif;--h:260 clamp(3.1rem,7.4vw,7rem)/1 var(--f);--ls:-.028em;--head:linear-gradient(rgba(3,4,6,.6),rgba(3,4,6,0));--m:max(1.25rem,5vw,(100vw - 1480px)/2)}
+[data-world=orbit] :is(h1,h2,h3,.big,.who b,.ob-dock p){font-variation-settings:"FLAR" 100}
+[data-world=orbit] .header .wrap{width:auto;margin-inline:var(--m)}
+[data-world=orbit] .logo{font-weight:560}
+.ob-w{margin-inline:var(--m)}
+.sm-orbit{background:radial-gradient(circle at 104% 62%,#0b0a0c 0 3.05rem,#FFE9C8 3.12rem,#F0B46A 3.2rem,rgba(240,180,106,.14) 3.6rem,transparent 5rem),#030406;color:#fff}
+.sm-orbit b{font:300 1.32rem/1.1 "Commissioner F",sans-serif;font-variation-settings:"FLAR" 100;letter-spacing:-.01em}
+
+/* ---------- the film ---------- */
+[data-world=orbit] .wd-copy h1{left:var(--m);right:auto;top:31%;text-align:left;font-weight:240;font-size:min(7.3vw,8.7rem);letter-spacing:-.035em;color:var(--ink);white-space:nowrap}
+[data-world=orbit] .wd-lead .ob-w{display:block}
+[data-world=orbit] .wd-lead p{max-width:27rem;margin-bottom:1.5rem;color:var(--ink);font-size:clamp(1.05rem,1.45vw,1.3rem)}
+[data-world=orbit] .wd-btn{font-weight:500;padding:0 1.3rem}
+[data-world=orbit] .wd-btn.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+[data-world=orbit] .wd-btn.on:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ob-alt{position:absolute;left:var(--m);bottom:clamp(1.6rem,4.6vh,3rem);margin:0;opacity:0;color:#fff;font-size:1rem;font-feature-settings:"tnum";text-shadow:0 0 14px #000,0 0 3px #000}
+.ob-dock{position:absolute;left:var(--m);top:clamp(5.6rem,15vh,10rem);max-width:min(38rem,46vw);opacity:0;visibility:hidden}
+.ob-dock p{margin:0 0 .7rem;font-weight:260;font-size:clamp(1.9rem,3.5vw,3.3rem);line-height:1.08;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+.ob-link{padding:.5rem 0;border:0;background:none;color:var(--accent);font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em;cursor:pointer}
+.ob-link:hover{color:var(--ink)}
+
+/* ---------- opening page of the log ---------- */
+.ob-open{padding:clamp(5rem,12vw,11rem) 0 clamp(5rem,11vw,10rem)}
+.ob-open .ob-w{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(2.2rem,7vw,8rem)}
+.ob-open img{display:block;width:100%;height:auto;filter:saturate(.88) contrast(1.03)}
+.ob-open figcaption{margin-top:.8rem;font-size:.93rem;color:var(--dim)}
+.ob-open .txt{display:flex;flex-direction:column;justify-content:space-between;gap:3rem;padding-bottom:2.4rem}
+.ob-open .big{margin:0;font-weight:290;font-size:clamp(1.6rem,2.75vw,2.75rem);line-height:1.28;letter-spacing:-.012em;text-wrap:pretty}
+.ob-open ul{list-style:none;margin:0;padding:0;color:var(--dim)}
+.ob-open li{padding:.95rem 0;border-top:1px solid var(--rule)}
+
+/* ---------- rendered views ---------- */
+.ob-view{position:relative;height:min(100vh,62vw);min-height:30rem;overflow:hidden;background:var(--bg)}
+.ob-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(calc(1.09 - var(--p,.5)*.09));will-change:transform}
+.ob-view::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),transparent 16%,transparent 52%,rgba(3,4,6,.55) 80%,var(--bg))}
+.ob-view .wd-h{position:absolute;z-index:1;left:0;bottom:clamp(1rem,3vw,2.6rem);margin-bottom:0}
+
+/* ---------- work ---------- */
+.ob-rows{padding-top:clamp(1.4rem,3vw,2.6rem)}
+.ob-row{display:grid;grid-template-columns:minmax(7rem,.55fr) minmax(0,1.5fr) minmax(0,1.35fr) 4rem;gap:.4rem clamp(1rem,3vw,3.4rem);align-items:start;width:100%;padding:clamp(1.6rem,2.9vw,2.6rem) 0;border:0;border-top:1px solid var(--rule);background:none;color:var(--dim);font:inherit;text-align:left;text-decoration:none}
+.ob-row:last-child{border-bottom:1px solid var(--rule)}
+.ob-row .when{color:var(--accent);padding-top:.62rem}
+.ob-row b{display:block;margin-bottom:.35rem;color:var(--ink);font-weight:290;font-size:clamp(1.75rem,2.9vw,2.8rem);line-height:1.12;letter-spacing:-.02em;transition:color .3s}
+.ob-row .line{padding-top:.62rem}
+.ob-row .go{display:block;margin-top:.55rem;color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.ob-row img{width:4rem;height:4rem;object-fit:contain;filter:saturate(.8);opacity:.9}
+:is(button,a).ob-row{cursor:pointer}:is(button,a).ob-row:hover b{color:var(--accent)}
+
+/* ---------- projects ---------- */
+.ob-proj{margin-top:clamp(3rem,6vw,6rem)}
+.ob-proj .ph{display:block;width:100%;padding:0;border:0;background:var(--panel);overflow:hidden;aspect-ratio:var(--ar);cursor:pointer}
+.ob-proj .ph img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.9);transition:transform 1.4s var(--ease),filter .6s}
+.ob-proj .ph:hover img{transform:scale(1.02);filter:none}
+.ob-proj h3{margin:0 0 .8rem;font-weight:290;font-size:clamp(1.9rem,3.3vw,3.2rem);line-height:1.08;letter-spacing:-.022em;text-wrap:balance}
+.ob-proj .org span{white-space:nowrap}
+.ob-proj .org{margin:0 0 1.2rem;color:var(--dim)}
+.ob-proj p{margin:0 0 1.1rem;text-wrap:pretty}.ob-proj .tags{color:var(--dim);margin-bottom:1.7rem}
+.ob-lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.4rem,3vw,3rem) clamp(2rem,7vw,8rem);padding-top:clamp(1.6rem,3.4vw,3rem)}
+.ob-lead .ph{grid-column:1/-1;min-height:min(56vw,14rem)}
+.ob-lead:not(.last) .ph{margin-top:clamp(.6rem,1.6vw,1.6rem)}
+.ob-lead.last{padding-top:0}
+.ob-pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4rem,8vw,8rem) clamp(2rem,7vw,8rem);padding:clamp(5rem,10vw,10rem) 0 clamp(4rem,5.5vw,6rem)}
+.ob-plate .ph{margin-bottom:1.7rem}
+.ob-plate.low{margin-top:clamp(4rem,11vw,12rem);margin-bottom:calc(-1*clamp(4rem,11vw,12rem))}
+.ob-pair{padding-bottom:calc(clamp(5rem,10vw,10rem) + clamp(4rem,11vw,12rem))}
+
+/* ---------- the map, sitting in the same dark ---------- */
+[data-world=orbit] .tracker-sec .section-title{width:auto;margin-inline:var(--m)}
+[data-world=orbit] #tracker :is(.px,.chip,.log,.zoom button):not(.cluster){--p:0px}
+@media (min-width:761px){[data-world=orbit] #tracker .tk-frame{width:auto;margin-inline:var(--m)}}
+[data-world=orbit] .tracker-sec{padding-top:clamp(6rem,12vw,11rem)}
+
+/* ---------- two suns going down ---------- */
+.ob-end{position:relative;display:flex;align-items:flex-end;min-height:max(100vh,46rem);overflow:hidden;background:var(--bg)}
+.ob-end img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;transform:scale(calc(1.06 - var(--p,.5)*.06))}
+.ob-end::before{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(var(--bg),transparent 18%,transparent 40%,rgba(3,4,6,.62) 74%,rgba(3,4,6,.9))}
+.ob-end .ob-w{position:relative;z-index:2;padding:clamp(5rem,10vw,9rem) 0 clamp(2.6rem,5vw,4.4rem)}
+.ob-end .wd-h{margin-bottom:1.3rem}
+.ob-end p{max-width:33rem;margin:0 0 1.9rem;font-size:clamp(1.05rem,1.4vw,1.25rem)}
+.ob-end .wd-btn:not(.on){background:rgba(3,4,6,.45);border-color:rgba(237,231,219,.4)}
+.ob-end .ob-note{margin:clamp(2.6rem,6vw,5rem) 0 0;max-width:36rem;font-size:.93rem;color:#BDB9B0}
+
+@media (max-width:700px){
+  .ob-open .ob-w,.ob-lead,.ob-pair{grid-template-columns:minmax(0,1fr)}
+  .ob-open .txt{order:-1;padding:0}
+  .ob-plate.low{margin-block:0}.ob-pair{padding-bottom:clamp(5rem,10vw,10rem)}
+}
+@media (max-width:860px){
+  .ob-row{grid-template-columns:minmax(0,1fr) 3.2rem}.ob-row :is(.when,.line){grid-column:1;padding-top:0}.ob-row .who{grid-column:1}.ob-row img{grid-column:2;grid-row:1/span 2;width:3.2rem;height:3.2rem}.ob-row i{display:none}
+  .ob-view{height:88vh;min-height:0}
+}
+@media (max-aspect-ratio:4/5){
+  [data-world=orbit] .wd-copy h1{top:25%;font-size:min(19vw,10rem);line-height:.98;white-space:normal}
+  [data-world=orbit] .wd-copy h1 span{display:block}
+  .ob-dock{max-width:none;right:var(--m);top:6.5rem}
+}

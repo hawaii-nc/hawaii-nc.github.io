@@ -102,7 +102,7 @@ function load(){
   Promise.all([tex(0,"day","earth.webp",1),tex(1,"aux","earth-aux.webp",1),tex(2,"us","earth-us.webp"),tex(3,"hi","earth-hi.webp")]).then(()=>set("ok"),()=>set("fail"));
 }
 // fetch the imagery only in this universe, shortly before the globe scrolls into view
-let near=false;const go=()=>{if(near)load()};
+let near=false;const go=()=>{if(near&&document.documentElement.dataset.skin==="converge")load()};
 new IntersectionObserver(([e])=>{near=e.isIntersecting;go()},{rootMargin:"1200px"}).observe(document.getElementById("stage"));
 document.addEventListener("skinchange",()=>setTimeout(go,100));
 })();
