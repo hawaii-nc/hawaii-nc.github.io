@@ -54,7 +54,9 @@ let spy=null;
 function enter(){
   document.addEventListener("click",onClick);
   const links=new Map([...document.querySelectorAll(".ne-index a")].map(a=>[a.hash.slice(1),a]));
-  spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach((a,id)=>id===e.target.id?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current"))}),{rootMargin:"-35% 0px -60% 0px"});
+  const above=new Set(),order=[...links.keys()];
+  // a project counts as reached once its top passes 40% of the screen, so a jump from anywhere on the page still marks the right one
+  spy=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?above.add(e.target.id):above.delete(e.target.id));const now=order.filter(i=>above.has(i)).pop()||order[0];links.forEach((a,id)=>id===now?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current"))},{rootMargin:"200000px 0px -60% 0px"});
   document.querySelectorAll(".ne-list article").forEach(a=>spy.observe(a));
 }
 function leave(){document.removeEventListener("click",onClick);if(spy)spy.disconnect()}
