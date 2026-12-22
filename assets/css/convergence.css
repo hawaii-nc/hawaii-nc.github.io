@@ -52,6 +52,7 @@
 @media (max-width:700px){
   .cv-title{top:27%}.cv-title h1{white-space:normal;font-size:clamp(3.4rem,19.5vw,6.4rem)}
   .cv-title h1 span{display:block}
+  .cv-foot{height:44%;background:linear-gradient(transparent,rgba(7,10,14,.72) 55%,rgba(7,10,14,.88))}
   .cv-lead .wrap{flex-direction:column;align-items:flex-start;gap:1.3rem}
 }
 
@@ -227,6 +228,7 @@ button.cv-row:hover b,a.cv-row:hover b{color:var(--gold)}
 @media (max-width:860px){
   .cv-intro .wrap,.cv-work .cols,.cv-scene .row,.cv-scene.flip .row,.cv-scene.full .row{grid-template-columns:minmax(0,1fr)}
   .cv-scene.flip .cv-shot{order:0}
+  .cv-scene.full .cv-shot .cv-ph{aspect-ratio:16/10;min-height:0} /* a ratio plus a min-height would push the photo past the screen edge */
   .cv-work .side{height:70vw}
   .cv-work .side::after{background:linear-gradient(transparent 50%,var(--bg))}
   .cv-work .list{padding:2.4rem 1.25rem 4rem}
