@@ -42,11 +42,11 @@ function top(d){
     <div class="sw-grid">${b("raar")}${street("W 54 St")}${b("rma")}${b("petal")}${street("W 55 St")}${b("urc")}<div class="col">${b("kokua")}${b("anteres")}</div>${d.projects.filter(p=>!/^(raar|rma|petal|urc|kokua|anteres)$/.test(p.id)).map(block).join("")}</div></div>
   </section>`;
 }
-const tail=d=>`<section class="sw-contact" id="w-contact"><picture><source media="(max-aspect-ratio:4/5)" srcset="${DIR}phone-p.webp"><img class="bg" src="${DIR}phone.webp" alt="Cheeks sitting on a cornice above the city, looking at his phone" loading="lazy" decoding="async"></picture>
+const tail=d=>`<section class="sw-contact" id="w-contact"><picture><source media="(max-aspect-ratio:13/10)" srcset="${DIR}phone-p.webp"><img class="bg" src="${DIR}phone.webp" alt="Cheeks sitting on a cornice above the city, looking at his phone" loading="lazy" decoding="async"></picture>
   <div class="wrap"><h2 class="wd-h rise">Let’s build something.</h2>
   <p class="rise">I’m looking for a Summer 2027 robotics or autonomy internship. LinkedIn is the fastest way to reach me.</p>
   <div class="wd-act rise"><a class="wd-btn on" href="${d.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a class="wd-btn" href="${d.github}" target="_blank" rel="noopener">GitHub</a><a class="wd-btn" href="${d.resume}">Resume</a></div></div>
-  <p class="cap">Last seen 14 minutes ago. Not that he checked.</p></section>`;
+  <p class="cap">She said she needed space. Cheeks works in aerospace, so this was confusing.</p></section>`;
 
 function paint(s){
   if(!map||!map.isConnected){const e=document.querySelector(".sw-map");if(!e)return;map=e;map.f=e.querySelector(".fl");map.c=e.querySelector("circle");map.b=e.querySelector("b");map.s=e.querySelector("span")}
@@ -58,6 +58,6 @@ function paint(s){
 }
 
 ncWorld({id:"swing",film:{frames:121,blendMax:1},still:0,vh:560,end:.84,drift:.05,
-  labels:{work:"Work",projects:"Projects",map:"Map",contact:"Contact",where:"Where I’ve been",foot:"Made somewhere in the Mojave. She said she needed space. He works in aerospace, so this was confusing."},
+  labels:{work:"Work",projects:"Projects",map:"Map",contact:"Contact",where:"Where I’ve been",foot:"Made somewhere in the Mojave."},
   hero,top,tail,paint});
 })();

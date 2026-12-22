@@ -6,7 +6,7 @@
 [data-world=swing]{--bg:#F4F2ED;--panel:#FFFFFF;--ink:#14181D;--dim:#525C67;--accent:#BC3A08;--on-accent:#FFFFFF;--rule:rgba(20,24,29,.2);--r:4px;color-scheme:light;
   --sky:#A9D0EC;--stone:#E9E5DC;--line:#F0641E;--lw:12px;--ww:min(1160px,100% - 2.5rem);--f:"Special Gothic V",Archivo,"Helvetica Neue",Arial,sans-serif;--fh:"Special Gothic Expanded One","Special Gothic V",Archivo,Arial,sans-serif;
   --h:400 clamp(2.5rem,6.4vw,5.8rem)/.96 var(--fh);--ls:-.025em;--veil:rgba(38,66,92,.62);--glass:rgba(255,255,255,.92);--head:linear-gradient(rgba(18,52,96,.42),rgba(18,52,96,0))}
-@media (min-width:1700px){[data-world=swing]{--ww:min(1320px,100% - 2.5rem)}}
+@media (min-width:1700px){[data-world=swing]{--ww:min(1320px,100% - 2.5rem)}.sw-contact .wrap>p{max-width:22rem!important}}
 @media (min-width:2300px){[data-world=swing]{--ww:min(1560px,100% - 2.5rem)}}
 [data-world=swing] body{font-size:18px;line-height:1.55;font-weight:420}
 [data-world=swing] :is(h1,h2,h3){font-weight:400}
@@ -95,18 +95,21 @@ button.sw-stop,a.sw-stop{cursor:pointer}
 
 /* ---------- contact ---------- */
 .sw-contact{position:relative;min-height:max(720px,100vh);min-height:max(720px,100svh);background:#6FA6D6;color:#fff;overflow:hidden}
-.sw-contact .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+.sw-contact .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 50%}
 .sw-contact .wrap{position:relative;padding:clamp(5rem,14vh,9rem) 0}
 .sw-contact .wd-h{max-width:9.5em;margin-bottom:1.6rem}
-.sw-contact .wrap>p{max-width:27rem;margin:0 0 2rem;font-size:clamp(1.1rem,1.4vw,1.3rem);line-height:1.45}
+.sw-contact .wrap>p{max-width:min(27rem,calc(37vw - (100vw - min(1160px,100vw - 2.5rem))/2));margin:0 0 2rem;font-size:clamp(1.1rem,1.4vw,1.3rem);line-height:1.45}
 .sw-contact .wd-btn:not(.on){color:#fff;border-color:rgba(255,255,255,.75)}.sw-contact .wd-btn:not(.on):hover{background:#fff;color:var(--ink)}
 .sw-contact a:focus-visible{outline-color:#fff!important}
 .sw-contact .cap{position:absolute;right:calc((100% - var(--ww))/2);bottom:1.4rem;margin:0;font-size:.95rem;text-shadow:0 0 12px rgba(10,30,60,.8)}
 [data-world=swing] footer{border:0}
+[data-world=swing] footer :is(p,span,.lite-btn){color:#46505B}[data-world=swing] .lite-btn b{color:var(--accent)}
 [data-world=swing] footer p{max-width:46rem;margin-inline:auto}
 
 /* ---------- tablet and phone ---------- */
 @media (max-aspect-ratio:4/5){.sw-title{left:calc((100% - var(--ww))/2);right:1.25rem;top:clamp(4.8rem,11vh,9rem)}[data-world=swing] .wd-copy .sw-title h1{font-size:min(17.5vw,12vh);line-height:.9;white-space:normal}.sw-title h1 span{display:block}}
+@media (max-aspect-ratio:13/10){.sw-contact{min-height:max(100vh,130vw);min-height:max(100svh,130vw)}.sw-contact .bg{object-position:50% 60%}.sw-contact .wrap>p{max-width:27rem}}
+@media (max-width:600px){.sw-contact{min-height:max(100svh,272vw)}.sw-contact .wrap{padding-top:6.2rem}.sw-contact .bg{object-position:36% 60%}}
 @media (max-width:1100px){.sw-sit figcaption{position:static;width:auto;margin:0;text-align:right;transform:none}.sw-sit{display:flex;flex-direction:column-reverse}.sw-sit figcaption{padding-bottom:.6rem}}
 @media (max-width:860px){
   .sw-intro{padding-bottom:20rem}
@@ -122,8 +125,9 @@ button.sw-stop,a.sw-stop{cursor:pointer}
   [data-world=swing] body{font-size:17px}
   .sw-title{top:clamp(4.4rem,10.5vh,7rem)}[data-world=swing] .wd-copy .sw-title h1{font-size:min(17.5vw,9.4vh);margin-bottom:.8rem}.sw-title p{max-width:21rem;margin-bottom:1rem}
   .sw-map{width:min(270px,70vw)}
-  .sw-hang{width:39vw;right:6vw}
+  .sw-hang{width:33vw;right:5vw}
   .sw-contact .cap{left:1.25rem;right:1.25rem}
 }
 @media (max-aspect-ratio:4/5) and (max-height:700px){.sw-title{top:4.1rem}[data-world=swing] .wd-copy .sw-title h1{font-size:min(15.5vw,8.6vh);margin-bottom:.55rem}.sw-title p{font-size:1.02rem;line-height:1.32;margin-bottom:.8rem}.sw-title .wd-btn{min-height:44px;padding:0 1.05rem}}
 @media (prefers-reduced-motion:reduce){.sw-hang{animation:none}.sw-map{display:none}.sw-title{opacity:1}}
+@media (max-width:389px){.sw-contact .wd-btn{padding-inline:.95rem}.sw-contact .wd-act{gap:.5rem}.sw-hang{width:31vw;right:4vw}}
