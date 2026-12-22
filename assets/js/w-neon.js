@@ -59,5 +59,14 @@ function enter(){
 }
 function leave(){document.removeEventListener("click",onClick);if(spy)spy.disconnect()}
 
-ncWorld({id:"neon",film:{frames:81,wide:[1920,1080],tall:[900,1600]},still:0,vh:480,end:.82,drift:.03,labels:{foot:"Honolulu, a century on."},hero,top,tail,overlay,enter,leave});
+const world={id:"neon",film:{frames:81,wide:[1920,1080],tall:[900,1600]},still:0,vh:480,end:.82,drift:0,labels:{foot:"Honolulu, a century on."},hero,top,tail,overlay,enter,leave};
+ncWorld(world);
+/* While the page moves, neighbouring frames are mixed so the take stays smooth. When it stops, the film settles on the nearest
+   whole frame, so what is left on screen is one sharp picture and not a double exposure. */
+const draw=world.player.draw,LAST=80;let pos=-1,was=0,then=0;
+world.player.draw=(g,W,H,at,zoom,ox)=>{
+  const now=performance.now(),dt=Math.min(.1,(now-then)/1000)||.016,x=Math.max(0,Math.min(1,at))*LAST,speed=Math.abs(x-was)/dt;then=now;was=x;
+  const to=speed>1.2?x:Math.round(x);pos=pos<0||Math.abs(to-pos)>6?to:pos+(to-pos)*(1-Math.exp(-dt/.08));if(speed<=1.2&&Math.abs(to-pos)<.012)pos=to;
+  return draw(g,W,H,pos/LAST,zoom,ox);
+};
 })();
