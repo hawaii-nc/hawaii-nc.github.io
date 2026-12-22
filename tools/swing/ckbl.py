@@ -20,7 +20,7 @@ def mats():
     t=NT('paw');o=obj(t);q=t.noise(16,4,o);x=t.bsdf(t.ramp(q,[(.3,(.60,.27,.20)),(.7,(.74,.40,.30))]),.48,0,.4,Subsurface_Weight=.35,Subsurface_Scale=.004);t.sv(x.inputs['Subsurface Radius'],(1.,.35,.2)) ;t.l(t.bump(t.noise(70,3,o),.3,.0003),x.inputs['Normal']);M['paw']=t.done(x)
     t=NT('nose');o=obj(t);x=t.bsdf((.62,.24,.20),.30,0,.5,Subsurface_Weight=.3,Subsurface_Scale=.002,Coat_Weight=.5,Coat_Roughness=.15);t.l(t.bump(t.noise(120,2,o),.25,.0002),x.inputs['Normal']);M['nose']=t.done(x)
     t=NT('skin');x=t.bsdf(t.attr('col','Color'),.9,0,.1);M['skin']=t.done(x)
-    t=NT('ear');i=t.attr('inn');x=t.bsdf(t.mixc(i,(.62,.30,.23),(.23,.11,.06)),.6,0,.3);tr=t.n('BsdfTranslucent');t.sv(tr.inputs[0],(.85,.30,.17));M['ear']=t.done(t.mixs(.38,x.outputs[0],tr.outputs[0]))
+    t=NT('ear');i=t.attr('inn');x=t.bsdf(t.mixc(i,(.80,.53,.48),(.17,.085,.045)),.6,0,.3);tr=t.n('BsdfTranslucent');t.sv(tr.inputs[0],(.74,.48,.43));M['ear']=t.done(t.mixs(.22,x.outputs[0],tr.outputs[0]))
     t=NT('eye');x=t.bsdf((.010,.0055,.004),.02,0,.5,Coat_Weight=1.,Coat_Roughness=.0,IOR=1.42);M['eye']=t.done(x);M['lidm']=(lambda t:t.done(t.bsdf((.035,.018,.014),.35,0,.5,Coat_Weight=.6)))(NT('lidm'));M['whisk']=(lambda t:t.done(t.bsdf((.75,.70,.62),.35,0,.5)))(NT('whisk'));M['gin']=(lambda t:t.done(t.bsdf((.30,.13,.035),.4,0,.5)))(NT('gin'))
     t=NT('lens');gl=t.n('BsdfGlossy');gl.inputs[0].default_value=(1.,.86,.62,1);gl.inputs['Roughness'].default_value=.03;tp=t.n('BsdfTransparent');tp.inputs[0].default_value=(.90,.50,.14,1);lw=t.n('LayerWeight');lw.inputs[0].default_value=.35;M['lens']=t.done(t.mixs(t.math('ADD',.22,t.math('MULTIPLY',lw.outputs[0],.75)),tp.outputs[0],gl.outputs[0]))
     t=NT('led');e=t.n('Emission');e.inputs[0].default_value=(1,.35,.05,1);e.inputs[1].default_value=6;M['led']=t.done(e)
@@ -37,8 +37,6 @@ def tomesh(name,v,f,at,mat):
     return me
 def hair(name,H,C,R,mat):
     n,m,_=H.shape;cv=bpy.data.hair_curves.new(name);cv.add_curves([m]*n);cv.points.foreach_set('position',H.astype(np.float32).ravel());t=np.linspace(0,1,m)[None];r=(R[:,None]*(1-.72*t**1.5)).astype(np.float32).ravel();a=cv.attributes.get('radius') or cv.attributes.new('radius','FLOAT','POINT');a.data.foreach_set('value',r);c=cv.attributes.new('hcol','FLOAT_COLOR','CURVE');c.data.foreach_set('color',np.c_[C,np.ones(n)].astype(np.float32).ravel());cv.materials.append(mat);return cv
-def warmfur(c): # the grade pulls saturated yellow towards lemon, so the gold starts further into orange; white and grey fur are left alone
-    c=np.array(c,np.float32);m=c.max(-1);k=np.clip((1-c.min(-1)/np.maximum(m,1e-4)-.35)/.45,0,1);c[...,1]*=1-.27*k;c[...,2]*=1-.10*k;c[...,0]*=1+.04*k;return c
 def load(path,M,coll,name='ck'):
     d=np.load(path);P={}
     for k in d.files:
@@ -46,5 +44,5 @@ def load(path,M,coll,name='ck'):
     e=bpy.data.objects.new(name,None);coll.objects.link(e);e.scale=(.1,)*3;obs=[]
     for k,p in P.items():
         o=bpy.data.objects.new(f'{name}_{k}',tomesh(k,p['v'],p['f'],{q[1:]:a for q,a in p.items() if q[0]=='@'},M[k]));o.parent=e;coll.objects.link(o);obs.append(o)
-    if 'H' in d.files:o=bpy.data.objects.new(name+'_fur',hair(name+'_fur',d['H'],warmfur(d['HC']),d['HR'],M['fur']));o.parent=e;coll.objects.link(o);obs.append(o)
+    if 'H' in d.files:o=bpy.data.objects.new(name+'_fur',hair(name+'_fur',d['H'],d['HC'],d['HR'],M['fur']));o.parent=e;coll.objects.link(o);obs.append(o)
     return e,obs,d

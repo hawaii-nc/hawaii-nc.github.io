@@ -22,12 +22,20 @@ def fb(u,v,o=5):
 AZ,EL=np.radians(100),np.radians(42);SUN=np.array([np.sin(AZ)*np.cos(EL),np.cos(AZ)*np.cos(EL),np.sin(EL)],np.float32)
 def rays(f,fmt,w,h):
     q=pose(f,fmt);r,u,b=basis(q);sw=36. if fmt=='d' else 20.25;x=((np.arange(w)+.5)/w-.5)*sw/q['lens'];y=-((np.arange(h)+.5)/h-.5)*sw*h/w/q['lens'];d=(x[None,:,None]*r+y[:,None,None]*u-b).astype(np.float32);return d/np.linalg.norm(d,axis=-1,keepdims=True),q
-HZ=np.float32([.66,.80,.96])*.86
+HZ=np.float32([.70,.82,.95])*.88 # haze: what far things fade into and what the sky starts from, so there is no line between them
+_K=np.load('/root/w/scene/sky.npy',mmap_mode='r');_K=np.nan_to_num(np.array(_K,np.float32),posinf=8.);_KH=4096.
 def sky(d):
-    e=np.clip(d[...,2],0,1);t=e**.52;zen=np.float32([.026,.105,.365]);mid=np.float32([.115,.285,.66]);c=np.where(t[...,None]<.42,HZ+(mid-HZ)*(t[...,None]/.42)**.80,mid+(zen-mid)*np.clip((t[...,None]-.42)/.58,0,1)**.8)
+    e=np.clip(d[...,2],0,1);t=e**.52;zen=np.float32([.026,.105,.365]);mid=np.float32([.115,.285,.66]);c=np.where(t[...,None]<.42,HZ+(mid-HZ)*(t[...,None]/.42)**1.05,mid+(zen-mid)*np.clip((t[...,None]-.42)/.58,0,1)**.8)
     cs=(d*SUN).sum(-1);g=np.clip(cs,0,1);c=c+np.float32([1.,.93,.82])*((g**9)*.22+(g**70)*.45)[...,None]
-    # thin, high cirrus combed by the wind
-    z=np.maximum(d[...,2],.03);u=d[...,0]/z;v=d[...,1]/z;m=fb(u*.50+11,v*.55+5,4);n=fb(u*1.3+v*.5+m*.35+40,v*2.4-u*.7+m*.35+90,6);k=np.clip(n*.12+m*.30-.16,0,1)**1.5*np.clip((d[...,2]-.03)/.15,0,1)*.34;return c*(1-k[...,None])+np.float32([.93,.95,1.])*.95*k[...,None]
+    # photographed cumulus (Poly Haven, CC0), its sun turned to ours; pressed towards the horizon so the sky above stays open
+    el=np.degrees(np.arcsin(np.clip(d[...,2],-1,1)));az=np.degrees(np.arctan2(d[...,0],d[...,1]))+CLOUD_AZ;es=np.maximum(el,0)*1.9-.25*np.maximum(el-14,0);x=((az%360)/360*8192).astype(np.float32);y=((90-es-.6)/180*_KH).astype(np.float32)
+    k=cv2.remap(_K,x,y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);rb=k[...,0]/np.maximum(k[...,2],1e-3);lo=.60+.22*np.exp(-es/9);m=np.clip((rb-lo)/(.92-lo),0,1);m=m*m*(3-2*m)*np.clip((el-.2)/2.2,0,1);kc=np.minimum(k,1.5)*np.float32([1.02,1.0,.97])*1.02
+    f=np.exp(-np.maximum(el,0)/5.5)[...,None]*.62;kc=kc*(1-f)+HZ*1.04*f;m=(m*CLOUD_A)[...,None];return c*(1-m)+kc*m
+CLOUD_AZ=0.;CLOUD_A=.80
+def skyblur(f,fmt,W,H):
+    q=pose(f,fmt);w,h=W//2,H//2;o=0
+    for i in range(5):o=o+sky(rays(f+(i/4-.5)*q['sh'],fmt,w,h)[0])/5
+    return cv2.resize(o.astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC)
 _S=None
 def shafts(f,fmt,dist,w,h):
     global _S
@@ -51,9 +59,9 @@ def grade(c,f,w,h,exp=1.0,grain=.007):
     g=np.random.default_rng(1000+f).normal(0,1,(h,w)).astype(np.float32);g=cv2.GaussianBlur(g,(0,0),.7);g/=g.std();return np.clip(o+(g[...,None]*grain*(1-.55*l)),0,1)
 def city(f,fmt,pd,W,H):
     R=rd(f'{pd}/{f:03d}.exr');P=np.stack([pick(R,'Combined.'+k) for k in 'RGBA'],-1);mi=[k for k in R if 'Mist' in k][0];dist=np.nan_to_num(R[mi],nan=1.)*8000
-    P=np.nan_to_num(up(P,W,H));dist=np.maximum(up(dist,W,H),1.);al=np.clip(P[...,3:],0,1);d,_=rays(f,fmt,W,H);T=np.exp(-dist[...,None]/1000*np.float32([.048,.062,.090]));hz=HZ*np.float32([.86,.93,1.0]);c=np.maximum(P[...,:3],0)*T+hz*(1-T)*al
+    P=np.nan_to_num(up(P,W,H));dist=np.maximum(up(dist,W,H),1.);al=np.clip(P[...,3:],0,1);d,_=rays(f,fmt,W,H);T=np.exp(-dist[...,None]/1000*np.float32([.052,.066,.092])-((dist[...,None]/6300)**2.6));hz=HZ*np.float32([.93,.97,1.0]);c=np.maximum(P[...,:3],0)*T+hz*(1-T)*al
     ws,hs=W//4,H//4;s=shafts(f,fmt,np.where(al[...,0]>.5,dist,900.)[2::4,2::4][:hs,:ws].copy(),ws,hs);s=cv2.resize(s,(W,H),interpolation=cv2.INTER_CUBIC);cs=np.clip((d*SUN).sum(-1),-1,1);ph=.55+.75*np.clip(cs*.5+.5,0,1)**2
-    return c+sky(d)*(1-al)+(np.float32([1.,.90,.74])*.22)*(s*ph)[...,None]*(.35+.65*al)
+    return c+skyblur(f,fmt,W,H)*(1-al)+(np.float32([1.,.90,.74])*.22)*(s*ph)[...,None]*(.35+.65*al)
 def one(a):
     f,fmt,pd,hd,od,sc=a;W,H=(1920,1080) if fmt=='d' else (900,1600);W,H=int(W*sc),int(H*sc);c=city(f,fmt,pd,W,H)
     if hd and os.path.exists(f'{hd}/{f:03d}.exr'):

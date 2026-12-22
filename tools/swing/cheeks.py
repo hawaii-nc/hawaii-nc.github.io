@@ -92,16 +92,29 @@ class Bag:
             r[m]=(np.concatenate(V),np.concatenate(Fc),{k:np.concatenate(x) for k,x in A.items()})
         return r
 # ---------- head
-EYE=np.array([.200,.268,.040]);ER=.087
+EYE=np.array([.172,.292,.050]);ER=.104;ED=np.array([.64,.76,.05]) # big, dark, a little closer together and looking forward
+GOLD=(.50,.190,.062);DEEP=(.33,.115,.038);CREAM=(.83,.735,.60);DARK=(.115,.056,.029)
 def head(p,s=None):
-    x=np.abs(p[...,0]);q=np.stack([x,p[...,1],p[...,2]],-1);f=ell(q,(0,-.02,.03),(.36,.36,.325));f=smin(f,ell(q,(.225,.10,-.12),(.185,.215,.17)),.10);f=smin(f,ell(q,(0,.27,-.045),(.150,.155,.115)),.10);f=smin(f,ell(q,(.062,.375,-.075),(.072,.058,.055)),.035);f=smin(f,ell(q,(0,.335,-.145),(.075,.07,.05)),.04)
-    f=smax(f,-ell(q,EYE*[1.06,1.05,1.],(.088,.082,.084)),.03);return f
+    x=np.abs(p[...,0]);q=np.stack([x,p[...,1],p[...,2]],-1);f=ell(q,(0,-.02,.03),(.355,.36,.325));f=smin(f,ell(q,(.225,.10,-.135),(.180,.210,.165)),.10);f=smin(f,ell(q,(0,.300,-.060),(.132,.175,.105)),.085);f=smin(f,ell(q,(.056,.412,-.092),(.066,.060,.052)),.030);f=smin(f,ell(q,(0,.360,-.165),(.066,.070,.046)),.04)
+    f=smin(f,cap(q,np.array([.070,.292,.198]),np.array([.215,.262,.150]),.030,.022),.045) # brow ridge, higher in the middle
+    f=smax(f,-ell(q,EYE*[1.05,1.05,1.],(.102,.098,.098)),.028);return f
 def ear(p,side,droop):
     """a thin cupped disc; droop folds it out and down"""
     return p
 def hgeo():
     lo=(-.52,-.46,-.42);p,_=grid(lo,(.52,.50,.46),.010);return mc(head(p),lo,.010)
 def furcol(p,rng):
+    x=np.abs(p[:,0]);n=noise(p*9,2)*.03;gold=np.array(GOLD);deep=np.array(DEEP);cream=np.array(CREAM);dark=np.array(DARK);y,z=p[:,1],p[:,2]
+    m=np.clip((z+.050+n*1.5+1.5*np.clip(-y+.06,0,.5))/.07+.5,0,1);muz=np.clip((y-.255+n)/.06,0,1)*np.clip((.080-x*.42-z+n)/.05,0,1);under=np.exp(-(((x-.215)/.085)**2+((z+.075)/.050)**2))*(y>.1)
+    k=np.clip(np.maximum.reduce([1-m,muz,under]),0,1)[:,None];top=np.clip((z-.10)/.22,0,1)[:,None]*.75;c=gold*(1-top)+deep*top;c=c*(1-k)+cream*k
+    def mark(w,a):
+        nonlocal c;w=np.clip(w,0,1)[:,None]*a;c=c*(1-w)+dark*w
+    mark(np.exp(-(x/(.030+.085*np.clip(.30-y,0,.7)))**2)*np.clip((z-.13+n)/.09,0,1)*np.clip((.34-y)/.08,0,1),.80)       # stripe over the crown and down the back
+    mark(np.exp(-((z+.060+.40*(y-.02)+n)/.046)**2)*np.clip((x-.25)/.05,0,1)*np.clip((.22-y)/.08,0,1),.85)                # cheek flash
+    t_=np.clip((x-.060)/.165,0,1);mark(np.exp(-((z-(.222-.075*t_**1.2)+n*.4)/.019)**2)*np.clip((x-.045)/.02,0,1)*np.clip((.245-x)/.03,0,1)*(y>.10),.88)  # brows, tipped up in the middle
+    de=L(np.stack([x,y,z],1)-EYE);mark(np.exp(-((de-ER)/.020)**2)*(z>-.02),.55);mark(np.exp(-((x-.235)**2+(y+.03)**2+(z-.27)**2)/.0085),.6)
+    return c*np.exp(rng.normal(0,.13,(len(p),1)))
+def furcol_v1(p,rng):
     """golden above, cream muzzle, cheeks and brow spots, a dark smudge running back from the cheek"""
     x=np.abs(p[:,0]);n=noise(p*9,2)*.03;gold=np.array([.74,.330,.085]);deep=np.array([.58,.215,.050]);cream=np.array([.84,.73,.57]);dark=np.array([.16,.085,.040])
     m=np.clip((p[:,2]+.055+n*1.5+1.5*np.clip(-p[:,1]+.06,0,.5))/.07+.5,0,1)       # 1 above the cheek line
@@ -119,23 +132,22 @@ def grow(p,nr,flow,ln,rng,seg=5,clump=.022,frizz=.10,grav=(0,0,-.12),pull=.55):
         k=max(4,int(n*.045));ci=rng.choice(n,k,replace=False);_,j=cKDTree(p[ci]).query(p);tip=c[ci[j]]-p[ci[j]][:,None]+p[ci[j]][:,None];w=(t**1.6)*pull*rng.uniform(.5,1,(n,1,1));c=c*(1-w)+tip*w
     return c
 def headfur(s,n=95000,seed=1):
-    rng=np.random.default_rng(seed);v,f=hgeo();p=sample(v,f,int(n*1.18),rng);p,nr=proj(lambda q,_:head(q),p,None,3);x=np.abs(p[:,0]);de=L(np.stack([x,p[:,1],p[:,2]],1)-EYE);dn=L(p-np.array([0,.435,-.030]));keep=(de>ER*1.02)&(dn>.040)&~((p[:,2]<-.24)&(p[:,1]<.05)&(rng.random(len(p))<.5))
-    p,nr=p[keep][:n],nr[keep][:n];x=np.abs(p[:,0]);nose=np.array([0,.45,-.02]);fl=p-nose;fl=U(fl-(fl*nr).sum(1,keepdims=True)*nr);ey=np.stack([np.sign(p[:,0])*EYE[0],np.full(len(p),EYE[1]),np.full(len(p),EYE[2])],1);r=p-ey;de=L(r);fl=U(fl+U(r)*np.exp(-de/.05)[:,None]*1.3);fl[:,2]-=.25*np.clip((x-.2)/.1,0,1)
+    rng=np.random.default_rng(seed);v,f=hgeo();p=sample(v,f,int(n*1.18),rng);p,nr=proj(lambda q,_:head(q),p,None,3);x=np.abs(p[:,0]);de=L(np.stack([x,p[:,1],p[:,2]],1)-EYE);dn=L(p-np.array([0,.468,-.045]));keep=(de>ER*1.02)&(dn>.040)&~((p[:,2]<-.24)&(p[:,1]<.05)&(rng.random(len(p))<.5))
+    p,nr=p[keep][:n],nr[keep][:n];x=np.abs(p[:,0]);nose=np.array([0,.485,-.035]);fl=p-nose;fl=U(fl-(fl*nr).sum(1,keepdims=True)*nr);ey=np.stack([np.sign(p[:,0])*EYE[0],np.full(len(p),EYE[1]),np.full(len(p),EYE[2])],1);r=p-ey;de=L(r);fl=U(fl+U(r)*np.exp(-de/.05)[:,None]*1.3);fl[:,2]-=.25*np.clip((x-.2)/.1,0,1)
     d=L(p-nose);ln=np.interp(d,[0,.10,.22,.40,.62,.9],[.026,.036,.062,.105,.125,.135])*np.interp(de,[.08,.13],[.45,1]);ln*=rng.uniform(.62,1.15,len(p));ln=np.where(rng.random(len(p))<.05,ln*1.3,ln)
-    # the goggle strap presses the fur flat
-    st=np.exp(-((p[:,2]-STRAP(p))/.055)**2)*(p[:,1]<.32);ln*=1-.62*st;c=grow(p,nr*(1-.5*st)[:,None],fl,ln,rng);return c,furcol(p,rng),rng.uniform(.0021,.0032,len(p))
+    t_=np.clip((x-.060)/.165,0,1);bw=np.exp(-((p[:,2]-(.222-.075*t_**1.2))/.024)**2)*np.clip((x-.045)/.02,0,1)*np.clip((.245-x)/.03,0,1)*(p[:,1]>.10);ln*=1+.55*bw;fl=U(fl+bw[:,None]*np.stack([-np.sign(p[:,0])*.9,0*x,1.1+0*x],1));c=grow(p,nr*(1+.5*bw)[:,None],fl,ln,rng);return c,furcol(p,rng),rng.uniform(.0021,.0032,len(p))
 def STRAP(p):return .175+.115*np.clip(p[:,1]/.36,-1,1)
-def earparts(side,droop,rng,n=5200):
+def earparts(side,droop,rng,n=5200,back=0.):
     """ear in head space: a cupped leaf, thin, darker outside, pink inside; droop 0 upright .. 1 folded down"""
     g=33;a,b=np.meshgrid(np.linspace(-1,1,g),np.linspace(0,1,g),indexing='ij');w=np.sqrt(np.clip(1-((b-.46)/.54)**2,0,1))*.156+.012*(1-b);X=a*w;Z=b*.285;cupd=.050*(1-a*a)*np.sin(np.pi*np.clip(b*1.05,0,1))-.018*b;roll=np.where(np.abs(a)>.8,(np.abs(a)-.8)*.05,0)
-    q=np.stack([X,-cupd+roll,Z],-1).reshape(-1,3);t=q[:,2]/.285;an=droop*(1.05*np.clip((t-.18)/.5,0,1)) # the tip folds forward as it droops
+    q=np.stack([X,-cupd+roll,Z],-1).reshape(-1,3);t=q[:,2]/.285;an=(droop*(1-back)-.75*back)*(1.05*np.clip((t-.18)/.5,0,1)) # the tip folds forward as it droops
     y,z=q[:,1].copy(),q[:,2]-.285*.18*(t>.18);z0=.285*.18;m=t>.18;q[:,1]=np.where(m,y*np.cos(an)+z*np.sin(an),y);q[:,2]=np.where(m,z0+z*np.cos(an)-y*np.sin(an),q[:,2])
-    R=Rz(np.radians(-side*30))@Ry(np.radians(side*(26+58*droop)))@Rx(np.radians(8+10*droop));o=np.array([side*.225,-.045,.262-.012*droop]);i,j=np.meshgrid(np.arange(g-1),np.arange(g-1),indexing='ij');k=i*g+j;f=np.stack([k,k+g,k+g+1,k+1],-1).reshape(-1,4);f=np.r_[f[:,[0,1,2]],f[:,[0,2,3]]];v=q@R.T+o
+    R=Rz(np.radians(-side*30))@Ry(np.radians(side*(26+58*droop)))@Rx(np.radians(8+10*droop+34*back));o=np.array([side*.225,-.045,.262-.012*droop]);i,j=np.meshgrid(np.arange(g-1),np.arange(g-1),indexing='ij');k=i*g+j;f=np.stack([k,k+g,k+g+1,k+1],-1).reshape(-1,4);f=np.r_[f[:,[0,1,2]],f[:,[0,2,3]]];v=q@R.T+o
     e1,e2=v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]];fn=np.cross(e1,e2);vn=np.zeros_like(v)
     for c in range(3):np.add.at(vn,f[:,c],fn)
     vn=U(vn);out=-R@np.array([0,1.,0]);out=np.where((vn@out).mean()<0,-1,1) # which way is the back of the ear
     bn=vn*out;v2=v+bn*.006;V=np.r_[v,v2];F=np.r_[f if out<0 else f[:,::-1],(f[:,::-1] if out<0 else f)+len(v)];ii=np.r_[np.zeros(len(v)),np.ones(len(v))]
-    r=sample(v,f,n,rng);from scipy.spatial import cKDTree;_,j=cKDTree(v).query(r);nb=bn[j];up=U(R@np.array([0,0,1.]));back=rng.random(n)<.80;nn=np.where(back[:,None],nb,-nb);fl=U(up-(nn@up)[:,None]*nn);ln=np.where(back,.034,.020)*rng.uniform(.6,1.2,n);h=grow(r+nn*np.where(back,.006,0)[:,None],nn*.6,fl,ln,rng,clump=0,frizz=.16);col=np.where(back[:,None],np.array([.27,.125,.050]),np.array([.62,.42,.30]))*np.exp(rng.normal(0,.15,(n,1)));return V,F,ii,h,col,np.full(n,.0019)
+    r=sample(v,f,n,rng);from scipy.spatial import cKDTree;_,j=cKDTree(v).query(r);nb=bn[j];up=U(R@np.array([0,0,1.]));back=rng.random(n)<.80;nn=np.where(back[:,None],nb,-nb);fl=U(up-(nn@up)[:,None]*nn);ln=np.where(back,.034,.020)*rng.uniform(.6,1.2,n);h=grow(r+nn*np.where(back,.006,0)[:,None],nn*.6,fl,ln,rng,clump=0,frizz=.16);col=np.where(back[:,None],np.array([.20,.098,.045]),np.array([.66,.50,.42]))*np.exp(rng.normal(0,.15,(n,1)));return V,F,ii,h,col,np.full(n,.0019)
 # ---------- the whole hamster
 def build(pose,h=.0085,fur=95000,seed=1,hair=True):
     s=skel(pose);P=s['P'];B=Bag();rng=np.random.default_rng(seed);allp=np.array([s[k] for k in('pel','chest','neck','sl','sr','elL','elR','wL','wR','knL','knR','aL','aR')]);lo=allp.min(0)-.47;hi=allp.max(0)+.47
@@ -205,7 +217,7 @@ def build(pose,h=.0085,fur=95000,seed=1,hair=True):
         bx_=c0+R@np.array([.0,.06*sc,.0]);pp,_=S(bx_[None]);bx_=bx_+R[:,2]*((pp[0]-c0)@R[:,2]);a=np.radians(-24);Rq=np.stack([R[:,0]*np.cos(a)+R[:,1]*np.sin(a),-R[:,0]*np.sin(a)+R[:,1]*np.cos(a),R[:,2]],1);ax=Rq[:,0];Rl=frame(ax,R[:,2]);B.add('steel',*cylm(Rl,bx_+R[:,2]*.030,.075*sc,.50*sc,20))
         for sgn,rr in((-1,.165),(1,.15)):t6=np.arange(6)/6*2*np.pi;B.add('steel',*lathe(Rl,bx_+R[:,2]*.030+ax*sgn*.50*sc,[(0,-.10*sc),(rr*sc*.9,-.10*sc),(rr*sc,-.07*sc),(rr*sc,.07*sc),(rr*sc*.9,.10*sc),(0,.10*sc)],6))
     c,nr=S(np.array([C(0,-.36,.055)]));up=s['Rk'][:,2];z=nr[0];x_=U(np.cross(up,z));emblem(c[0],np.stack([x_,np.cross(z,x_),z],1),.098)
-    c,nr=S(np.array([C(-.10,.33,.03)]));z=nr[0];x_=U(np.cross(up,z));emblem(c[0]+0*z,np.stack([x_,np.cross(z,x_),z],1),.040)
+    c,nr=S(np.array([C(-.165,.33,-.115)]));z=nr[0];x_=U(np.cross(up,z));emblem(c[0]+0*z,np.stack([x_,np.cross(z,x_),z],1),.040)
     # ---- boots
     for sd_,a,k in((-1,'aL','knL'),(1,'aR','knR')):
         u=U(s[k]-s[a]);tp=np.radians(P['tl'] if sd_<0 else P['tr']);fw=s['Rr']@np.array([sd_*.16,1.,0.]);fw=U(fw-(fw@u)*u);fw=U(fw*np.cos(tp)+u*np.sin(tp));R=np.stack([np.cross(fw,u),fw,u],1);R[:,2]=U(np.cross(R[:,0],R[:,1]));o=s[a]
@@ -235,22 +247,23 @@ def build(pose,h=.0085,fur=95000,seed=1,hair=True):
     # ---- head parts in head space, then placed
     Rh,hc=s['Rh'],s['hc'];pl=lambda v:np.asarray(v)@Rh.T+hc;v,f=hgeo();B.add('skin',pl(v),f,col=furcol(v,rng)*.55)
     for sd_ in(-1,1):
-        ce=EYE*[sd_,1,1]-np.array([sd_*.012,.016,0]);g=lathe(frame(U(np.array([sd_*.80,.62,.03]))),ce,[(ER*np.sin(a),-ER*np.cos(a)) for a in np.linspace(0,np.pi,26)],44);B.add('eye',pl(g[0]),g[1])
-        zf=U(np.array([sd_*.80,.62,.03]));Rf=frame(zf,np.array([0,0,1.]));a=np.linspace(0,2*np.pi,60,endpoint=False);lid=P['lid'];sad=P['sad'];rr=ER*.955;pt=np.array([np.cos(a)*rr*(1-lid*(np.cos(a)>0)*np.cos(a)**2)+0*a,np.sin(a)*rr,np.sqrt(np.maximum(ER**2-rr**2,0))+.004+0*a]);B.add('lidm',pl(ce+(Rf@pt).T),*[tube(ce+(Rf@pt).T,.0085,8,True)[1][:0]]) if False else B.add('lidm',*(lambda t_:(pl(t_[0]),t_[1]))(tube(ce+(Rf@pt).T,(.0062+.0022*np.sin(a)),8,True)))
-        ev,ef,ii,eh,ec,er=earparts(sd_,P['earl'] if sd_<0 else P['earr'],rng);B.add('ear',pl(ev),ef,inn=ii);H.append((eh@Rh.T+hc,ec,er))
+        ce=EYE*[sd_,1,1]-np.array([sd_*.018,.032,0]);g=lathe(frame(U(ED*[sd_,1,1])),ce,[(ER*np.sin(a),-ER*np.cos(a)) for a in np.linspace(0,np.pi,26)],44);B.add('eye',pl(g[0]),g[1])
+        zf=U(ED*[sd_,1,1]);Rf=frame(zf,np.array([0,0,1.]));a=np.linspace(0,2*np.pi,60,endpoint=False);lid=P['lid'];sad=P['sad'];rr=ER*.955;pt=np.array([np.cos(a)*rr*(1-lid*(np.cos(a)>0)*np.cos(a)**2)+0*a,np.sin(a)*rr,np.sqrt(np.maximum(ER**2-rr**2,0))+.004+0*a]);B.add('lidm',pl(ce+(Rf@pt).T),*[tube(ce+(Rf@pt).T,.0085,8,True)[1][:0]]) if False else B.add('lidm',*(lambda t_:(pl(t_[0]),t_[1]))(tube(ce+(Rf@pt).T,(.0046+.0012*np.sin(a)),8,True)))
+        nl=U(np.array([sd_*.58,.16,.80]));al=np.radians(29+30*P['lid']);LR=lathe(frame(nl),ce,[(ER*1.045*np.sin(a),ER*1.045*np.cos(a)) for a in np.linspace(0,al,18)]+[(ER*1.0*np.sin(al),ER*1.0*np.cos(al))],52);lv=np.asarray(LR[0]);B.add('skin',pl(lv),LR[1],col=np.tile(np.array(DARK)*1.5,(len(lv),1)))
+        th_=np.linspace(0,2*np.pi,64,endpoint=False);Fl=frame(nl);B.add('lidm',*(lambda t_:(pl(t_[0]),t_[1]))(tube(ce+(Fl@np.array([ER*1.035*np.sin(al)*np.cos(th_),ER*1.035*np.sin(al)*np.sin(th_),np.full(64,ER*1.035*np.cos(al))])).T,.0060,8,True)))
+        ev,ef,ii,eh,ec,er=earparts(sd_,P['earl'] if sd_<0 else P['earr'],rng,back=float(np.clip(-P['wind'][1]/2.6,0,.58)));B.add('ear',pl(ev),ef,inn=ii);H.append((eh@Rh.T+hc,ec,er))
         for j in range(9): # whiskers
-            o_=np.array([sd_*(.075+.013*(j%3)),.405-.018*(j%3),-.060-.018*(j//3)]);d=U(np.array([sd_*1.,.25-.28*(j%3)*.6,.22-.22*(j//3)])+rng.normal(0,.08,3));t=np.linspace(0,1,9)[:,None];ln=rng.uniform(.26,.40);c_=o_+d*t*ln+np.array([0,-.10,-.16])*t*t*ln+np.array(P['wind'])*t*t*ln*.6;B.add('whisk',pl(c_[0:1]*0+tube(c_,.0016*(1-t[:,0]*.75),5)[0]),tube(c_,.0016,5)[1])
-    def nf(p,_):x=np.abs(p[...,0]);q=np.stack([x,p[...,1],p[...,2]],-1);f=smin(ell(q,(0,.424,-.026),(.044,.030,.029)),ell(q,(.021,.418,-.036),(.025,.025,.021)),.012);f=smax(f,-ell(q,(.021,.438,-.040),(.008,.012,.006)),.005);return smax(f,-(np.maximum(np.abs(p[...,0])-.0022,np.maximum(p[...,2]+.036,-(p[...,1]-.42)))),.004)
-    lo_=np.array([-.07,.36,-.08]);p,_=grid(lo_,(.07,.46,.02),.0028);v,f=mc(nf(p,None),lo_,.0028);B.add('nose',pl(v),f)
-    x=np.linspace(-.062,.062,23);w=np.stack([x,np.full(23,.46),-.112-.020*P['sad']*(x/.062)**2+.010*np.exp(-(x/.012)**2)],1);w,g=proj(lambda p_,_s:head(p_),w,None,5);B.add('lidm',pl(tube(w+g*.001,.0050,6)[0]),tube(w,.005,6)[1])
-    # goggles pushed up on the forehead
-    a=np.linspace(0,2*np.pi,90,endpoint=False);w=np.stack([np.sin(a)*.40,np.cos(a)*.40-.02,0*a],1);w[:,2]=STRAP(w)
-    w,g=proj(lambda p_,_s:head(p_),w,None,6);w[:,2]=w[:,2]*.0+STRAP(w)*1.;w,g=proj(lambda p_,_s:head(p_),w,None,3);a_=ribbon(pl(w+g*.020),g@Rh.T,.062,.013,True);B.add('gstrap',a_[0],a_[1],uv=a_[2])
+            o_=np.array([sd_*(.075+.013*(j%3)),.438-.018*(j%3),-.076-.018*(j//3)]);d=U(np.array([sd_*1.,.25-.28*(j%3)*.6,.22-.22*(j//3)])+rng.normal(0,.08,3));t=np.linspace(0,1,9)[:,None];ln=rng.uniform(.26,.40);c_=o_+d*t*ln+np.array([0,-.10,-.16])*t*t*ln+np.array(P['wind'])*t*t*ln*.6;B.add('whisk',pl(c_[0:1]*0+tube(c_,.0016*(1-t[:,0]*.75),5)[0]),tube(c_,.0016,5)[1])
+    def nf(p,_):p=p-np.array([0,.036,-.016],np.float32);x=np.abs(p[...,0]);q=np.stack([x,p[...,1],p[...,2]],-1);f=smin(ell(q,(0,.424,-.026),(.044,.030,.029)),ell(q,(.021,.418,-.036),(.025,.025,.021)),.012);f=smax(f,-ell(q,(.021,.438,-.040),(.008,.012,.006)),.005);return smax(f,-(np.maximum(np.abs(p[...,0])-.0022,np.maximum(p[...,2]+.036,-(p[...,1]-.42)))),.004)
+    lo_=np.array([-.07,.39,-.10]);p,_=grid(lo_,(.07,.50,.01),.0028);v,f=mc(nf(p,None),lo_,.0028);B.add('nose',pl(v),f)
+    x=np.linspace(-.062,.062,23);w=np.stack([x,np.full(23,.50),-.132-.026*P['sad']*(x/.062)**2+.010*np.exp(-(x/.012)**2)],1);w,g=proj(lambda p_,_s:head(p_),w,None,5);B.add('lidm',pl(tube(w+g*.001,.0050,6)[0]),tube(w,.005,6)[1])
+    # goggles, off duty: hanging round his neck on their own strap
+    strap([C(.205,.33,.095),C(.262,.16,.215),C(.215,-.08,.300),C(.10,-.235,.300),C(0,-.27,.290),C(-.10,-.235,.300),C(-.215,-.08,.300),C(-.262,.16,.215),C(-.205,.33,.095)],.050,'gstrap',.012,False,.020)
     for sd_ in(-1,1):
-        w,g=proj(lambda p_,_s:head(p_),np.array([[sd_*.122,.235,.36]]),None,6);z=U(g[0]*.9+np.array([sd_*.05,.42,.30]));R=Rh@frame(z,np.array([1.,0,0]));o=pl(w[0]+g[0]*.040)
-        B.add('rubber',*lathe(R,o,[(.080,-.045),(.112,-.040),(.118,-.010),(.110,.010),(.090,.012)],44));B.add('brass',*lathe(R,o,[(.090,.004),(.108,.006),(.112,.020),(.106,.038),(.092,.042),(.086,.034),(.086,.020)],44));B.add('lens',*lathe(R,o,[(.088*np.sin(q_),.004+.033*np.cos(q_*1.0)) for q_ in np.linspace(1.5,.0,12)],44));B.add('gin',*lathe(R,o,[(.09,-.012),(0,-.012)],44))
-        for q_ in range(5):an=q_*2*np.pi/5;B.add('steel',*cylm(R,o+R@np.array([np.cos(an)*.1,np.sin(an)*.1,.040]),.0052,.003,10))
-    w,g=proj(lambda p_,_s:head(p_),np.array([[0,.255,.36]]),None,6);B.add('brass',*rb(Rh@frame(g[0],np.array([1.,0,0])),pl(w[0]+g[0]*.055),(.030,.012,.012),.005))
+        w,g=S(np.array([C(sd_*.104,.42,.060)]));z=U(g[0]*.8+s['Rk']@np.array([sd_*.10,.55,.10]));R=frame(z,s['Rk']@np.array([1.,0,0]));o=w[0]+g[0]*.050;k=.86;Lz=lambda pr:[(a*k,b*k) for a,b in pr]
+        B.add('rubber',*lathe(R,o,Lz([(.080,-.045),(.112,-.040),(.118,-.010),(.110,.010),(.090,.012)]),44));B.add('brass',*lathe(R,o,Lz([(.090,.004),(.108,.006),(.112,.020),(.106,.038),(.092,.042),(.086,.034),(.086,.020)]),44));B.add('lens',*lathe(R,o,Lz([(.088*np.sin(q_),.004+.033*np.cos(q_*1.0)) for q_ in np.linspace(1.5,.0,12)]),44));B.add('gin',*lathe(R,o,Lz([(.09,-.012),(0,-.012)]),44))
+        for q_ in range(5):an=q_*2*np.pi/5;B.add('steel',*cylm(R,o+R@np.array([np.cos(an)*.1*k,np.sin(an)*.1*k,.040*k]),.0046,.003,10))
+    w,g=S(np.array([C(0,.42,.070)]));B.add('brass',*rb(frame(g[0],s['Rk']@np.array([1.,0,0])),w[0]+g[0]*.062,(.026,.011,.011),.005))
     # tail: a small pink stub that found the gap in the suit
     c,nr=S(np.array([Pp(0,-.42,-.20)]));t=np.linspace(0,1,8)[:,None];B.add('paw',*tube(c[0]+nr[0]*t*.15+s['Rp'][:,2]*(.085*t**2),np.linspace(.034,.013,8),12))
     out=B.out()

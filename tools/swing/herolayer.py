@@ -66,7 +66,7 @@ for f in fr:
         p=d['cable_pts'];p=p[:np.searchsorted(np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))],260)+1]
         import cheeks as ck;seg=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];n_=min(int(min(seg[-1],1.6)/.0011),1500);s1=np.linspace(0,min(seg[-1],1.6),max(n_,8));s2=np.linspace(1.6,seg[-1],60) if seg[-1]>1.7 else np.array([]);ss_=np.r_[s1,s2[1:]] if len(s2) else s1;q=np.stack([np.interp(ss_,seg,p[:,i]) for i in range(3)],1);tg=U3_=np.gradient(q,axis=0);tg/=np.linalg.norm(tg,axis=1)[:,None]+1e-12;ax=np.cross(tg,[.2,.9,-.3]);ax/=np.linalg.norm(ax,axis=1)[:,None];bx_=np.cross(tg,ax)
         for k in range(3): # three-strand lay
-            ph=ss_*2*np.pi/.011+k*2.094;v,fc=ck.tube(q+(ax*np.cos(ph)[:,None]+bx_*np.sin(ph)[:,None])*.00060,.00066,6);o=bpy.data.objects.new(f'cable{k}',tomesh(f'cable{k}',v,fc,{},M['steel']));col.objects.link(o);o.location=(0,0,0);obs.append(o);o.parent=None
+            ph=ss_*2*np.pi/.011+k*2.094;v,fc=ck.tube(q+(ax*np.cos(ph)[:,None]+bx_*np.sin(ph)[:,None])*.00098,.00106,7);o=bpy.data.objects.new(f'cable{k}',tomesh(f'cable{k}',v,fc,{},M['steel']));col.objects.link(o);o.location=(0,0,0);obs.append(o);o.parent=None
     e.animation_data_clear();co.animation_data_clear();cam.animation_data_clear();dr.animation_data_clear();cabs=[o for o in obs if o.name.startswith('cable')]
     for dl in(-.5,0,.5):
         g=f+dl;F=g*S;q=pose(g,fmt);r_,u_,b_=basis(q);m=np.stack([r_,u_,b_],1);co.location=q['c']-h0;co.rotation_quaternion=Matrix(m.tolist()).to_quaternion();cam.lens=q['lens'];e.location=hero(g)-h0

@@ -13,7 +13,7 @@ if what in('env','city-d','city-p'):
 S_=open('/root/w/lib/herolayer.py').read();i=S_.index('bpy.ops.wm.read_factory');j=S_.index("dr,_,_=load(");k0=S_.index('ledge=[]');k1=S_.index("ST1=stone(");k2=S_.index("def addme(");k3=S_.index("rng=np.random.default_rng(4)")
 from path import *;from ckbl import *
 exec(S_[i:j]);exec(S_[k0:k3]);import cheeks as ck
-name=what.split('-')[0];fmt=what[-1] if '-' in what else 'd';e,obs,d=load(f'/root/w/scene/ck/still_{name}.npz',M,col);q=still(what if name!='phone' else fmt)
+name='sit' if what=='face' else what.split('-')[0];fmt=what[-1] if '-' in what else 'd';e,obs,d=load(f'/root/w/scene/ck/still_{name}.npz',M,col);q=still(what if name!='phone' else fmt)
 e1.image=e2.image=bpy.data.images.load('/root/w/scene/env/'+('phone' if name=='phone' else '000')+'.exr');sun.energy=8.6
 turn=Matrix.Rotation(math.pi,4,'Z') if name=='phone' else Matrix.Identity(4);e.matrix_world=turn@Matrix.Scale(.1,4)
 if name!='hang':
