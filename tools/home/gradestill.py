@@ -29,7 +29,7 @@ def flies():
     e = lambda q: comp.blur(G, q * s) * (q * s) ** 2; rgb = rgb + (e(1.3) * 9)[..., None] * np.array([1., .95, .42]) + (e(7.) * .55)[..., None] * np.array([.80, .85, .20])
 if kind == "bench": g = dict(ev=.15, inside=1, dust=.016, lampk=.55, haze=0, mist=0, cloud=0, sat=1.03, bloom=.12, glare=.03, vig=.34, grain=.008)
 if kind == "camp":
-    L.CAMP = True; sun_at(98., 44.); local((-230, 40, 60, 330, 1.5)); g = dict(ev=.5, haze=.4, mist=0., cloud=.12, falls=.55, suncol=(1., .91, .77), sunk=11., amb=(.62, .76, .95), ambk=.9, skyk=.75, skysat=1.25, disc=0, bloom=.09, glare=.03, look='AgX - High Contrast', sat=1.28, vig=.28, grain=.007, split=.7, fallp=np.array(json.load(open(comp.O + "/falls_camp.json")))[:1])
+    L.CAMP = True; sun_at(98., 44.); local((-230, 40, 60, 330, 1.5)); g = dict(ev=.5, haze=.4, mist=0., cloud=.12, falls=.55, suncol=(1., .91, .77), sunk=11., amb=(.62, .76, .95), ambk=.9, skyk=.75, skysat=1.25, disc=0, bloom=.09, glare=.03, look='AgX - High Contrast', sat=1.18, vig=.28, grain=.007, split=.7, fallp=np.array(json.load(open(comp.O + "/falls_camp.json")))[:1])
 if kind == "night":
     L.RIDGE = 24.; sun_at(232., 38.); local((-120, 120, -140, 60, 1.)); g = dict(ev=1.3, haze=2., mist=.0, cloud=.0, suncol=(.42, .62, 1.), sunk=.02, amb=(.30, .45, 1.), ambk=.02, skyk=1., skysat=1., disc=0, bloom=.16, glare=.05, sat=1.05, vig=.36, grain=.008)
     r, u, f = comp.basis(np.array(cam["P"], float), cam["T"]); tx = np.tan(np.radians(cam["fov"]) / 2); yy, xx = np.mgrid[0:H, 0:W].astype("f4"); d = f + r * ((xx + .5) / W * 2 - 1)[..., None] * tx + u * (1 - (yy + .5) / H * 2)[..., None] * tx * H / W; d /= np.linalg.norm(d, axis=-1, keepdims=True); el = np.degrees(np.arcsin(d[..., 2])); s = np.hypot(W, H) / 2200
