@@ -59,7 +59,7 @@ const world={
   overlay,
   paint(s){
     alt=alt&&alt.isConnected?alt:q(".ob-alt");dock=dock&&dock.isConnected?dock:q(".ob-dock");if(!alt||REDUCE)return;const at=when(s.p/.86);
-    alt.style.opacity=(sm(.27,.34,at)*(1-sm(.72,.78,at))).toFixed(3);const t=say(height(at));if(t!==said){said=t;alt.textContent=t}
+    alt.style.opacity=(sm(.335,.39,at)*(1-sm(.72,.78,at))).toFixed(3);const t=say(height(at));if(t!==said){said=t;alt.textContent=t}
     const k=sm(.94,.985,at);dock.style.opacity=k.toFixed(3);dock.style.visibility=k>.02?"visible":"hidden";
     const c=q(".wd-hero .wd-copy .wd-lead");if(c)c.style.visibility=s.p>.15?"hidden":"visible";
   },
