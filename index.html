@@ -1914,6 +1914,7 @@ input,textarea{caret-color:var(--red)}
 [data-skin=hail] .ir-veil{display:block;position:fixed;inset:0;z-index:70;pointer-events:none;background:#FF2448;mix-blend-mode:color;opacity:0;transition:opacity .7s}
 [data-skin=hail] .ir-dots{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:71;pointer-events:none;opacity:0;transition:opacity .7s}
 html.ir[data-skin=hail] :is(.ir-veil,.ir-dots){opacity:1}
+html:not(.ir) .ir-pill,html:not([data-skin=hail]) .ir-pill,html.ir-here .ir-pill{display:none}
 html.ir[data-skin=hail]:not(.ir-here) .ir-pill{display:inline-flex;position:fixed;z-index:72;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 @media (max-width:700px){[data-skin=hail] .hm-scene{height:min(100svh,860px)}.scene-sub{font-size:.95rem}.scene-cap{font-size:.92rem}}
 @media (prefers-reduced-motion:reduce){[data-skin=hail] :is(.ir-veil,.ir-dots){transition:none}}
@@ -2102,7 +2103,7 @@ html.lite .pw-strip{image-rendering:pixelated}
       <img class="cv-low" data-src="assets/img/converge/lower.webp" width="1920" height="490" alt="">
       <img class="cv-up" data-src="assets/img/converge/upper.webp" width="1920" height="720" alt="">
     </div>
-    <canvas class="cv-debris" aria-hidden="true"></canvas><div class="cv-foot"></div><div class="cv-glow"></div>
+    <canvas class="cv-debris" aria-hidden="true"></canvas><div class="cv-foot" data-fx></div><div class="cv-glow"></div>
     <div class="cv-title"><h1><span>Nathan</span> <span>Chong</span></h1></div>
     <div class="cv-lead"><div class="wrap"><p>Robots, drones, and the embedded software that keeps them from crashing.</p>
       <div class="cv-act"><a class="cv-btn on" href="#projects">See my projects</a><a class="cv-btn" href="resume (3).pdf">Resume</a></div></div></div>
@@ -4893,6 +4894,7 @@ function jump(to){
 <script src="assets/js/pixel-world.js" defer></script>
 <script src="assets/js/hail-sim.js" defer></script>
 <script src="assets/js/craft-world.js" defer></script>
+<script src="assets/js/cv-fx.js" defer></script>
 <script src="assets/js/convergence.js" defer></script>
 <script src="assets/js/globe.js" defer></script>
 </body>
