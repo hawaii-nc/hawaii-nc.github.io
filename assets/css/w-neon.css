@@ -6,7 +6,7 @@
 [data-world=neon] :is(h1,h2){font-stretch:122%}
 [data-world=neon] h3{font-stretch:112%}
 [data-world=neon] body{font-stretch:100%}
-[data-world=neon] .wrap{width:min(1240px,100% - 2.5rem)}
+[data-world=neon] .wrap{--gut:max(clamp(1.25rem,5.4vw,5.5rem),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));width:min(1240px,100% - 2*var(--gut))}
 
 /* ---------- opening ---------- */
 [data-world=neon] .wd-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(3,10,12,.78),rgba(3,10,12,0) 34%);opacity:calc(1 - (var(--p,0) - .04)*8)}
