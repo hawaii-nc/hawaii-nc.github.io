@@ -125,4 +125,5 @@ button.sw-stop,a.sw-stop{cursor:pointer}
   .sw-hang{width:39vw;right:6vw}
   .sw-contact .cap{left:1.25rem;right:1.25rem}
 }
+@media (max-aspect-ratio:4/5) and (max-height:700px){.sw-title{top:4.1rem}[data-world=swing] .wd-copy .sw-title h1{font-size:min(15.5vw,8.6vh);margin-bottom:.55rem}.sw-title p{font-size:1.02rem;line-height:1.32;margin-bottom:.8rem}.sw-title .wd-btn{min-height:44px;padding:0 1.05rem}}
 @media (prefers-reduced-motion:reduce){.sw-hang{animation:none}.sw-map{display:none}.sw-title{opacity:1}}
