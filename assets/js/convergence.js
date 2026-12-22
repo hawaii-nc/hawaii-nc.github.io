@@ -85,10 +85,14 @@ function ash(w,h,p,k){
   }
   g.globalAlpha=1;
 }
-/* the light that opens where the spires meet (always the middle of the picture) and fills the screen */
+/* the light that opens where the spires meet (always the middle of the picture). It burns the sky first, like film overexposing,
+   so the towers hold as silhouettes until the very end */
 function light(w,h,b){
-  if(b<=0)return;const R=Math.hypot(w,h)*(.05+1.5*b*b),q=g.createRadialGradient(w/2,h/2,0,w/2,h/2,R),c=a=>`rgba(255,241,222,${a})`;
-  q.addColorStop(0,c(Math.min(1,b*2.6)));q.addColorStop(.35+.3*b,c(Math.min(1,b*1.5)));q.addColorStop(1,c(Math.max(0,b*2.2-1.2)));g.fillStyle=q;g.fillRect(0,0,w,h);
+  if(b<=.002)return;const R=Math.hypot(w,h)*.56,s=.1+1.25*b;
+  const fill=(op,rgb,peak)=>{const q=g.createRadialGradient(w/2,h/2,0,w/2,h/2,R);for(let i=0;i<=10;i++){const r=i/10;q.addColorStop(r,`rgba(${rgb},${(peak*Math.exp(-r*r/(s*s))).toFixed(4)})`)}
+    g.globalCompositeOperation=op;g.fillStyle=q;g.fillRect(0,0,w,h)};
+  fill("color-dodge","150,150,150",Math.min(1,b*1.3));fill("source-over","255,236,214",.93*b*b);
+  g.globalCompositeOperation="source-over";
 }
 
 /* ---------- frame ---------- */
@@ -104,15 +108,15 @@ function paint(dt){
       if(cvs.width!==W||cvs.height!==H){cvs.width=W;cvs.height=H}
       const at=Math.max(p/.72,(1-Math.exp(-t/7))*.055); // the first seconds move on their own, then scrolling takes over
       if(cvFilm.draw(g,W,H,at,1.025+.03*sm(.72,.9,p),dx*.5)){
-        cvs.classList.add("on");ashT+=dt*(1-.985*sm(.34,.56,p));if(!lite())ash(W,H,p,1-sm(.62,.72,p));light(W,H,sm(.66,.83,p))}
+        cvs.classList.add("on");ashT+=dt*(1-.985*sm(.34,.56,p));if(!lite())ash(W,H,p,1-sm(.62,.72,p));light(W,H,sm(.66,.79,p)*(1-sm(.79,.9,p)))}
     }
     const wd=Math.round(125-45*sm(.01,.2,p));if(wd!==lastW){lastW=wd;title.style.setProperty("--w",wd+"%")}
     title.style.opacity=1-sm(.08,.2,p);lead.style.opacity=1-sm(.04,.14,p);foot.style.opacity=1-sm(.1,.3,p);lead.style.pointerEvents=p>.1?"none":"";
-    dark.style.opacity=sm(.85,.98,p).toFixed(3);
+    dark.style.opacity=(sm(.8,.96,p)*.96).toFixed(3);
   }
   if(mvis&&meet){
     const raw=REDUCE?.2:prog(meet);ms=REDUCE?raw:ease(ms,raw,dt);if(Math.abs(raw-ms)>.6)ms=raw;const p=ms;
-    meet.style.setProperty("--z",(1.16-.14*p).toFixed(4));meet.style.setProperty("--o",(sm(-.2,.12,p)*(1-sm(.5,.74,p))).toFixed(3));meet.style.setProperty("--e",(sm(.8,1,p)*.6).toFixed(3));
+    meet.style.setProperty("--z",(1.09-.08*p).toFixed(4));meet.style.setProperty("--o",(sm(-.2,.12,p)*(1-sm(.5,.74,p))).toFixed(3));meet.style.setProperty("--e",(sm(.8,1,p)*.6).toFixed(3));
   }
   root.classList.toggle("cv-past",scrollY>hero.offsetHeight-90);
 }
