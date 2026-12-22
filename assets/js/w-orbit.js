@@ -7,7 +7,7 @@ const D="assets/img/orbit/",{sm,clamp,REDUCE}=ncWorld.tools,q=(s,e=document)=>e.
 /* camera height above the ring plane, asinh(metres/15), from tools/orbit/path.py */
 const HT=[[0,9],[.12,9.6],[.24,11.4],[.34,12],[.42,11],[.48,8.4],[.53,4.8],[.56,2.2],[.59,0],[.62,-2.2],[.655,-4.8],[.7,-8.8],[.76,-11.5]];
 /* the film spends extra frames on the crossing (SUB in path.py), so position in the frames is turned back into the camera's own time */
-const SUB={41:2,42:3,43:4,44:5,45:5,46:5,47:5,48:5,49:4,50:3,51:2,52:2},FR=(()=>{let n=1;for(let i=0;i<80;i++)n+=SUB[i]||1;return n})();
+const SUB={34:2,35:3,36:2,41:2,42:3,43:4,44:5,45:5,46:5,47:5,48:5,49:4,50:3,51:2,52:2,55:2,56:4},FR=(()=>{let n=1;for(let i=0;i<80;i++)n+=SUB[i]||1;return n})();
 const when=at=>{let k=clamp(at)*(FR-1);for(let i=0;i<80;i++){const m=SUB[i]||1;if(k<=m)return(i+k/m)/80;k-=m}return 1};
 const height=s=>{let i=0;while(i<HT.length-2&&s>HT[i+1][0])i++;const a=HT[i],b=HT[i+1];return 15*Math.sinh(a[1]+(b[1]-a[1])*clamp((s-a[0])/(b[0]-a[0])))};
 const say=m=>{const v=Math.abs(m),n=v>=1e4?Math.round(v/1e3).toLocaleString("en-US")+" km":v>=1e3?(v/1e3).toFixed(1)+" km":Math.round(v/(v>100?10:1))*(v>100?10:1)+" m";return v<4?"Crossing the ring plane":`${n} ${m>0?"above":"below"} the ring plane`};
