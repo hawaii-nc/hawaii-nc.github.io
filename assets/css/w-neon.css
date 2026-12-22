@@ -1,0 +1,3 @@
+/* tokens and layout for the "neon" world. Placeholder until its film and sections land. */
+[data-world=neon]{--bg:#070A14;--panel:#0F1424;--accent:#FF5A8A}
+.sm-neon{background:linear-gradient(90deg,#070A14 40%,#FF5A8A);color:#fff}

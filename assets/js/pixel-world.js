@@ -533,7 +533,7 @@ const strips=[],perches=[];let raf=0,last=0;
 function setup(){
   for(const s of strips)s.el.remove();for(const p of perches)p.el.remove();strips.length=0;perches.length=0;
   document.querySelectorAll(".pw-on").forEach(e=>e.classList.remove("pw-on"));
-  if(skin()==="converge")return; // photo-led universe, no pixel strips
+  if(window.ncFilmSkin&&ncFilmSkin())return; // photo-led universe, no pixel strips
   const k=PLAN[skin()]?skin():"spider";
   if(k==="craft"&&!atlas(setup))return; // build once the texture atlas has loaded
   for(const[id,name]of Object.entries(PLAN[k])){

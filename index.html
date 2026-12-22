@@ -20,22 +20,23 @@
 <link rel="preload" as="image" href="assets/img/nasa-armstrong.webp" fetchpriority="high">
 <script>
 document.documentElement.classList.add("js");
-/* theme: "spider", "cyber", "hail", "craft" or "converge", picked at random for each new visit. ?theme=spider|cyber|hail|craft|converge forces one, and a switch
+/* theme: "swing", "neon", "orbit", "home" or "converge", picked at random for each new visit. ?theme=<name> forces one (old names still work), and a switch
    sticks for the rest of the visit (sessionStorage). Set before first paint so there's no flash. */
 (function(){
   window.ncCyFonts=function(){if(document.getElementById("cyFonts"))return;const l=document.createElement("link");l.id="cyFonts";l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family=Anton&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap";document.head.appendChild(l)};
   window.ncHmFonts=function(){if(document.getElementById("hmFonts"))return;const l=document.createElement("link");l.id="hmFonts";l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap";document.head.appendChild(l)};
-  const OK=["spider","cyber","hail","craft","converge"];let t=null;try{t=new URLSearchParams(location.search).get("theme")}catch(e){}
-  if(!OK.includes(t)){try{t=sessionStorage.getItem("nc-skin")}catch(e){}}
+  const WORLDS=["swing","neon","orbit","home"],OLD={spider:"swing",cyber:"neon",hail:"orbit",craft:"home"},OK=[...WORLDS,"converge"];let t=null;try{t=new URLSearchParams(location.search).get("theme")}catch(e){}
+  t=OLD[t]||t;
+  if(!OK.includes(t)){try{t=sessionStorage.getItem("nc-skin");t=OLD[t]||t}catch(e){}}
   if(!OK.includes(t))t=OK[Math.floor(Math.random()*OK.length)];
   try{sessionStorage.setItem("nc-skin",t);localStorage.removeItem("nc-skin")}catch(e){}
-  if(t==="cyber"){document.documentElement.dataset.skin="cyber";ncCyFonts()}
-  if(t==="hail"){document.documentElement.dataset.skin="hail";ncHmFonts()}
-  if(t==="craft")document.documentElement.dataset.skin="craft";
-  if(t==="converge")document.documentElement.dataset.skin="converge";
-  window.ncChrome=function(k){const m=document.getElementById("themeColor");if(m)m.content=k==="cyber"?"#06080F":k==="hail"?"#000000":k==="craft"?"#1D150D":k==="converge"?"#0B0F14":"#FFFFFF"};ncChrome(t);
+  /* data-skin names the universe; data-world is also set for the four that run on assets/js/worlds.js */
+  window.ncSkin=k=>{const d=document.documentElement.dataset;d.skin=k;if(WORLDS.includes(k))d.world=k;else delete d.world};
+  window.ncFilmSkin=()=>{const d=document.documentElement.dataset;return !!d.world||d.skin==="converge"};
+  ncSkin(t);
+  window.ncChrome=function(k){const m=document.getElementById("themeColor");if(m)m.content=({swing:"#DCE9F2",neon:"#070A14",orbit:"#020308",home:"#1B120B"})[k]||(k==="cyber"?"#06080F":k==="hail"?"#000000":k==="craft"?"#1D150D":k==="converge"?"#0B0F14":"#FFFFFF")};ncChrome(t);
 })();
 /* lite mode: fewer moving parts for Data Saver and slow connections. "nc-lite" holds the visitor's own choice
    ("1" on, "0" off). Slower hardware does NOT get lite: it gets a lower quality step from ncPerf below, so
@@ -2057,6 +2058,11 @@ html.lite .pw-strip{image-rendering:pixelated}
 @media (prefers-reduced-motion:reduce){[data-skin=craft] :is(.mc-splash,.hero h1 span){animation:none}}
 </style>
 <link rel="stylesheet" href="assets/css/convergence.css">
+<link rel="stylesheet" href="assets/css/worlds.css">
+<link rel="stylesheet" href="assets/css/w-swing.css">
+<link rel="stylesheet" href="assets/css/w-neon.css">
+<link rel="stylesheet" href="assets/css/w-orbit.css">
+<link rel="stylesheet" href="assets/css/w-home.css">
 </head>
 <body>
 
@@ -2065,9 +2071,9 @@ html.lite .pw-strip{image-rendering:pixelated}
     <a class="logo" href="#top">Nathan Chong</a>
     <nav class="nav" id="nav">
       <a href="#eva" class="hm-only">Spacewalk</a>
-      <a href="#missions"><span class="sk-spider">Missions</span><span class="sk-cyber">Gigs</span><span class="sk-hail">Mission log</span><span class="sk-craft">Quest log</span><span class="sk-converge">Work</span></a>
-      <a href="#projects"><span class="sk-spider">Projects</span><span class="sk-cyber">Builds</span><span class="sk-hail">Experiments</span><span class="sk-craft">Builds</span><span class="sk-converge">Projects</span></a>
-      <a href="#tracker"><span class="sk-spider">Tracker</span><span class="sk-cyber">Trace</span><span class="sk-hail">Navigation</span><span class="sk-craft">Map</span><span class="sk-converge">Map</span></a>
+      <a href="#missions"><span class="sk-spider">Missions</span><span class="sk-cyber">Gigs</span><span class="sk-hail">Mission log</span><span class="sk-craft">Quest log</span><span class="sk-converge">Work</span><span class="sk-world" data-w="work" data-d="Work">Work</span></a>
+      <a href="#projects"><span class="sk-spider">Projects</span><span class="sk-cyber">Builds</span><span class="sk-hail">Experiments</span><span class="sk-craft">Builds</span><span class="sk-converge">Projects</span><span class="sk-world" data-w="projects" data-d="Projects">Projects</span></a>
+      <a href="#tracker"><span class="sk-spider">Tracker</span><span class="sk-cyber">Trace</span><span class="sk-hail">Navigation</span><span class="sk-craft">Map</span><span class="sk-converge">Map</span><span class="sk-world" data-w="map" data-d="Map">Map</span></a>
       <a href="#contact">Contact</a>
       <a href="resume (3).pdf">Resume</a>
     </nav>
@@ -2081,10 +2087,10 @@ html.lite .pw-strip{image-rendering:pixelated}
         <span class="skin-lbl">Universe</span><span class="skin-caret" aria-hidden="true">▾</span>
       </button>
       <div class="skin-menu" id="skinMenu" role="menu" aria-label="Pick a universe" hidden>
-        <button type="button" role="menuitemradio" class="sm-spider" data-skin-to="spider"><b>Spider-Verse</b><small>Earth-1610 · comic book</small></button>
-        <button type="button" role="menuitemradio" class="sm-cyber" data-skin-to="cyber"><b>Night City</b><small>Earth-2077 · cyberpunk</small></button>
-        <button type="button" role="menuitemradio" class="sm-hail" data-skin-to="hail"><b>Hail Mary</b><small>Tau Ceti · 11.9 light-years</small></button>
-        <button type="button" role="menuitemradio" class="sm-craft" data-skin-to="craft"><b>Overworld</b><small>Block world · survival mode</small></button>
+        <button type="button" role="menuitemradio" class="sm-wd sm-swing" data-skin-to="swing"><b>Rebound</b><small>New York · one heartbroken hamster</small></button>
+        <button type="button" role="menuitemradio" class="sm-wd sm-neon" data-skin-to="neon"><b>Neon Honolulu</b><small>The islands, a century on</small></button>
+        <button type="button" role="menuitemradio" class="sm-wd sm-orbit" data-skin-to="orbit"><b>First Light</b><small>Deep space · arrival</small></button>
+        <button type="button" role="menuitemradio" class="sm-wd sm-home" data-skin-to="home"><b>Homestead</b><small>A block-built valley at sunrise</small></button>
         <button type="button" role="menuitemradio" class="sm-converge" data-skin-to="converge"><b>Convergence</b><small>Two New Yorks · film</small></button>
       </div>
     </div>
@@ -2108,6 +2114,15 @@ html.lite .pw-strip{image-rendering:pixelated}
     <div class="cv-dark"></div>
   </div></section>
   <div class="cv" id="cvTop"></div>
+
+  <!-- WORLDS: the hero film and page for the four built on assets/js/worlds.js; each fills these from its own file -->
+  <section class="wd wd-hero" id="wdHero"><div class="wd-stage">
+    <div aria-hidden="true"><img class="wd-still" alt="" decoding="async"><canvas class="wd-film"></canvas></div>
+    <div class="wd-copy"><h1><span>Nathan</span> <span>Chong</span></h1>
+      <div class="wd-lead"><div class="wrap"><p>Robots, drones, and the embedded software that keeps them from crashing.</p>
+        <div class="wd-act"><a class="wd-btn on" href="#projects">See my projects</a><a class="wd-btn" href="resume (3).pdf">Resume</a></div></div></div></div>
+  </div></section>
+  <div class="wd" id="wdTop"></div>
 
   <!-- HERO -->
   <section class="hero" id="hero">
@@ -2276,7 +2291,7 @@ html.lite .pw-strip{image-rendering:pixelated}
 
         <div class="hud">
           <div class="title px">
-            <h2><span class="sk-spider">NATHAN TRACKER</span><span class="sk-cyber">NC//TRACE: NATHAN</span><span class="sk-hail">NAV // NATHAN</span><span class="sk-craft">MAP // NATHAN</span><span class="sk-converge">Where I’ve been</span></h2>
+            <h2><span class="sk-spider">NATHAN TRACKER</span><span class="sk-cyber">NC//TRACE: NATHAN</span><span class="sk-hail">NAV // NATHAN</span><span class="sk-craft">MAP // NATHAN</span><span class="sk-converge">Where I’ve been</span><span class="sk-world" data-w="where" data-d="Where I’ve been">Where I’ve been</span></h2>
             <p class="q">Where is Nathan going for Summer 2027?</p>
             <div class="stats" id="stats"></div>
             <div class="lastseen" id="lastseen"><i></i><span></span></div>
@@ -2294,7 +2309,7 @@ html.lite .pw-strip{image-rendering:pixelated}
           <div class="log-head" id="logHead"><div>Sightings log <span id="logCount"></span></div><span class="log-toggle">▲</span></div>
           <ul class="log-list" id="logList"></ul>
         </aside>
-        <div class="credit"><span class="sk-spider">Map data: Natural Earth</span><span class="sk-cyber">Map data: Natural Earth</span><span class="sk-hail">Map data: Natural Earth</span><span class="sk-craft">Map data: Natural Earth</span><span class="sk-converge">Imagery: NASA Blue Marble</span></div>
+        <div class="credit"><span class="sk-spider">Map data: Natural Earth</span><span class="sk-cyber">Map data: Natural Earth</span><span class="sk-hail">Map data: Natural Earth</span><span class="sk-craft">Map data: Natural Earth</span><span class="sk-converge sk-world">Imagery: NASA Blue Marble</span></div>
         <div class="hint" id="hint" aria-live="polite"></div>
         <div class="boot" id="boot" aria-hidden="true"><pre id="bootText"></pre></div>
       </div>
@@ -2450,6 +2465,7 @@ html.lite .pw-strip{image-rendering:pixelated}
   </section>
 
   <div class="cv" id="cvEnd"></div>
+  <div class="wd" id="wdEnd"></div>
 
 </main>
 
@@ -2474,7 +2490,7 @@ html.lite .pw-strip{image-rendering:pixelated}
   <div class="sp-next"><b>Next issue</b><span>Summer 2027: destination unknown.</span><a href="#tracker" data-track="y2027">Track the signal ▸</a></div>
   <p class="sp-indicia">NC Comics No.1, Fall 2026. Written by Nathan Chong. Penciled at UH M&#257;noa, inked in the Mojave, lettered in Bangers. No drones were harmed. Most of them docked.</p>
 </div>
-<p>Nathan Chong, 2026. <span class="sk-spider">Made somewhere in the Mojave.</span><span class="sk-cyber">Made somewhere in the Mojave. Or Night City. Hard to tell.</span><span class="sk-hail">Made somewhere in the Mojave. Transmitted from 11.9 light-years out.</span><span class="sk-craft">Made somewhere in the Mojave. Fan-made block world, not affiliated with Mojang or Microsoft.</span><span class="sk-converge">Made somewhere in the Mojave. City photography from Unsplash.</span></p>
+<p>Nathan Chong, 2026. <span class="sk-spider">Made somewhere in the Mojave.</span><span class="sk-cyber">Made somewhere in the Mojave. Or Night City. Hard to tell.</span><span class="sk-hail">Made somewhere in the Mojave. Transmitted from 11.9 light-years out.</span><span class="sk-craft">Made somewhere in the Mojave. Fan-made block world, not affiliated with Mojang or Microsoft.</span><span class="sk-converge">Made somewhere in the Mojave. City photography from Unsplash.</span><span class="sk-world" data-w="foot" data-d="Made somewhere in the Mojave.">Made somewhere in the Mojave.</span></p>
 <div class="foot-fun"><button class="foot-btn" id="uSwitch" type="button">Switch universe ⟳</button></div>
 <div class="foot-lite"><button class="lite-btn" id="liteBtn" type="button" aria-pressed="false">Lite mode: <b>off</b></button><span>Fewer effects, smoother on older phones.</span></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2846,7 +2862,7 @@ const toWorld=(lat,lon)=>({x:lon+180,y:LAT_TOP-lat});
 const mobile=()=>W<=760;
 /* Convergence swaps the pixel map for a 3D globe (assets/js/globe.js). Same view numbers: x, y in degrees at the centre
    of the globe, s in pixels per degree there. isG() is true while the globe is in charge. */
-const isG=()=>document.documentElement.dataset.skin==="converge"&&!!window.ncGlobe&&ncGlobe.state!=="fail";
+const isG=()=>ncFilmSkin()&&!!window.ncGlobe&&ncGlobe.state!=="fail";
 const midX=()=>isG()&&!mobile()?W/2-8:W/2,midY=()=>isG()?(mobile()?H*.56:H*.52):H/2;
 const lonK=()=>isG()?Math.max(.3,Math.cos((LAT_TOP-view.y)*Math.PI/180)):1; // a degree of longitude shrinks away from the equator
 const globeFit=()=>{const r=mobile()?W*.45:Math.min(H*.45,Math.max(180,(W-640)/2));return r/ncGlobe.limb(1)};
@@ -2876,7 +2892,7 @@ const COL_CY={land:"#0C2A33",land2:"#123A45",coast:"#FCEE0A",grat:"rgba(252,238,
 /* Hail Mary: slate land, an amber coast, the equator drawn as a Petrova-red line */
 const COL_HM={land:"#141C2C",land2:"#1A2438",coast:"#FFB23E",grat:"rgba(255,178,62,.06)",eq:"rgba(255,106,43,.45)"};
 const COL_CV={land:"#3A4853",land2:"#44545F",coast:"#C9A273",grat:"rgba(236,231,221,.05)",eq:"rgba(224,178,122,.3)"}; // Convergence: slate land, dusk-gold coast
-const isCv=()=>document.documentElement.dataset.skin==="converge";
+const isCv=()=>ncFilmSkin();
 const COL_MC={land:"#6E9A43",land2:"#7DAA4D",coast:"#E3D19A",grat:"rgba(255,255,255,.07)",eq:"rgba(255,255,85,.35)"}; // Overworld: grass on a water map
 const isCy=()=>document.documentElement.dataset.skin==="cyber",isHm=()=>document.documentElement.dataset.skin==="hail",isMc=()=>document.documentElement.dataset.skin==="craft";
 document.addEventListener("skinchange",()=>invalidate());
@@ -3249,7 +3265,7 @@ function turnIn(){if(turned||REDUCE||!isG()||ncGlobe.state!=="ok"||!onScreen)ret
 document.addEventListener("skinchange",()=>{turned=false;setTimeout(reframe,40)});
 document.addEventListener("globechange",()=>{if(ncGlobe.state!=="loading")reframe();if(booted)turnIn()});
 onBoot.push(()=>setTimeout(turnIn,150));
-if(document.documentElement.dataset.skin==="converge")addEventListener("DOMContentLoaded",()=>setTimeout(reframe,0)); // globe.js is deferred
+if(ncFilmSkin())addEventListener("DOMContentLoaded",()=>setTimeout(reframe,0)); // globe.js is deferred
 function dropPins(){if(REDUCE)return;Object.values(pinEls).forEach((b,i)=>{b.style.animationDelay=(i*.07)+"s";b.classList.add("drop")})}
 function finishBoot(){booted=true;dropPins();onBoot.splice(0).forEach(f=>f())}
 function whenBooted(f){booted?f():onBoot.push(f)}
@@ -3425,7 +3441,7 @@ function galleryHTML(c){
 function fitTall(){const im=body.querySelector(".cm-gal img");if(im){const f=()=>im.classList.toggle("tall",im.naturalHeight>im.naturalWidth);im.complete?f():im.addEventListener("load",f)}}
 function render(c){
   const i=CASES.indexOf(c);
-  const sk=document.documentElement.dataset.skin,cy=sk==="cyber",hm=sk==="hail",mc=sk==="craft";
+  const sk=ncFilmSkin()?"converge":document.documentElement.dataset.skin,cy=sk==="cyber",hm=sk==="hail",mc=sk==="craft";
   $("cmNum").textContent=`${cy?"Gig file":hm?"Experiment log":mc?"Build log":sk==="converge"?"Project":"Case file"}${sk==="converge"?"":` #${String(i+1).padStart(2,"0")}`}`;
   const st=$("cmStatus");st.textContent=c.status;st.style.setProperty("--sc",CHIP[c.status]||"#96E0F7");
   $("cmPos").textContent=`${i+1} / ${CASES.length}`;
@@ -3460,7 +3476,7 @@ function countUp(){
 }
 const GLYPHS="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$/<>";
 function decode(el,delay){
-  if(!el||REDUCE||document.documentElement.dataset.skin==="converge")return;
+  if(!el||REDUCE||ncFilmSkin())return;
   const final=el.textContent,dur=Math.min(520,140+final.length*16),start=performance.now()+delay;
   const scr=t=>t.replace(/\S/g,()=>GLYPHS[Math.random()*GLYPHS.length|0]);
   el.textContent=scr(final);
@@ -3611,7 +3627,7 @@ const MC_WORDS=["+1 XP","Mined!","Crafted!","Level up!","GG!","Block placed!","A
 const MC_COLS=[["#FFFF55","#3F3F15"],["#55FF55","#153F15"],["#FFFFFF","#3F3F3F"],["#55FFFF","#153F3F"]];
 let live=0;
 function pop(x,y){
-  if(live>5||document.documentElement.dataset.skin==="converge")return;live++;
+  if(live>5||ncFilmSkin())return;live++;
   const sk=document.documentElement.dataset.skin,words=sk==="cyber"?CY_WORDS:sk==="hail"?HM_WORDS:sk==="craft"?MC_WORDS:WORDS,cols=sk==="cyber"?CY_COLS:sk==="hail"?HM_COLS:sk==="craft"?MC_COLS:COLS;
   const [c,bc]=cols[Math.floor(Math.random()*cols.length)];
   const s=document.createElement("div");s.className="pop-sfx";s.textContent=words[Math.floor(Math.random()*words.length)];
@@ -4778,7 +4794,7 @@ void main(){
 /* ---------- the switch: a web shot, then a pixel-block screen wipe into the other universe ---------- */
 const btn=$("skinBtn"),warp=$("warp");
 let busy=false;
-const menu=$("skinMenu"),NAMES={spider:"Spider-Verse",cyber:"Night City",hail:"Hail Mary",craft:"Overworld",converge:"Convergence"};
+const menu=$("skinMenu"),NAMES={swing:"Rebound",neon:"Neon Honolulu",orbit:"First Light",home:"Homestead",converge:"Convergence"};
 function label(){
   btn.setAttribute("aria-label",`Universe: ${NAMES[skin()]}. Pick another`);
   menu.querySelectorAll("[data-skin-to]").forEach(b=>b.setAttribute("aria-checked",b.dataset.skinTo===skin()));
@@ -4807,7 +4823,7 @@ function anchor(){
 }
 function apply(to){
   const a=scrollY>0&&anchor();
-  if(to==="spider")delete root.dataset.skin;else root.dataset.skin=to;if(window.ncChrome)ncChrome(to);
+  ncSkin(to);if(window.ncChrome)ncChrome(to);
   try{sessionStorage.setItem("nc-skin",to)}catch(e){}
   try{const u=new URL(location.href);if(u.searchParams.has("theme")){u.searchParams.delete("theme");history.replaceState(history.state,"",u)}}catch(e){} // a reload keeps the switch
   label();document.dispatchEvent(new CustomEvent("skinchange",{detail:to}));
@@ -4818,7 +4834,7 @@ function announce(to){
   if(to==="cyber")ncSay("Universe: Earth-2077","Welcome to Night City, choom. Click the city, or hit Sandevistan.");
   else if(to==="hail")ncSay("Mission: Project Hail Mary","You're awake. Good. Engage the spin drive, or say hi in the translator down in Transmit.");
   else if(to==="craft")ncSay("World: Overworld","Survival mode. Click the world to break a block, and watch for the drone docking.");
-  else if(to==="converge")return; // the hero speaks for itself, and a toast would cover the tagline
+  else if(ncFilmSkin())return; // the hero speaks for itself, and a toast would cover the tagline
   else ncSay("Universe: Spider-Verse","Back home.");
 }
 function jump(to){
@@ -4833,6 +4849,14 @@ function jump(to){
       const mv=(e,s,x,y)=>e.animate([{transform:`translateY(${s*x}%)`},{transform:`translateY(${s*y}%)`}],{duration:720,easing:E,fill:"both"});
       mv(b,1,102,0);mv(a,-1,102,0).onfinish=()=>{apply(to);scrollTo({top:0,behavior:"instant"});setTimeout(()=>{mv(b,1,0,102);mv(a,-1,0,102).onfinish=()=>{warp.className="warp";warp.innerHTML="";busy=false;announce(to)}},380)}};
     a.style.transform="translateY(-102%)";b.style.transform="translateY(102%)";
+    im.decode?im.decode().then(run,run):run();setTimeout(run,1500);return;
+  }
+  if(NAMES[to]){ // a world: its opening shot washes over the page, then clears on the real thing
+    warp.innerHTML=`<div class="wdw"><img src="assets/img/${to}/switch.webp" alt=""></div>`;warp.className="warp on to-wd";
+    const p=warp.firstChild,im=p.firstChild;let gone=false;p.style.opacity=0;
+    const run=()=>{if(gone)return;gone=true;im.animate([{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:1500,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
+      p.animate([{opacity:0},{opacity:1}],{duration:420,easing:"ease-in-out",fill:"both"}).onfinish=()=>{apply(to);scrollTo({top:0,behavior:"instant"});
+        setTimeout(()=>{p.animate([{opacity:1},{opacity:0}],{duration:620,easing:"ease-in-out",fill:"both"}).onfinish=()=>{warp.className="warp";warp.innerHTML="";busy=false;announce(to)}},420)}};
     im.decode?im.decode().then(run,run):run();setTimeout(run,1500);return;
   }
   const toCy=to==="cyber",toHm=to==="hail",toMc=to==="craft",W=innerWidth,H=innerHeight,B=W<700?30:42,cols=Math.ceil(W/B),rows=Math.ceil(H/B);
@@ -4895,5 +4919,11 @@ function jump(to){
 <script src="assets/js/cv-film.js" defer></script>
 <script src="assets/js/convergence.js" defer></script>
 <script src="assets/js/globe.js" defer></script>
+<script src="assets/js/film.js" defer></script>
+<script src="assets/js/worlds.js" defer></script>
+<script src="assets/js/w-swing.js" defer></script>
+<script src="assets/js/w-neon.js" defer></script>
+<script src="assets/js/w-orbit.js" defer></script>
+<script src="assets/js/w-home.js" defer></script>
 </body>
 </html>

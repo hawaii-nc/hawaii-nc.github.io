@@ -1,0 +1,3 @@
+/* tokens and layout for the "swing" world. Placeholder until its film and sections land. */
+[data-world=swing]{--bg:#F3F1EC;--panel:#FFFFFF;--ink:#14181D;--dim:#56606B;--accent:#D9541E;--on-accent:#FFFFFF;--rule:rgba(20,24,29,.16);color-scheme:light}
+.sm-swing{background:linear-gradient(90deg,#9CC4E4,#F3F1EC 55%,#E8743B);color:#14181D}

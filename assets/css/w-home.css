@@ -1,0 +1,3 @@
+/* tokens and layout for the "home" world. Placeholder until its film and sections land. */
+[data-world=home]{--bg:#1B120B;--panel:#271A10;--accent:#F2A84B}
+.sm-home{background:linear-gradient(90deg,#1B120B 40%,#F2A84B);color:#fff}
