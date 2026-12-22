@@ -34,8 +34,13 @@ def dist(P, x, y):
 def floor_z(y): y = np.asarray(y, float); return -.32 - 2.4 * sm(6, 30, y) - 3.2 * sm(34, 95, y) - 7.6 * sm(90, 400, y) - 3.6 * sm(400, 452, y)
 def left_x(y): y = np.asarray(y, float); return -66 - 22 * sm(40, 200, y) - 16 * np.sin(y / 74.) - 26 * sm(250, 400, y) - 300 * sm(395, 560, y)
 def right_x(y): y = np.asarray(y, float); return 80 + 52 * sm(60, 220, y) + 13 * np.sin(y / 61. + 1) + 420 * sm(300, 520, y)
-# waterfalls: (y of the wall, x of the lip, drop). Each has an open hollow cut in front of it, so its wall faces the house
-FALLS = [(152., -94., 50.), (208., -101., 66.), (292., -113., 84.)]
+# waterfalls: (azimuth from the porch, y of the wall, half width of the gully). Each has a gully cut along the line of sight, so its wall faces the house
+HOME = np.array([-.5, 8.2])
+_f = lambda az, y, w: (HOME[0] + np.tan(np.radians(az)) * (y - HOME[1]), y, w)
+FALLS = [_f(-29.6, 201., 8.), _f(-23.8, 278., 8.), _f(-20.2, 334., 10.)]
+def gully(f, x, y):
+    """metres in front of the wall (towards the house) and to the side of it"""
+    v = HOME - np.array(f[:2]); v = v / np.hypot(*v); dx, dy = x - f[0], y - f[1]; return dx * v[0] + dy * v[1], dx * v[1] - dy * v[0]
 def cliff(d, s, A, seed, flute=1.):
     """d metres into the cliff, s along it"""
     u = s / 27. + .75 * fbm(s / 60., d / 160., 3, seed); v = s / 9.3 + .9 * fbm(s / 25., d / 60., 3, seed + 9); k = sm(-6, 26, d) * (1 - .55 * sm(60, 130, d))
@@ -46,8 +51,9 @@ def H(x, y, detail=True):
     x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); z = floor_z(y).copy()
     if detail: z += (3.4 * (fbm(x / 46., y / 46., 4, 1) - .5) + .7 * (fbm(x / 7., y / 7., 3, 2) - .5)) * sm(9, 60, np.hypot(x, y - 2)) * sm(4, 24, dist(STREAM, x, y))
     L = cliff(left_x(y) - x, y, 66 + 66 * sm(70, 290, y) - 30 * sm(340, 430, y), 11); Rr = cliff(x - right_x(y), y * .93 + 40, 30 + 46 * sm(190, 40, y) - 6 * sm(300, 430, y), 41, .85); z = z + L + Rr
-    for (fy, fx, fh) in FALLS:
-        m = sm(fy - 40, fy - 29, y) * sm(fy + .6, fy - .6, y) * sm(fx - 3.5, fx - 1.5, x) * (x < -30); z = np.where(m > 0, z * (1 - m) + np.minimum(z, floor_z(y) + 4 + 9 * sm(12, 40, fx + 34 - x) + .10 * (fy - y)) * m, z)
+    for f in FALLS:
+        g, s = gully(f, x, y); w = f[2] + .10 * np.maximum(g, 0) + 2.5 * (fbm(g / 14., s * 0 + f[1], 2, 91) - .5) * sm(0, 10, g); m = sm(-.7, .7, g) * sm(w + 7, w, np.abs(s)) * (x < -34) * sm(170, 120, g)
+        z = np.where(m > 0, z * (1 - m) + np.minimum(z, floor_z(y) + 3 + 15 * np.exp(-np.maximum(g, 0) / 24) + 5 * sm(0, w, np.abs(s))) * m, z)
     # behind the house the valley closes
     z = z + 120 * sm(-28, -95, y + .12 * x)
     # ruin knoll, headland, islet, far headlands down the coast

@@ -60,7 +60,7 @@ def glyph(x, y, segs, k=1., w=2.6):
 glyph(0, 0, [[(-17, 0), (-17, -16), (0, -31), (17, -16), (17, 0), (-17, 0)], [(-4, 0), (-4, -11), (5, -11), (5, 0)], [(8, -25), (8, -34), (13, -34), (13, -20)]], 1.25)
 glyph(44, 470, [[(-7, 0), (-4, -36), (4, -36), (7, 0), (-7, 0)], [(-6, -36), (6, -36), (5, -46), (-5, -46), (-6, -36)], [(-20, -44), (-10, -42)], [(10, -42), (20, -44)], [(-18, -54), (-9, -48)], [(9, -48), (18, -54)]], 1.2)
 glyph(70, 190, [[(-22, 0), (-22, -22), (-14, -22), (-14, 0)], [(-14, -14), (-8, -21), (0, -21), (6, -14)], [(6, 0), (6, -24), (13, -20), (13, 0)], [(20, 0), (20, -8), (27, -8), (27, 0)]], 1.2)
-for (y, k) in L.FALLS: xl = float(L.left_x(y)); glyph(xl - 14, y, [[(o, -16), (o + 1, 14)] for o in (-4, 0, 4)] + [[(-12, 20), (-6, 17), (0, 20), (6, 17), (12, 20)]], 1., 1.8)
+for (xl, y, k) in L.FALLS: glyph(xl - 4, y, [[(o, -16), (o + 1, 14)] for o in (-4, 0, 4)] + [[(-12, 20), (-6, 17), (0, 20), (6, 17), (12, 20)]], 1., 1.8)
 for _ in range(330):                                         # little trees
     x, y = rng.uniform(-90, 120), rng.uniform(40, 400)
     if L.H(x, y) > 14 or L.dist(L.STREAM, x, y) < 7 or L.dist(L.PATH, x, y) < 7 or L.loi(x, y)[0] or L.fbm(x / 40, y / 40, 3, 6) < .5: continue
@@ -94,7 +94,7 @@ def svg(f):
             ins, c_, w_, e_ = L.loi(x, y)
             if ins and e_ < 1.7: a, b = np.array(px(x, y)) * k; q.append(f"M{a:.0f} {b:.0f}h.1")
     o.append(f'<path d="{"".join(q)}" fill="none" stroke="#4a5226" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".75"/>'); w = []
-    for (y, _) in L.FALLS: a, b = np.array(px(float(L.left_x(y)) - 10, y)) * k; w.append("".join(f"M{a+s:.0f} {b-13:.0f}v24" for s in (-4, 0, 4)) + f"M{a-10:.0f} {b+15:.0f}q5-3 10 0t10 0")
+    for (x, y, _) in L.FALLS: a, b = np.array(px(x - 4, y)) * k; w.append("".join(f"M{a+s:.0f} {b-13:.0f}v24" for s in (-4, 0, 4)) + f"M{a-10:.0f} {b+15:.0f}q5-3 10 0t10 0")
     o.append(f'<path d="{"".join(w)}" fill="none" stroke="#3f5f70" stroke-width="1.6" stroke-linecap="round"/>')
     y_ = [int(v) for v in np.array([px(-205, 0)[1], px(175, 0)[1]]) * k]; open(f, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {y_[0]} {W*k:.0f} {y_[1]-y_[0]}">' + "".join(o) + "</svg>")
     P = [np.array(px(*q)) * k for q in L.PATH[::4]]; print("viewBox", 0, y_[0], round(W * k), y_[1] - y_[0]); print("trail", pt(simp(P, .8)).replace(" ", ",")); print("stops", {n: [round(float(v)) for v in np.array(px(*c)) * k] for n, c in dict(house=(0, 0), bridge=(6.6, 33), ruins=(70, 190), light=(44, 470)).items()}, "paths at", [round(float(v)) for v in np.array(px(20, 60)) * k])

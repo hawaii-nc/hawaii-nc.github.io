@@ -14,7 +14,7 @@ static float dens(const P*p,const float*G,float x,float y,float z,int o){
   float gz=samp(G,p,x,y),h=z-gz;if(h<-2)return 0;float d=p->haze*.00042f*expf(-(z+16)/75.f);
   if(p->mist>0){float n=fbm(x/38.f+p->t*.15f,y/52.f,z/11.f,o),lay=expf(-powf(fmaxf(h-1.5f,0)/6.5f,1.35f));float reg=ss(30,95,y)*(1-.55f*ss(420,560,y));d+=p->mist*.030f*lay*reg*ss(.40f,.78f,n);}
   if(p->cloud>0&&z>14){float n=fbm(x/64.f+p->t*.2f,y/64.f,z/30.f,o);float side=ss(26,-75,x)+.8f*ss(70,190,x);float far=ss(110,300,y);float band=ss(22,58,z)*(1-ss(92,150,z));float near=expf(-powf(fmaxf(h,0)/46.f,2));d+=p->cloud*.040f*band*(side*.55f+.6f*far)*near*ss(.50f,.74f,n);}
-  for(int i=0;i<p->nf;i++){const float*q=p->fallp+4*i;float dx=x-q[0]-6,dy=y-q[1],r2=(dx*dx+dy*dy)/90.f;if(r2<9){float zz=z-q[2];d+=p->falls*.07f*expf(-r2)*expf(-powf(fmaxf(zz,0)/13.f,1.2f))*(.35f+1.3f*fbm(x/7.f,y/7.f,z/6.f,3));}}
+  for(int i=0;i<p->nf;i++){const float*q=p->fallp+4*i;float dx=x-q[0]-2,dy=y-q[1],r2=(dx*dx+dy*dy)/90.f;if(r2<9){float zz=z-q[2];d+=p->falls*.04f*expf(-r2)*expf(-powf(fmaxf(zz,0)/13.f,1.2f))*(.35f+1.3f*fbm(x/7.f,y/7.f,z/6.f,3));}}
   return d;}
 static float cloudgobo(const P*p,float x,float y,float z){ /* breaks in the cloud far above: light arrives in shafts */
   float k=(140-z)/p->sun[2];float a=x+p->sun[0]*k,b=y+p->sun[1]*k;float n=fbm(a/34.f,b/150.f,1.7f,3);return .10f+1.1f*ss(.40f,.60f,n);}

@@ -32,15 +32,15 @@ def grade(rgb, z, cam, ev=0., door=0., inside=0, haze=1., mist=1., cloud=1., dus
     q = np.zeros(24); fl = np.array(fallp, float).reshape(-1, 4)[:6]; q[:fl.size] = fl.ravel(); p.fallp, p.nf = K(q), len(fl); p.gx0, p.gy0, p.gc, p.gw, p.gh = GX[0], GX[2], GX[4], _m[0].shape[1], _m[0].shape[0]
     zz = np.where(z > 1e8, 1e9, z).astype("f4"); d = np.ascontiguousarray(cv2.resize(zz, (w, h), interpolation=cv2.INTER_NEAREST)); out = np.zeros((h, w, 4), "f4"); lib.march(ctypes.byref(p), fp(d), w, h, fp(_m[0]), fp(_m[1]), fp(out))
     # depth-aware upsample: four neighbours weighted by how close their depth is
-    out = blur(out, .8) if False else out; ld, lz = np.log(np.minimum(d, 6e3) + .3), np.log(np.minimum(zz, 6e3) + .3); yy, xx = np.mgrid[0:H, 0:W].astype("f4"); gx, gy = (xx + .5) / 2 - .5, (yy + .5) / 2 - .5; acc, ws = 0, 0
+    ld, lz = np.log(np.minimum(d, 6e3) + .3), np.log(np.minimum(zz, 6e3) + .3); yy, xx = np.mgrid[0:H, 0:W].astype("f4"); gx, gy = (xx + .5) / 2 - .5, (yy + .5) / 2 - .5; acc, ws = 0, 0
     for dy in (-1, 0, 1, 2):
         for dx in (-1, 0, 1, 2):
             i, j = np.clip(np.floor(gx).astype(int) + dx, 0, w - 1), np.clip(np.floor(gy).astype(int) + dy, 0, h - 1); ww = np.exp(-((i - gx) ** 2 + (j - gy) ** 2) * .55) * np.exp(-((ld[j, i] - lz) / .06) ** 2) + 1e-6; acc = acc + out[j, i] * ww[..., None]; ws = ws + ww
     rgb = np.nan_to_num(rgb).copy(); bg = z > 1e8
-    if bg.any() and not inside or door > .02:      # the sky through a graduated filter, and the sun itself
+    if bg.any():      # the sky through a graduated filter, and the sun itself
         dd = f + r * ((xx + .5) / W * 2 - 1)[..., None] * tx + u * (1 - (yy + .5) / H * 2)[..., None] * ty; dd = dd / np.linalg.norm(dd, axis=-1, keepdims=True); an = np.degrees(np.arccos(np.clip(dd @ L.SUN, -1, 1))); k = rgb * skyk; ly = k.mean(-1, keepdims=True); k = np.maximum(ly + (k - ly) * skysat, 0)
-        k = k + disc * (np.exp(-(an / .62) ** 4)[..., None] * 900 * np.array([1., .80, .52]) + np.exp(-an / 1.7)[..., None] * 26 * np.array([1., .66, .34]) + np.exp(-an / 9.)[..., None] * 4.5 * np.array([1., .58, .28])); rgb = np.where(bg[..., None], k, rgb)
-    v = acc / ws[..., None]; a = rgb * v[..., 3:] + v[..., :3]
+        k = k + disc * (np.exp(-(an / .40) ** 4)[..., None] * 3600 * np.array([1., .78, .46]) + np.exp(-an / .9)[..., None] * 130 * np.array([1., .70, .36]) + np.exp(-an / 2.6)[..., None] * 16 * np.array([1., .62, .30]) + np.exp(-an / 9.)[..., None] * 4.5 * np.array([1., .58, .28])); rgb = np.where(bg[..., None], k, rgb)
+    v = blur(acc / ws[..., None], .75); a = rgb * v[..., 3:] + v[..., :3]
     a = np.minimum(a, 4000.); e = 2. ** ev; a = a * e; s = W / 1920. if W > H else H / 1080. * .75
     b = np.minimum(a, 60.); g1, g2, g3, g4 = blur(b, 3 * s), wide(b, 16 * s), wide(b, 60 * s), wide(b, 220 * s); a = a * (1 - bloom - glare) + bloom * (.34 * g1 + .36 * g2 + .30 * g3) + glare * g4
     if sharpen: a = np.maximum(a + sharpen * (a - blur(a, 1.1 * s)) * np.clip(1.5 - a.max(-1, keepdims=True), 0, 1), 0)

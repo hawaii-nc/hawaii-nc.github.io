@@ -1,6 +1,6 @@
 """grade.py d|p exrdir outdir [ext] [q]"""
-import sys, os, json, glob, comp, path; k, src, dst = sys.argv[1:4]; ext, q = (sys.argv[4:5] or ["jpg"])[0], int((sys.argv[5:6] or [90])[0]); os.makedirs(dst, exist_ok=True)
-F = [-81, 110, -2, 58, -88, 188, -3, 73, -98, 326, -4, 109]; only = [int(x) for x in sys.argv[6].split(",")] if len(sys.argv) > 6 else None
+import sys, os, json, glob, comp, path, numpy as np; k, src, dst = sys.argv[1:4]; ext, q = (sys.argv[4:5] or ["jpg"])[0], int((sys.argv[5:6] or [90])[0]); os.makedirs(dst, exist_ok=True)
+F = np.array(json.load(open(comp.O + "/falls.json"))).ravel(); only = [int(x) for x in sys.argv[6].split(",")] if len(sys.argv) > 6 else None
 for f in sorted(glob.glob(src + "/*.exr")):
     if ".tmp" in os.path.basename(f): continue
     i = int(os.path.basename(f)[:3])

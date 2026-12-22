@@ -1,5 +1,5 @@
 """Everything outside the door: the valley in blocks of mixed size, its plants, water, and the places in it."""
-from kit import *; import land as L
+from kit import *; import land as L, json
 RW = np.random.default_rng(21)
 VIEW = dict(c=(0., 14.), az=0., half=52., near=46.)       # what has to be built: a wedge from c, plus everything within `near`
 
@@ -18,6 +18,7 @@ def cells():
         if c == .125: out.append(np.c_[P, np.full(len(P), c)]); break
         r = np.hypot(P[:, 0] - cx, P[:, 1] - cy) * RW.uniform(.86, 1.16, len(P)); s = (r < lim[c]) | (RW.random(len(P)) < (.16 if c > .5 else .10)); ins = L.loi(P[:, 0], P[:, 1])[0]; ds = L.dist(L.STREAM, P[:, 0], P[:, 1])
         s |= (c > .5) & ins & (r < 110); s |= (c > .5) & (ds < 5 + c) & (r < 70); s |= (c > 1.) & (ds < 6 + c) & (r < 220)
+        for f in L.FALLS: g, t = L.gully(f, P[:, 0], P[:, 1]); s |= (c > 2.) & (np.abs(g) < 12 + c) & (np.abs(t) < 20 + c)
         out.append(np.c_[P[~s], np.full((~s).sum(), c)]); Q = P[s]; c /= 2; P = np.concatenate([Q + np.array(o) * c / 2 for o in ((-1, -1), (1, -1), (-1, 1), (1, 1))])
     return np.vstack(out)
 
@@ -97,7 +98,9 @@ def plants():
         for k in range(3): 
             b = np.r_[R.normal(0, .12, 2), 0]; h = R.uniform(.5, 1.1); rod(p, b - (0, 0, .1), b + (0, 0, h), .03, "bark", (.7, .6, .5), .1, .2)
             for j in range(13): a = j * 2.4; d = np.array([cos(a), sin(a), 1.25 - j * .09]); d /= np.linalg.norm(d); l = R.uniform(.34, .5); e = b + (0, 0, h - j * .012); p.add(e + d * l * .30, (l * .6, .07, .01), "ileaf", (1, 1, 1), basis(d[None])[0], .003, 0, var=.12); d2 = d + (0, 0, -.55); d2 /= np.linalg.norm(d2); p.add(e + d * l * .6 + d2 * l * .22, (l * .48, .058, .01), "ileaf", (1.05, 1, .9), basis(d2[None])[0], .003, 0, var=.12)
-    def rock(p, i): vox(p, lambda x, y, z: (np.abs(x / .5) ** 2.4 + np.abs(y / (.36 + .05 * i % 3)) ** 2.4 + np.abs((z - .08) / .30) ** 2.4) - 1 + .25 * np.sin(x * 9 + i) * np.sin(y * 8 + z * 7), (-.55, -.5, -.25), (.55, .5, .45), .15, "basaltmoss", (.75, .72, .7), merge=.8, var=.2, jrot=.09, bevel=.2, gap=.03)
+    def rock(p, i):                                            # one or two worn boulders with smaller ones leaning on them
+        p.add((0, 0, .02), (R.uniform(.7, .95), R.uniform(.55, .75), R.uniform(.42, .60)), "basaltmoss", (.75, .72, .7), euler(*R.normal(0, .22, 2), R.random() * 3), .13, 0, var=.2)
+        for k in range(4 + i % 3): a = k * 1.7 + R.random(); s = R.uniform(.22, .46); r = R.uniform(.34, .56); p.add((r * cos(a), r * sin(a), -.10 + s * .2), (s * 1.2, s, s * .8), "basaltmoss", (.8, .76, .72), euler(*R.normal(0, .4, 2), R.random() * 3), s * .2, 0, var=.25)
     group("broad", broad, 5); group("tall", tall, 4); group("far", far, 6); group("shrub", shrub, 5); group("palm", palm, 4); group("fern", fern, 4); group("tuft", tuft, 7); group("taro", taro, 6); group("ti", ti, 3); group("rock", rock, 5); return C
 _NG = {}
 def scatter(name, coll, P, S, tint, coll_out=None, tilt=.06):
@@ -123,7 +126,7 @@ def foliage(C):
     a = r < 95; k = RW.random(len(P)); q = P[a & (k < .5)]; put("broad", q, RW.uniform(.75, 1.35, len(q)), shade(len(q), LEAF)); q = P[a & (k >= .5) & (k < .85)]; put("tall", q, RW.uniform(.8, 1.4, len(q)), shade(len(q), OLIVE)); q = P[~a]; put("far", q, np.c_[RW.uniform(1.3, 2.7, len(q)), RW.uniform(1.3, 2.7, len(q)), RW.uniform(1.3, 2.9, len(q))], shade(len(q), LEAF, .3))
     P = spots(52000, (-420, 520, 20, 900)); z = L.H(*P.T, False); e = 3.; sl = np.abs(L.H(P[:, 0] + e, P[:, 1], False) - L.H(P[:, 0] - e, P[:, 1], False)) / (2 * e); r = np.hypot(P[:, 0], P[:, 1] - 14); ok = (z > 6) & (sl < 3.2) & (den(P, 22., 66) > .40) & (RW.random(len(P)) < np.clip(1.35 - sl * .28, 0, 1)); P, r, sl = P[ok], r[ok], sl[ok]; s = np.clip(r / 85, .8, 3.4) * RW.uniform(.45, 1.15, len(P)); t = shade(len(P), DEEP, .28); hi = L.fbm(P[:, 0] / 40, P[:, 1] / 40, 3, 67) > .56; t[hi] *= (1.7, 1.5, 1.2); put("far", P, np.c_[s, s, s * .72], t, .5)
     q = CLIFFTOP; dn = L.fbm(q[:, 0] / 15, q[:, 1] / 15, 3, 68); q = q[RW.random(len(q)) < np.clip(.95 * dn + .10, 0, .85) * np.clip(1.4 - q[:, 4] * .10, .35, 1)]; s = q[:, 3] * RW.uniform(.30, .62, len(q)); t = shade(len(q), DEEP * 1.1, .28); scatter('s_ledge', C['far'], np.c_[q[:, :2] + RW.normal(0, .25, (len(q), 2)) * q[:, 3:4], q[:, 2] - .35 * s], np.c_[s, s, s * .8], t, tilt=.35); print('   ledge', len(q))
-    P = spots(1500, (-60, 90, 8, 420)); z = L.H(*P.T, False); ok = clear(P, 2.6, 3.5, 9) & keep(P) & (z < 5) & (den(P, 28., 91) > .55); q = P[ok]; put("palm", q[:190], RW.uniform(.75, 1.25, min(190, len(q))), shade(len(q[:190]), OLIVE * .95, .15))
+    P = spots(1500, (-60, 90, 8, 420)); z = L.H(*P.T, False); ok = clear(P, 2.6, 3.5, 9) & keep(P) & (z < 5) & (den(P, 28., 91) > .55); q = P[ok]; put("palm", q[:190], RW.uniform(.75, 1.25, min(190, len(q))), shade(len(q[:190]), (.120, .165, .036), .15))
     P = spots(3800, (-60, 70, -20, 100)); ok = clear(P, 1.7, 2.6, 6.2) & (L.H(*P.T, False) < 14) & (den(P, 9., 71) > .52); P = P[ok]; k = RW.random(len(P)); q = P[k < .55]; put("shrub", q, RW.uniform(.5, 1.25, len(q)), shade(len(q), LEAF)); q = P[(k > .55) & (k < .8)]; put("fern", q, RW.uniform(.7, 1.3, len(q)), shade(len(q), LIME * .42, .15)); q = P[k > .8]; put("ti", q, RW.uniform(.7, 1.3, len(q)), shade(len(q), [(.13, .15, .03), (.20, .035, .045)][1] if False else LEAF, .2))
     P = spots(64000, (-34, 36, -14, 62)); r = np.hypot(P[:, 0], P[:, 1] - 12); ok = clear(P, .72, 2.2, 3.0) & (den(P, 5., 81) > .30) & (RW.random(len(P)) < np.clip(1.5 - r / 38, .12, 1)); P = P[ok]; put("tuft", P, RW.uniform(.7, 1.5, len(P)) * (1 + np.hypot(P[:, 0], P[:, 1] - 12) / 60), shade(len(P), OLIVE * 1.15, .25), .02)
     g = np.stack(np.meshgrid(np.arange(-46, 4, .82), np.arange(32, 96, .82)), -1).reshape(-1, 2) + RW.normal(0, .08, (4758 if False else len(np.arange(-46, 4, .82)) * len(np.arange(32, 96, .82)), 2)); ins, cid, lv, e = L.loi(*g.T); f = L.h2(cid, 0, 5); ok = ins & (e > .95) & (f > .30) & (RW.random(len(g)) < .93); q = g[ok]; scatter("s_taro", C["taro"], np.c_[q, lv[ok] - .05], RW.uniform(.7, 1.05, len(q)) * (.6 + .6 * f[ok]), shade(len(q), LIME * .72, .14, .06)); print("   taro", len(q))
@@ -144,13 +147,21 @@ def water():
     p = Pile(1); q = np.stack(np.meshgrid(np.arange(-330, 260, 1.6), np.arange(395, 560, 1.6)), -1).reshape(-1, 2) + RW.normal(0, .4, (len(np.arange(-330, 260, 1.6)) * len(np.arange(395, 560, 1.6)), 2)); q = q[in_view(*q.T)]; h = L.H(*q.T); w = L.fbm(q[:, 0] / 14, q[:, 1] / 14, 3, 9); ok = (h < L.SEA + .1) & ((h > L.SEA - 1.1 - 1.2 * w) | ((np.sin((h - L.SEA) * 2.6 + w * 6) > .93) & (h > L.SEA - 3.9))); q = q[ok]; p.add(np.c_[q, np.full(len(q), L.SEA + .06)], np.c_[RW.uniform(.7, 2.2, len(q)), RW.uniform(.5, 1.2, len(q)), np.full(len(q), .16)], "matte", (.86, .88, .86), rz(RW.normal(0, .3, len(q))), .05, var=.05); p.build("foam"); print("foam", len(q))
 FALL_INFO = []
 def falls():
+    """each fall leaves the lip in a few strands, bends out a little, breaks once on a ledge and ends in spray"""
     p = Pile(1)
-    for y0, k in L.FALLS:
-        ys = np.arange(y0 - 16, y0 + 16, .5); X = np.arange(-240, -30, .5); G = L.H(X[None], ys[:, None], False); m = (G > 50).sum(1); y = ys[np.argmin(m)]; h = L.H(X, np.full(len(X), y), False); j = np.argmax(h[X > -200]) if False else 0; top = float(np.percentile(h[X > -200], 88)) * k; base = max(4., float(L.H(X[-1], y, False)) + 3)
-        zz = np.arange(base, top, 1.); xs = np.array([X[np.where(h > v)[0].max()] if (h > v).any() else np.nan for v in zz]); xs = np.maximum.accumulate(xs[::-1])[::-1] if False else xs; xw = xs.copy()
-        for i in range(len(zz) - 2, -1, -1): xw[i] = max(xs[i], xw[i + 1] + (.02 if xw[i + 1] >= xs[i] else 0))
-        n = int(420 * k); i = RW.integers(0, len(zz), n); f = 1 - i / len(zz); ln = RW.uniform(3., 11, n); w = RW.uniform(.25, .95, n); sp = 1.3 + 2.2 * f; p.add(np.c_[xw[i] + 3.1 + RW.normal(0, .5, n), y + RW.normal(0, 1, n) * sp * .75, zz[i]], np.c_[w, w, ln], "fall", (.90, .94, .97), rz(RW.random(n)), .05, 2, var=.04); FALL_INFO.append((float(xw[0]) + 2.5, float(y), base, float(top)))
-    p.build("falls"); print("falls", FALL_INFO)
+    for i, f in enumerate(L.FALLS):
+        v = L.HOME - np.array(f[:2]); v /= np.hypot(*v); s = np.array([v[1], -v[0]]); F = np.array(f[:2]); q = F - v * np.linspace(2, 10, 9)[:, None]; top = float(np.median(L.H(q[:, 0], q[:, 1], False))) + 1; q = F + v * 5; base = float(L.H(q[0], q[1], False)) - 1; hh = top - base; k = .8 + hh / 160; ledge = .42 + .1 * i
+        for off, wd, n, lo in ((0, 1.5, 420, 0.), (2.6 - 5.2 * (i % 2), .5, 130, .0), (-1.7 + 3.4 * (i % 2), .3, 70, ledge)):
+            t = RW.random(int(n * k)); t = lo + (1 - lo) * t; z = base + hh * (1 - t); br = t > ledge; g = 1.1 + 2.4 * np.where(br, .9 + (t - ledge) * 1.8, t * 1.5); lat = off + RW.normal(0, 1, len(t)) * wd * (.45 + .75 * t + .35 * br); wv = RW.uniform(.16, .72, len(t)) * k; ln = RW.uniform(2., 8., len(t)) * k; P = F + v * (g + RW.normal(0, .35, len(t)))[:, None] + s * lat[:, None]
+            p.add(np.c_[P, z], np.c_[wv, wv, ln], "fall", (.90, .94, .97), rz(RW.random(len(t))), .05, 2, var=.04)
+        n = int(120 * k); P = F + v * (5 + np.abs(RW.normal(0, 3, n)))[:, None] + s * RW.normal(0, 3.4, n)[:, None]; p.add(np.c_[P, base + 1 + np.abs(RW.normal(0, 1.8, n))], RW.uniform(.2, .9, (n, 3)), "fall", (.90, .94, .97), rz(RW.random(n)), .05, 2, var=.04)
+        q = F + v * 4; FALL_INFO.append([round(float(c), 1) for c in (q[0], q[1], base, top)])
+    p.build("falls"); json.dump(FALL_INFO, open(os.environ["HOME_OUT"] + "/falls.json", "w")); print("built falls", FALL_INFO)
+def bed():
+    """a dark sheet a little under the ground, so no gap between two clods shows the sky"""
+    for nm, box, c, dz in (("bed0", (-60, 60, -40, 110), 1., .22), ("bed1", (-260, 240, -100, 480), 5., 1.2), ("bed2", (-1500, 700, -100, 2300), 20., 6.)):
+        gx, gy = np.arange(box[0], box[1] + c, c), np.arange(box[2], box[3] + c, c); X, Y = np.meshgrid(gx, gy); Z = H(X.ravel(), Y.ravel()).reshape(X.shape); q = np.pad(Z, 1, mode="edge"); Z = np.min([q[1 + a:q.shape[0] - 1 + a, 1 + b:q.shape[1] - 1 + b] for a in (-1, 0, 1) for b in (-1, 0, 1)], 0) - dz; ny, nx = Z.shape; i = np.arange(nx * ny).reshape(ny, nx); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
+        me = bpy.data.meshes.new(nm); me.from_pydata(np.c_[X.ravel(), Y.ravel(), Z.ravel()].tolist(), [], F.tolist()); m = bpy.data.materials.get("bed") or bpy.data.materials.new("bed"); m.use_nodes = True; s = m.node_tree.nodes["Principled BSDF"].inputs; s["Base Color"].default_value = (.030, .032, .014, 1); s["Roughness"].default_value = 1.; s["Specular IOR Level"].default_value = 0.; me.materials.append(m); bpy.context.scene.collection.objects.link(bpy.data.objects.new(nm, me))
 
 # ---------------------------------------------------------------- places
 KOA = [(1, 1, 1), (1.12, .98, .82), (.8, .74, .7), (1.25, 1.12, .92), (.92, .84, .74), (.66, .60, .56)]
@@ -253,4 +264,4 @@ def places():
     p.build("places")
 ORANGE, WHITE = (.86, .16, .018), (.80, .76, .68)
 def build_world(near_only=False):
-    import time; T = time.time(); terrain(); print("t terrain", round(time.time() - T, 1)); C = plants(); foliage(C); print("t plants", round(time.time() - T, 1)); water(); falls(); porch(); places(); print("built world", round(time.time() - T, 1))
+    import time; T = time.time(); terrain(); bed(); print("t terrain", round(time.time() - T, 1)); C = plants(); foliage(C); print("t plants", round(time.time() - T, 1)); water(); falls(); porch(); places(); print("built world", round(time.time() - T, 1))
