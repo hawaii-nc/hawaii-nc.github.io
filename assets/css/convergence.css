@@ -4,7 +4,7 @@
    One type family (Archivo, OFL). Its width axis is the idea: wide when the worlds are apart, narrow when they meet. */
 @font-face{font-family:"Archivo V";src:url(../fonts/Archivo-wdth.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 .cv,.sk-converge{display:none}
-.sm-converge{background:linear-gradient(#10161d,#3c5061 48%,#c79a68 52%,#141a21);color:#fff}
+.sm-converge{background:linear-gradient(90deg,#0B0F14 45%,#5a3a34 82%,#c98f5e) border-box;color:#fff}
 .sm-converge b{font:650 1.2rem/1.1 "Archivo V",Archivo,sans-serif;font-stretch:120%;letter-spacing:-.01em}
 .sm-converge small{color:#fff;text-shadow:0 1px 3px #000}
 
