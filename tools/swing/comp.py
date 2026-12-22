@@ -37,6 +37,7 @@ def skyblur(f,fmt,W,H):
     for i in range(5):o=o+sky(rays(f+(i/4-.5)*q['sh'],fmt,w,h)[0])/5
     return cv2.resize(o.astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC)
 _S=None
+_L=np.load('/root/w/scene/herolum.npy') # how bright Cheeks is in each frame (herolum.py): in deep shade he gets a little more sky light
 def shafts(f,fmt,dist,w,h):
     global _S
     if _S is None:_S=np.load('/root/w/scene/sh_100_42.npy')
@@ -63,11 +64,13 @@ def city(f,fmt,pd,W,H):
     m1=np.where(a0>.12,np.clip((mx-(1-a0))/np.maximum(a0,.12),0,1),1.).astype(np.float32);er=cv2.erode(m1,np.ones((9,9),np.uint8));er=cv2.erode(np.where(a0>.12,m1,er),np.ones((5,5),np.uint8));w0=np.clip((.995-a0)/.1,0,1);w0=cv2.dilate(w0.astype(np.float32),np.ones((3,3),np.uint8));dist=(m1*(1-w0)+er*w0)*8000
     P=np.nan_to_num(up(P,W,H));dist=np.maximum(up(dist,W,H),1.);al=np.clip(P[...,3:],0,1);d,_=rays(f,fmt,W,H);T=np.exp(-dist[...,None]/1000*np.float32([.052,.066,.092])-((dist[...,None]/6300)**2.6));hz=HZ*np.float32([.93,.97,1.0]);c=np.maximum(P[...,:3],0)*T+hz*(1-T)*al
     ws,hs=W//4,H//4;s=shafts(f,fmt,np.where(al[...,0]>.5,dist,900.)[2::4,2::4][:hs,:ws].copy(),ws,hs);s=cv2.resize(s,(W,H),interpolation=cv2.INTER_CUBIC);cs=np.clip((d*SUN).sum(-1),-1,1);ph=.55+.75*np.clip(cs*.5+.5,0,1)**2
+    # open-sky light on the near walls that stand in full shade, so they stay blue-grey and never go black
+    dk=float(np.interp(f,[38,44,72,78],[0,1,1,0]));L=cv2.GaussianBlur((c@np.float32([.2126,.7152,.0722])).astype(np.float32),(0,0),3)[...,None];c=c+np.float32([.0085,.0100,.0125])*dk*np.exp(-np.maximum(L,0)/.05)*al*(1.25-.5*np.linspace(0,1,H,dtype=np.float32)[:,None,None])
     return c+skyblur(f,fmt,W,H)*(1-al)+(np.float32([1.,.90,.74])*.22)*(s*ph)[...,None]*(.35+.65*al)
 def one(a):
     f,fmt,pd,hd,od,sc=a;W,H=(1920,1080) if fmt=='d' else (900,1600);W,H=int(W*sc),int(H*sc);c=city(f,fmt,pd,W,H)
     if hd and os.path.exists(f'{hd}/{f:03d}.exr'):
-        R=rd(f'{hd}/{f:03d}.exr');h=np.nan_to_num(up(np.stack([pick(R,k) for k in 'RGBA'],-1),W,H));A=np.clip(h[...,3:],0,1);wrap=cv2.GaussianBlur(c*(1-A),(0,0),6*sc);c=c*(1-A)+np.maximum(h[...,:3],0)+wrap*A*(1-cv2.GaussianBlur(A[...,0],(0,0),6*sc)[...,None])*.35*np.minimum(1,1/(c.max()+1e-3)*3)
+        R=rd(f'{hd}/{f:03d}.exr');h=np.nan_to_num(up(np.stack([pick(R,k) for k in 'RGBA'],-1),W,H));A=np.clip(h[...,3:],0,1);hl=float(_L[f]);h[...,:3]=np.maximum(h[...,:3],0)*(np.clip((.062/hl)**.85,1,3.)*np.float32([.97,1.,1.05]) if hl<.062 else 1.);top=np.clip(A-cv2.warpAffine(A[...,0],np.float32([[1,0,-2.2*sc],[0,1,4.5*sc]]),(W,H))[...,None],0,1);h[...,:3]+=cv2.GaussianBlur(top[...,0],(0,0),1.6*sc)[...,None]*A*np.float32([.075,.105,.15])*np.clip((.09-hl)/.06,0,1);wrap=cv2.GaussianBlur(c*(1-A),(0,0),6*sc);c=c*(1-A)+np.maximum(h[...,:3],0)+wrap*A*(1-cv2.GaussianBlur(A[...,0],(0,0),6*sc)[...,None])*.35*np.minimum(1,1/(c.max()+1e-3)*3)
     o=grade(c,f,W,H,exp=float(np.interp(f,[0,30,42,48,64,76,90,120],[1.05,1.08,1.35,1.45,1.42,1.2,1.05,1.05])));cv2.imwrite(f'{od}/{f:03d}.png',(o[...,::-1]*255+.5).astype(np.uint8));return f
 if __name__=='__main__':
     fmt,pd,hd,od=sys.argv[1:5];fr=sum([list(range(*(lambda q,s:(int(q[0]),int(q[1])+1,s))(x.split(':')[0].split('-'),int((x.split(':')+[1])[1])))) if '-' in x else [int(x)] for x in sys.argv[5].split(',')],[]);w=int(sys.argv[6]) if len(sys.argv)>6 else 2;sc=float(sys.argv[7]) if len(sys.argv)>7 else 1.;os.makedirs(od,exist_ok=True);fr=[f for f in fr if os.path.exists(f'{pd}/{f:03d}.exr')];cv2.setNumThreads(2)
