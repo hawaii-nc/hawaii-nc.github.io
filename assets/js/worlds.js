@@ -22,7 +22,7 @@ const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches,lite=()=>!!(
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),sm=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
 const q=(s,e=document)=>e.querySelector(s),stage=q(".wd-stage",hero),pic=q(".wd-still",hero),cvs=q(".wd-film",hero),g=cvs.getContext("2d",{alpha:false}),copy=q(".wd-copy",hero);
 const HERO0=copy.innerHTML,W={};
-let cur=null,raf=0,last=0,t=0,ps=-1,mx=0,my=0,sx=0,sy=0,vis=true,watch=[],DATA=null;
+let cur=null,raf=0,last=0,t=0,ps=-1,fp=-1,mx=0,my=0,sx=0,sy=0,vis=true,watch=[],DATA=null;
 
 /* the page's own words */
 function data(){
@@ -72,8 +72,10 @@ function paint(dt){
     if(!REDUCE&&w.player){
       const m=w.player.size,d=Math.min(devicePixelRatio||1,Math.max(m[0]/cw,m[1]/ch),s.lite?1:2)*(window.ncPerf?ncPerf.res("hero"):1),X=Math.round(cw*d),Y=Math.round(ch*d);
       if(cvs.width!==X||cvs.height!==Y){cvs.width=X;cvs.height=Y}
-      s.at=Math.max(ps/(w.end||.8),(1-Math.exp(-t/7))*(w.drift??.04));
-      if(w.player.draw(g,X,Y,s.at,1.03,sx*.5)){cvs.classList.add("on");if(w.overlay)w.overlay(g,X,Y,s)}
+      // the film comes to rest on a whole frame, so a stopped page is never two pictures at once; the slow opening drift fades all the way instead
+      const n=w.player.frames-1,to=Math.min(1,prog(hero)/(w.end||.8)),idle=(1-Math.exp(-t/7))*(w.drift??.04);
+      fp=ease(fp,Math.round(to*n)/n,dt);s.at=Math.max(fp,idle);
+      if(w.player.draw(g,X,Y,s.at,1.03,sx*.5,fp>idle?.5:1)){cvs.classList.add("on");if(w.overlay)w.overlay(g,X,Y,s)}
     }
     hero.style.setProperty("--p",ps.toFixed(4));
   }
@@ -91,7 +93,7 @@ function start(){
   const w=W[root.dataset.world]||null;
   if(cur&&cur!==w){if(cur.leave)cur.leave();if(cur.player)cur.player.drop();cvs.classList.remove("on")}
   if(!w){cur=null;root.classList.remove("wd-past");return}
-  if(cur!==w){cur=w;t=0;ps=-1;build(w);if(w.enter)w.enter()}
+  if(cur!==w){cur=w;t=0;ps=fp=-1;build(w);if(w.enter)w.enter()}
   if(w.player){pic.src=w.player.still(REDUCE?w.still||0:0);if(!REDUCE)w.player.load(lite(),kick)}
   paint(0);kick();
 }
