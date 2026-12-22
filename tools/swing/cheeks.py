@@ -103,7 +103,7 @@ def hgeo():
     lo=(-.52,-.46,-.42);p,_=grid(lo,(.52,.50,.46),.010);return mc(head(p),lo,.010)
 def furcol(p,rng):
     """golden above, cream muzzle, cheeks and brow spots, a dark smudge running back from the cheek"""
-    x=np.abs(p[:,0]);n=noise(p*9,2)*.03;gold=np.array([.60,.255,.060]);deep=np.array([.42,.150,.034]);cream=np.array([.84,.73,.57]);dark=np.array([.16,.085,.040])
+    x=np.abs(p[:,0]);n=noise(p*9,2)*.03;gold=np.array([.74,.330,.085]);deep=np.array([.58,.215,.050]);cream=np.array([.84,.73,.57]);dark=np.array([.16,.085,.040])
     m=np.clip((p[:,2]+.055+n*1.5+1.5*np.clip(-p[:,1]+.06,0,.5))/.07+.5,0,1)       # 1 above the cheek line
     muz=np.clip((p[:,1]-.24+n)/.07,0,1)*np.clip((.085-x*.30-p[:,2]+n)/.05,0,1);brow=np.exp(-(((x-.135)/.05)**2+((p[:,2]-.185)/.032)**2))*(p[:,1]>.1)
     k=np.clip(np.maximum.reduce([1-m,muz,brow*.85]),0,1)[:,None];top=np.clip((p[:,2]-.12)/.22,0,1)[:,None]*.55;c=gold*(1-top)+deep*top;c=c*(1-k)+cream*k
@@ -127,9 +127,9 @@ def headfur(s,n=95000,seed=1):
 def STRAP(p):return .175+.115*np.clip(p[:,1]/.36,-1,1)
 def earparts(side,droop,rng,n=5200):
     """ear in head space: a cupped leaf, thin, darker outside, pink inside; droop 0 upright .. 1 folded down"""
-    g=33;a,b=np.meshgrid(np.linspace(-1,1,g),np.linspace(0,1,g),indexing='ij');w=np.sqrt(np.clip(1-((b-.46)/.54)**2,0,1))*.128+.010*(1-b);X=a*w;Z=b*.235;cupd=.050*(1-a*a)*np.sin(np.pi*np.clip(b*1.05,0,1))-.018*b;roll=np.where(np.abs(a)>.8,(np.abs(a)-.8)*.05,0)
-    q=np.stack([X,-cupd+roll,Z],-1).reshape(-1,3);t=q[:,2]/.235;an=droop*(1.05*np.clip((t-.18)/.5,0,1)) # the tip folds forward as it droops
-    y,z=q[:,1].copy(),q[:,2]-.235*.18*(t>.18);z0=.235*.18;m=t>.18;q[:,1]=np.where(m,y*np.cos(an)+z*np.sin(an),y);q[:,2]=np.where(m,z0+z*np.cos(an)-y*np.sin(an),q[:,2])
+    g=33;a,b=np.meshgrid(np.linspace(-1,1,g),np.linspace(0,1,g),indexing='ij');w=np.sqrt(np.clip(1-((b-.46)/.54)**2,0,1))*.156+.012*(1-b);X=a*w;Z=b*.285;cupd=.050*(1-a*a)*np.sin(np.pi*np.clip(b*1.05,0,1))-.018*b;roll=np.where(np.abs(a)>.8,(np.abs(a)-.8)*.05,0)
+    q=np.stack([X,-cupd+roll,Z],-1).reshape(-1,3);t=q[:,2]/.285;an=droop*(1.05*np.clip((t-.18)/.5,0,1)) # the tip folds forward as it droops
+    y,z=q[:,1].copy(),q[:,2]-.285*.18*(t>.18);z0=.285*.18;m=t>.18;q[:,1]=np.where(m,y*np.cos(an)+z*np.sin(an),y);q[:,2]=np.where(m,z0+z*np.cos(an)-y*np.sin(an),q[:,2])
     R=Rz(np.radians(-side*30))@Ry(np.radians(side*(26+58*droop)))@Rx(np.radians(8+10*droop));o=np.array([side*.225,-.045,.262-.012*droop]);i,j=np.meshgrid(np.arange(g-1),np.arange(g-1),indexing='ij');k=i*g+j;f=np.stack([k,k+g,k+g+1,k+1],-1).reshape(-1,4);f=np.r_[f[:,[0,1,2]],f[:,[0,2,3]]];v=q@R.T+o
     e1,e2=v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]];fn=np.cross(e1,e2);vn=np.zeros_like(v)
     for c in range(3):np.add.at(vn,f[:,c],fn)

@@ -4,7 +4,7 @@ a=sys.argv[sys.argv.index('--')+1:];fmt,out,scale,spp=a[0],a[1],float(a[2]),int(
 fr=sum([list(range(*(lambda x,s:(int(x[0]),int(x[1])+1,s))(p.split(':')[0].split('-'),int((p.split(':')+[1])[1])))) if '-' in p else [int(p)] for p in a[4].split(',')],[])
 fr=[f for f in fr if not os.path.exists(f'{out}/{f:03d}.exr') or png]
 if not fr:sys.exit()
-bpy.ops.wm.open_mainfile(filepath='/root/w/scene/dressed.blend');sc=bpy.context.scene;os.makedirs(out,exist_ok=True);cam=sc.camera;cam.rotation_mode='QUATERNION';W,H=(1920,1080) if fmt=='d' else (900,1600);sc.render.resolution_x,sc.render.resolution_y=W,H;sc.render.resolution_percentage=int(round(scale*100));cam.data.sensor_fit='HORIZONTAL';cam.data.sensor_width=36 if fmt=='d' else 20.25
+bpy.ops.wm.open_mainfile(filepath='/root/w/scene/dressed.blend');sc=bpy.context.scene;bpy.data.objects['sun'].data.energy=8.2;[n for n in sc.world.node_tree.nodes if n.type=='BACKGROUND'][0].inputs[1].default_value=.118;os.makedirs(out,exist_ok=True);cam=sc.camera;cam.rotation_mode='QUATERNION';W,H=(1920,1080) if fmt=='d' else (900,1600);sc.render.resolution_x,sc.render.resolution_y=W,H;sc.render.resolution_percentage=int(round(scale*100));cam.data.sensor_fit='HORIZONTAL';cam.data.sensor_width=36 if fmt=='d' else 20.25
 cars=[(bpy.data.objects[n],x,y,s) for n,x,y,s in json.load(open('/root/w/scene/cars.json'))]
 S=2 # sub-steps per frame so blur follows the curve; scene frame = film frame * S
 def key(f):
