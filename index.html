@@ -2099,9 +2099,9 @@ html.lite .pw-strip{image-rendering:pixelated}
   <!-- CONVERGENCE (its own layout): the hero is here, the sections are built by assets/js/convergence.js from the text below -->
   <section class="cv cv-hero" id="cvHero"><div class="cv-stage">
     <div class="cv-world" aria-hidden="true">
-      <img class="cv-low" alt="" decoding="async"><img class="cv-up" alt="" decoding="async">
+      <img class="cv-still" alt="" decoding="async"><canvas class="cv-film"></canvas>
     </div>
-    <div class="cv-foot" data-fx></div>
+    <div class="cv-foot"></div>
     <div class="cv-title"><h1><span>Nathan</span> <span>Chong</span></h1></div>
     <div class="cv-lead"><div class="wrap"><p>Robots, drones, and the embedded software that keeps them from crashing.</p>
       <div class="cv-act"><a class="cv-btn on" href="#projects">See my projects</a><a class="cv-btn" href="resume (3).pdf">Resume</a></div></div></div>
@@ -4827,7 +4827,7 @@ function jump(to){
   if(REDUCE||ncLite()){apply(to);announce(to);return}
   busy=true;
   if(to==="converge"){ // two skylines close over the page, then part on the new one
-    warp.innerHTML='<div class="cvw a"><img src="assets/img/converge/midtown-sm.webp" alt=""></div><div class="cvw b"><img src="assets/img/converge/midtown-sm.webp" alt=""></div>';warp.className="warp on to-cv";
+    warp.innerHTML='<div class="cvw a"><img src="assets/img/converge/switch.webp" alt=""></div><div class="cvw b"><img src="assets/img/converge/switch.webp" alt=""></div>';warp.className="warp on to-cv";
     const[a,b]=warp.children,im=a.firstChild,E="cubic-bezier(.7,0,.2,1)";let gone=false;
     const run=()=>{if(gone)return;gone=true;
       const mv=(e,s,x,y)=>e.animate([{transform:`translateY(${s*x}%)`},{transform:`translateY(${s*y}%)`}],{duration:720,easing:E,fill:"both"});
@@ -4892,7 +4892,7 @@ function jump(to){
 <script src="assets/js/pixel-world.js" defer></script>
 <script src="assets/js/hail-sim.js" defer></script>
 <script src="assets/js/craft-world.js" defer></script>
-<script src="assets/js/cv-fx.js" defer></script>
+<script src="assets/js/cv-film.js" defer></script>
 <script src="assets/js/convergence.js" defer></script>
 <script src="assets/js/globe.js" defer></script>
 </body>
