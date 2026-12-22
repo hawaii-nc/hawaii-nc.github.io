@@ -50,7 +50,7 @@ vertical("v_kasa","傘修理",PAL,(20,70,80),"UMBRELLAS");vertical("v_hana","花
 vertical("v_hon","書店",CREAM,(120,24,20),"BOOKS");vertical("v_udon","うどん",CREAM,INK);vertical("v_sengu","船具",(10,12,14),AMB,"WAʻA",line=AMB);vertical("v_seibi","電機整備",PAL,INK,"REPAIR")
 vertical("v_hotel","HOTEL",(8,10,12),COR,f=lambda s:hub(s,900,110));vertical("v_ferry","FERRY",(16,74,80),CREAM,f=lambda s:hub(s,900,110));vertical("v_open","OPEN",CREAM,(150,26,20),f=lambda s:hub(s,900,110))
 wide("w_noodle","NIGHT NOODLES",CREAM,(140,24,18),"夜のうどん");wide("w_ice","SHAVE ICE",PAL,(200,40,34),"かき氷");wide("w_plate","PLATE LUNCH",AMB,INK,"HALE ʻAINA");wide("w_reef","REEF DISTRICT",(9,12,14),CREAM,"PIER 7 TO 19",line=(120,110,90))
-wide("w_kuai","HALE KŪʻAI",(18,96,92),CREAM,"乾物・雑貨");wide("w_surf","SURF REPAIR",CREAM,(18,84,92),"波乗り修理");wide("w_ia","IʻA HOU",(12,40,52),CREAM,"鮮魚");wide("w_dry","DRY DOCK",(9,11,12),AMB,line=AMB);wide("w_slow","SLOW TIDE HOTEL",(9,11,12),PAL,line=PAL)
+wide("w_kuai","HALE KŪʻAI",(18,96,92),CREAM,"乾物・雑貨");wide("w_surf","SURF REPAIR",CREAM,(18,84,92),"波乗り修理");wide("w_ia","IʻA HOU",(12,40,52),CREAM,"鮮魚");wide("w_dry","DRY DOCK",(9,11,12),AMB,line=AMB);wide("w_slow","SLOW TIDE",(9,11,12),PAL,line=PAL)
 tube("n_open","E KOMO MAI",COR,wt=600);tube("n_rain","RAIN CHECK",(255,120,40),wt=600);tube("n_low","LOW TIDE",(90,220,220),wt=600);tube("n_ramen","ラーメン",(255,130,50),f=lambda s:font("ZenB",s));tube("n_pua","PUA",COR,wt=600,size=(700,300));tube("n_sushi","寿司",COR,f=lambda s:font("ZenB",s),size=(620,320));tube("n_late","OPEN LATE",(255,170,90),wt=600)
 # big screens: quiet pictures rather than adverts
 def dots(n,a,cell=6):

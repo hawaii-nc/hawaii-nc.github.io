@@ -1,7 +1,7 @@
 """The reef district: the canal between the towers, the landing platform and everything on it."""
-import bpy,numpy as np,math,json,os,struct
+import bpy,numpy as np,math,json,os,struct,sys
 from kit import *
-import modules as M,craft as C
+import modules as M,craft as C,life
 BW,FH=M.BW,M.FH;DECK=216.0
 r=np.random.default_rng(42)
 LIGHTS=[]     # what the finishing pass uses to light the wet air: position, colour, strength, core radius
@@ -32,8 +32,8 @@ def picker(sd,main,alt,mech):
         if f and f%mech==1:return 3
         k=(face,j)
         if k not in cols:
-            u=q.random();cols[k]=4 if u<.10 else 5 if u<.18 else main if u<.60 else alt if u<.86 else int(q.choice([0,1,2,3,8]))
-            if j in(0,n-1) and q.random()<.6:cols[k]=5
+            u=q.random();cols[k]=4 if u<.05 else 5 if u<.09 else main if u<.60 else alt if u<.86 else int(q.choice([0,1,2,3,8]))
+            if j in(0,n-1) and q.random()<.3:cols[k]=5
         c=cols[k];e=q.random();return int(q.choice([0,1,2,3])) if e<.10 and c!=4 else c
     return pick
 def tower(b,cx,cy,parts,sd,main,alt,mech=15,z0=5.0,roof=True):
@@ -81,8 +81,8 @@ def palm(b,c,h,q,n=15):
         b.add(V,[list(f) for f in F],"leaf")
 def towers():
     b=MB("towers");T=[(-61,96,[(11,14,62,0,0),(9,11,26,-3,0),(6,8,15,-4,2)],1,1,2,17),(-59,170,[(9,11,40,0,0),(7,8,12,-3,0)],2,6,0,14),(-67,241,[(12,12,46,0,0),(10,9,19,-3,0)],3,2,1,16),
-     (-57,312,[(9,10,38,0,0),(6,8,14,-4,0)],4,8,3,13),(-70,386,[(12,13,44,0,0),(9,9,19,-3,1)],5,1,6,15),(-60,452,[(9,8,28,0,0),(6,6,12,-3,0)],6,0,2,12),
-     (62,72,[(10,10,38,0,0),(6,6,8,4,0)],7,2,8,13),(63,146,[(9,12,46,0,0),(7,8,12,3,0)],8,1,3,15),(68,226,[(12,11,34,0,0)],9,6,1,12),(60,300,[(9,11,40,0,0),(6,8,12,3,0)],10,0,1,14),(66,372,[(11,10,34,0,0),(7,7,11,4,0)],11,8,2,13),(58,440,[(9,8,21,0,0),(6,5,9,3,0)],12,3,0,11)]
+     (-57,312,[(9,10,38,0,0),(6,8,14,-4,0)],3,8,3,13),(-70,386,[(12,13,44,0,0),(9,9,19,-3,1)],1,2,6,15),(-60,452,[(9,8,28,0,0),(6,6,12,-3,0)],6,0,2,12),
+     (62,72,[(10,10,38,0,0),(6,6,8,4,0)],7,2,8,13),(63,146,[(9,12,46,0,0),(7,8,12,3,0)],8,1,3,15),(68,226,[(12,11,34,0,0)],9,3,1,12),(60,300,[(9,11,40,0,0),(6,8,12,3,0)],10,0,1,14),(66,372,[(11,10,34,0,0),(7,7,11,4,0)],11,8,2,13),(58,440,[(9,8,21,0,0),(6,5,9,3,0)],12,3,0,11)]
     top={}
     for i,(x,y,parts,sd,m,a,me) in enumerate(T):top[i]=tower(b,x,y,parts,sd,m,a,me)
     # service risers: bundles of pipe and lift shafts with a line of light, climbing the canal faces
@@ -105,7 +105,7 @@ def blade(b,f,x,y,z,h,s,k=3.4,gap=1.6,rot=0,c=WARM,e=None):
     for o in(-1,1):b.add([[cx+o*w/2*1,y+o*.27,z-h/2],[cx-o*w/2,y+o*.27,z-h/2],[cx-o*w/2,y+o*.27,z+h/2],[cx+o*w/2,y+o*.27,z+h/2]],[[0,1,2,3]],f"sign:{f}:{k}",[[(0,0),(1,0),(1,1),(0,1)]])
     for zz in(z-h*.35,z+h*.35):b.box((x+s*gap/2,y,zz),(gap+.4,.16,.16),"metal")
     for o in(-1,1):lamp("AREA",(cx,y+o*.6,z),c,(h*w)*k*3.1*.55,(w,h),(0,o,0))
-    air((cx,y,z),c,(e or h*w*k*.010),max(w,h)*.42)
+    air((cx,y,z),c,(e or h*w*k*.010)*(.5 if c[1]<.3 else 1),max(w,h)*.42)
 def wall(b,f,p,w,n,k=3.0,c=WARM,e=None,light=True):
     """A sign lying flat on a face; n is the way it looks."""
     iw,ih=pngsize(f);h=w*ih/iw;p=np.asarray(p,"f4");n=np.asarray(n,"f4");t=np.array([-n[1],n[0],0]);u=np.array([0,0,1.])
@@ -117,12 +117,12 @@ def signs():
     b=MB("signs");L=-38;Rr=40
     blade(b,"v_shokudo",-38,68.5,186,25,1,2.6,c=(1,.36,.22));blade(b,"v_hotel",-38,124,150,22,1,4.2,c=RC);blade(b,"v_kohi",-38,120,112,12,1,2.6)
     blade(b,"v_hana",-40,150,96,14,1,3.6,c=RC);blade(b,"v_yakkyoku",-40,192,74,12,1,3.0,c=TC);blade(b,"v_ichiba",-41.5,217,48,14,1,2.8,c=AMBER);blade(b,"v_udon",-41.5,262,60,13,1,2.6)
-    blade(b,"v_sengu",-38,292,38,13,1,3.2,c=AMBER);blade(b,"v_hon",-38,332,54,10,1,2.6);blade(b,"v_open",-44.5,360,30,13,1,2.6);blade(b,"v_ferry",-44.5,411,28,15,1,3.0,c=TC)
+    blade(b,"v_sengu",-38,292,41.5,13,1,3.2,c=AMBER);blade(b,"v_hon",-38,332,54,10,1,2.6);blade(b,"v_open",-44.5,360,30,13,1,2.6);blade(b,"v_ferry",-44.5,411,28,15,1,3.0,c=TC)
     blade(b,"v_sento",40.5,52,120,14,-1,2.8,c=TC);blade(b,"v_seibi",43.5,122,132,17,-1,2.6,c=PALE);blade(b,"v_kasa",43.5,170,92,13,-1,2.6,c=PALE);blade(b,"v_kohi",42.5,204,58,11,-1,2.6)
     blade(b,"v_hotel",40.5,278,104,20,-1,4.0,c=AMBER);blade(b,"v_shokudo",40.5,322,44,14,-1,2.6,c=(1,.36,.22));blade(b,"v_hana",42.5,352,34,10,-1,3.4,c=RC);blade(b,"v_ichiba",39,424,24,10,-1,2.8,c=AMBER)
     E=(1,0,0);Wd=(-1,0,0);S=(0,-1,0)
     blade(b,"v_kohi",-37.5,69,229,12,1,1.5)
-    wall(b,"w_slow",(-64,222.5,236),30,S,3.4,c=PALE);wall(b,"w_noodle",(-72,359,229),24,S,3.0)
+    wall(b,"w_slow",(-63,222.5,236),34,S,3.6,c=PALE)
     for x in np.arange(-78,-49,4.0):b.box((x,224,234),(.25,.25,12),"metal");b.tube([(x,224,239),(x,229,229.5)],.10,"metal",6)
     wall(b,"s_tide",(-37.2,100,166),15,E,1.7,c=(1,.6,.34));wall(b,"s_pua",(41.0,152,150),14,Wd,2.0,c=RC);wall(b,"s_sea",(-40.9,240,150),26,E,1.6,c=TC);wall(b,"w_noodle",(-37.2,88,70),13,E,2.8);wall(b,"n_rain",(-39.4,170,60),12,E,4.5,c=AMBER)
     wall(b,"n_low",(42.0,230,40),13,Wd,4.0,c=TC);wall(b,"w_plate",(-37.2,300,24),11,E,2.8,c=AMBER);wall(b,"w_ice",(40.6,300,26),11,Wd,2.6,c=PALE);wall(b,"n_ramen",(-44.0,372,17),12,E,4.5,c=AMBER);wall(b,"w_reef",(42.4,372,22),15,Wd,3.4);wall(b,"n_open",(-40.8,452,17),12,E,4.5,c=RC);wall(b,"w_surf",(38.6,440,14),9,Wd,2.6)
@@ -145,10 +145,10 @@ def bridges():
         q=np.random.default_rng(int(y))
         for i in range(10):x=q.uniform(x0+3,x1-3);person(b,(x,y+q.uniform(-1.6,1.6),z+.3),q.uniform(0,6),q,q.random()<.3)
         for i in range(8):b.box((q.uniform(x0+3,x1-3),y+q.choice([-1,1])*(w/2-.3),z+1.0),(1.4,.5,.6),"darkconcrete");M.leaves(b,q,(q.uniform(x0+3,x1-3),y+q.choice([-1,1])*(w/2+.1),z+1.0),(1.8,.5,.8),60,.3,.9)
-    walk(206,58,-40,43);walk(292,124,-39,43);walk(414,44,-46,42,7,4.6,True);walk(130,96,-40,44)
-    for y,z,d in((60,190,5),(61.5,188.5,6),(150,140,6),(151,139,7),(185,100,5),(248,96,6),(249,95.4,7),(335,74,5),(336,73,6),(392,54,4),(446,26,3),(447,25.4,3.4)):
+    walk(206,58,-40,43);walk(292,124,-39,43);walk(414,44,-46,42,7,4.6,True);walk(130,96,-40,44);walk(163,47.6,-40,44,5,4.2,True);walk(318,67,-40,43,5)
+    for y,z,d in((60,190,5),(61.5,188.5,6),(150,116,6),(151,115,7),(185,100,5),(248,96,6),(249,95.4,7),(335,74,5),(336,73,6),(392,54,4),(446,26,3),(447,25.4,3.4)):
         b.tube(sag((-40,y,z+r.uniform(-3,3)),(42,y+r.uniform(-8,8),z+r.uniform(-3,3)),d,24),.06,"rubber",6)
-    for y,z in((170,72),(268,46),(352,34),(430,20)):   # festoons of bulbs
+    for y,z in((170,72),(268,46),(352,39),(430,25)):   # festoons of bulbs
         p=sag((-40,y,z),(42,y+4,z+2),5,42);b.tube(p,.03,"rubber",5)
         for v in p[1:-1:1]:b.sphere(v-[0,0,.35],.16,glow(AMBER,26),8)
         air(p[21],AMBER,.35,14)
@@ -205,7 +205,7 @@ def docks():
     for s,x in((-1,-30),(1,34)):
         b.box((x,497,.8),(12,16,1.6),"darkconcrete");b.lathe([(1.5,1.6),(1.1,8),(1.0,9.5),(1.5,9.6),(1.5,10),(.9,10),(.9,11.8),(1.2,11.9),(0,13)],"concrete",(x+s*1,501,0),20);b.lathe([(.8,10.2),(.8,11.6)],glow(CORAL if s<0 else (.25,1,.62),16),(x+s*1,501,0),16);air((x+s,501,11),CORAL if s<0 else (.25,1,.62),.5,2)
         for i in range(4):b.tube([(x-4+i*2.6,505,-3),(x-4+i*2.6,505,3)],.2,"trunk",8)
-    for x,y,a,L,cab in((-34,655,.5,10,True),(-58,742,-.3,12,True),(-22,800,1.2,9,False),(46,690,-.6,11,True),(30,860,.2,12,True),(-95,700,.8,10,False),(-80,900,-.2,14,True),(74,980,.7,13,True),(-150,830,.4,12,True)):C.boat(b,(x,y,.05),a,L,cab)
+    for x,y,a,L,cab in((-50,712,.5,10,True),(-58,742,-.3,12,True),(-22,800,1.2,9,False),(6,752,-.6,11,True),(30,860,.2,12,True),(-95,700,.8,10,False),(-80,900,-.2,14,True),(74,980,.7,13,True),(-150,830,.4,12,True)):C.boat(b,(x,y,.05),a,L,cab)
     for x,y,L,a in((620,1500,90,.3),(1250,2300,150,1.3),(980,3300,120,.1),(2100,3900,190,1.2),(1700,1500,70,-.5),(2600,2600,160,.8),(420,2650,60,1.4)):
         t=np.array([math.cos(a),math.sin(a),0]);b.box((x,y,4),(L,L*.15,9),"black",a);e=t*L*.34;b.box((x+e[0],y+e[1],15),(L*.13,L*.13,16),"black",a)
         for i in range(int(L/7)):p=t*(i/(L/7)-.5)*L*.94;b.box((x+p[0],y+p[1],10.5),(1.1,1.1,1.1),glow(AMBER if i%4 else WARM,16),a)
@@ -230,8 +230,8 @@ def _(g):
 @material("holo_core")
 def _(g):
     f=g.n("ShaderNodeGroup");f.node_tree=fog_group();return g.adds(g.clear(),g.emit((1.0,.58,.22),g.mul(2.2,f.outputs[1])))
-def flower():
-    b=MB("flower");cx,cy,cz=FLOWER;n=5;U=np.linspace(-1,1,33);V=np.linspace(0,1,41);tilt=math.radians(62)
+def flower(at=FLOWER,size=1.0,name="flower"):
+    b=MB(name);cx,cy,cz=(0,0,0);n=5;U=np.linspace(-1,1,33);V=np.linspace(0,1,41);tilt=math.radians(62)
     for i in range(n):
         a=i/n*TAU+.3;pts=[]
         for v in V:
@@ -242,7 +242,10 @@ def flower():
         k=len(U);I_=np.arange(len(V)-1)[:,None]*k;J=np.arange(k-1);f=np.stack([I_+J,I_+J+1,I_+k+J+1,I_+k+J],-1).reshape(-1,4);uu=np.tile((U+1)/2,len(V));vv=np.repeat(V,k);b.add(p,f,"holo_petal",np.stack([uu[f],vv[f]],-1),smooth=True)
     d=np.array([0,-math.sin(tilt),math.cos(tilt)]);e=np.array([.35,0,.35]);t=np.linspace(0,1,16)[:,None];S=np.array([cx,cy,cz])+d*t*15.4+e*t*t*5;b.tube(S,.32,"holo_core",10);q=np.random.default_rng(1)
     for i in range(70):s=S[min(15,int(9+q.random()*7))];o=q.normal(0,1,3);o/=np.linalg.norm(o);b.tube([s,s+o*1.2],.05,"holo_core",4);b.sphere(s+o*1.25,.18,"holo_core",6)
+    for i in range(len(b.v)):b.v[i]=(b.v[i]*size+np.asarray(at)).astype("f4")
     b.obj()
+    if size>1:air(at,(1,.22,.16),3.2,14*size,5000);lamp("POINT",at,(1,.20,.15),260000,20);return
+    cx,cy,cz=at
     lamp("POINT",(cx,cy-9,cz),(1,.20,.15),17000,6);lamp("POINT",(cx-6,cy-2,cz-14),(1,.22,.16),24000,6);air((cx,cy-4,cz),(1,.20,.15),4.2,12)
     p=MB("projector");p.lathe([(3.4,0),(3.2,1.4),(2.2,1.9),(2.0,1.5)],"metal",(cx+8,cy,202.3),28);p.lathe([(0,1.7),(2.0,1.7)],glow((1,.4,.3),9),(cx+8,cy,202.3),28);p.obj()
 
@@ -306,7 +309,7 @@ def platform():
     for s in(-1,1):
         f=M4@__import__("mathutils").Vector((s*.34,2.72,1.30));t=M4.to_3x3()@__import__("mathutils").Vector((s*.10,1,-.13));l=lamp("SPOT",f,PALE,900,.06,t,46);air(f,PALE,.030,.16,120)
     lamp("AREA",(6.9,9.2,z+.5),WARM,46,(1,1.6),(0,0,-1));air((6.9,9.2,z+1),WARM,.02,1.2,120)
-    q=np.random.default_rng(4);b=MB("crew");person(b,(3.6,8.2,z),1.9,q);person(b,(-3.9,17.2,z),.12,q,True);b.obj()
+    q=np.random.default_rng(4);b=MB("crew");person(b,(4.9,17.0,z),1.9,q);person(b,(-7.6,17.5,z),.12,q,True);b.obj()
 @material("hose")
 def _(g):return g.pbr((.40,.14,.02),.45)
 @material("cone")
@@ -336,8 +339,9 @@ def lanes():
     """Paths in the air: (points, vehicles, speed in loops over the film, kind weights)."""
     L=[]
     def ln(p,n,v,far=False,jit=1.0):L.append(dict(p=p,n=n,v=v,far=far,j=jit))
-    ln([(-17,-80,168),(-17,60,160),(-16,250,150),(-17,430,132),(-60,620,120),(-420,900,120),(-900,1500,130)],46,.11);ln([(19,560,104),(19,420,112),(20,250,122),(20,80,130),(20,-90,134)],24,.16)
+    ln([(-17,-80,168),(-17,60,160),(-16,250,150),(-17,430,132),(-60,620,120),(-420,900,120),(-900,1500,130)],64,.11);ln([(19,560,104),(19,420,112),(20,250,122),(20,80,130),(20,-90,134)],24,.16)
     ln([(-21,-60,92),(-21,200,86),(-21,430,80),(-120,640,80),(-420,1200,90)],34,.10);ln([(22,520,64),(22,300,70),(22,60,74),(22,-60,74)],20,.15)
+    ln([(15,-60,184),(15,60,178),(14,180,150),(17,330,96),(20,520,60)],34,.12);ln([(-16,520,58),(-17,330,80),(-19,180,118),(-18,40,150)],30,-.13);ln([(-24,40,60),(-23,250,40),(-22,470,26)],22,.09);ln([(24,470,34),(24,250,38),(25,40,52)],22,.10)
     ln([(-300,208,172),(-60,205,170),(60,203,168),(330,200,160)],22,.13);ln([(330,266,92),(60,267,94),(-60,268,96),(-300,270,100)],22,.13);ln([(-300,345,112),(0,344,110),(320,343,104)],20,.12)
     for y0,z0,v in((900,150,.03),(930,190,-.03),(1100,110,.03),(1350,230,-.025),(1700,140,.02)):ln([(-2100,y0+500,z0+30),(-900,y0+120,z0),(-420,y0+60,z0),(-300,y0-260,z0-10),(-330,-300,z0)],70,v,True,3)
     ln([(-620,700,170),(-560,1300,165),(-420,1900,140),(60,2350,110),(700,2500,120),(1500,2600,160)],90,.03,True,3);ln([(1500,2350,190),(500,2200,140),(-260,1850,170),(-470,1200,200),(-520,600,200)],80,.03,True,3)
@@ -354,6 +358,7 @@ def place(k):
         for _ in range(2):pp[1:-1]=(pp[:-2]+pp[1:-1]*2+pp[2:])/4
         d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pp,axis=0),axis=1))];n=l["n"];s=((np.arange(n)+q.uniform(-.33,.33,n))/n+l["v"]*k)%1;s=s*d[-1];x=np.stack([np.interp(s,d,pp[:,i]) for i in range(3)],-1);y=np.stack([np.interp(np.clip(s+3,0,d[-1]),d,pp[:,i]) for i in range(3)],-1)-np.stack([np.interp(np.clip(s-3,0,d[-1]),d,pp[:,i]) for i in range(3)],-1)
         x+=q.uniform(-1,1,(n,3))*np.array([1.1,1.1,1.6])*l["j"];a=np.arctan2(-y[:,0],y[:,1])+(math.pi if l["v"]<0 else 0);P_.append(x);R_.append(np.c_[np.zeros(n),np.zeros(n),a])
+    life.place(k)
     o=bpy.data.objects.get("traffic")
     if o:
         me=o.data;me.vertices.foreach_set("co",np.concatenate(P_).astype("f4").ravel());me.attributes["rot"].data.foreach_set("vector",np.concatenate(R_).astype("f4").ravel());me.update();o.update_tag()
@@ -379,5 +384,6 @@ def ship():
         l=lamp("SPOT",(x,7.2,-.4),PALE,26000,.12,(0,1,-.42),44);l.parent=o
     l=lamp("AREA",(0,1,-1.7),WARM,700,(1.6,6),(0,0,-1));l.parent=o
 def build():
-    towers();signs();bridges();docks();flower();platform();dressing();ship();traffic();place(0)
+    towers();signs();bridges();docks();flower();platform();dressing();ship();traffic();life.build(sys.modules[__name__]);flower((-330,1000,205),2.7,"city flower")
+    from mathutils import Vector;l=bpy.data.lights.new("cloudlight","SUN");l.color=(.42,.74,.86);l.energy=.10;l.angle=math.radians(40);o=bpy.data.objects.new("cloudlight",l);bpy.context.scene.collection.objects.link(o);o.rotation_euler=Vector((-.5,.42,-.76)).to_track_quat("-Z","Y").to_euler();place(0)
     json.dump(LIGHTS,open(f"{W}/lights.json","w"));print("lights",len(LIGHTS))

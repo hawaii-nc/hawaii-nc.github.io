@@ -8,11 +8,20 @@ def _(g):
     """The inside of a flat: lit or dark, warm or cool, with shelves and pictures implied by blocks of tone."""
     r=g.rand();q=g.xyz(g.white(g.vec(g.mul(r,811.3),2.2,5.1))[1]);loc=g.n("ShaderNodeObjectInfo").outputs["Location"]
     z1=g.white(g.vec(g.floor(g.div(g.xyz(loc)[2],3.4)),g.floor(g.div(g.xyz(loc)[0],31)),1.7))[0]
-    on=g.lt(q[0],g.lerp(g.gt(z1,.8),.60,.86));p=g.obj();x,y,z=g.xyz(p)
+    on=g.lt(q[0],g.lerp(g.gt(z1,.8),.76,.93));p=g.obj();x,y,z=g.xyz(p)
     col=g.mix(g.gt(q[1],.62),(1.0,.52,.20),(1.0,.70,.40));col=g.mix(g.gt(q[1],.88),col,(.66,.90,1.0));col=g.mix(g.gt(q[1],.975),col,(1.0,.22,.15))
     lamp=g.div(1,g.add(.35,g.v("DISTANCE",p,g.vec(g.lerp(q[2],-1.2,1.2),-1.7,2.7))))
     sh=g.white(g.vec(g.floor(g.mul(x,2.6)),g.floor(g.mul(z,2.1)),g.add(g.mul(r,97),g.floor(g.mul(y,1.6)))))[0];sh=g.lerp(g.lt(z,2.0),1,g.rng(sh,0,1,.28,1.05))
-    e=g.mul(on,lamp,sh,g.rng(q[2],0,1,.7,2.3));return g.pbr((.10,.09,.08),.8,emit=col,estr=e,spec=.1)
+    e=g.mul(on,lamp,sh,g.rng(q[2],0,1,.9,2.9));return g.pbr((.10,.09,.08),.8,emit=col,estr=e,spec=.1)
+@material("spill")
+def _(g):
+    """Balcony floors and parapets: the light of the room behind falls across them."""
+    r=g.rand();q=g.xyz(g.white(g.vec(g.mul(r,811.3),2.2,5.1))[1]);x,y,z=g.xyz(g.obj());on=g.lt(q[0],.76);n=g.noise(g.obj(),2.3,4)
+    col=g.mix(g.gt(q[1],.62),(1.0,.52,.20),(1.0,.70,.40));col=g.mix(g.gt(q[1],.88),col,(.66,.90,1.0));col=g.mix(g.gt(q[1],.975),col,(1.0,.22,.15))
+    e=g.mul(on,g.op("EXPONENT",g.mul(y,-1.1)),g.rng(n,.3,.7,.5,1.15),g.rng(q[2],0,1,.20,.62),g.gt(g.frac(g.add(g.div(x,1.33),.5)),.07));return g.pbr((.10,.10,.10),.22,emit=col,estr=e)
+def spill(b,out,wall=None,x=2.02):
+    b.add([[-x,.02,.262],[x,.02,.262],[x,out,.262],[-x,out,.262]],[[0,1,2,3]],"spill")
+    if wall:b.add([[-x,wall,.27],[x,wall,.27],[x,wall,1.27],[-x,wall,1.27]],[[1,0,3,2]],"spill")
 @material("office")
 def _(g):
     r=g.rand();loc=g.n("ShaderNodeObjectInfo").outputs["Location"];z=g.xyz(loc)[2];f=g.white(g.vec(g.floor(g.div(z,3.4)),3.3,8.1));k=g.xyz(f[1])
@@ -26,7 +35,7 @@ def _(g):
     side=g.lerp(g.gt(w[1],.5),g.add(g.div(x,4.2),.5),g.sub(.5,g.div(x,4.2)));cover=g.lerp(g.gt(w[0],.72),g.mul(w[0],.95),1.1);cl=g.lt(side,cover)
     blind=g.mul(g.gt(w[2],.6),1);h=g.lerp(blind,1,g.gt(z,g.lerp(w[1],.7,2.2)));cl=g.mul(cl,h)
     fold=g.lerp(blind,g.rng(g.noise(g.vec(g.mul(x,9),g.mul(r,40),0),1,2),.3,.7,.35,1),g.rng(g.op("SINE",g.mul(z,70)),-1,1,.5,1))
-    on=g.lt(q[0],.60);col=g.mix(w[2],(1.0,.50,.20),(1.0,.74,.46));return g.mixs(cl,g.clear(),g.pbr((.16,.14,.12),.9,emit=col,estr=g.mul(on,fold,.55,g.rng(z,.2,2.8,.6,1.1))))
+    on=g.lt(q[0],.76);col=g.mix(w[2],(1.0,.50,.20),(1.0,.74,.46));return g.mixs(cl,g.clear(),g.pbr((.16,.14,.12),.9,emit=col,estr=g.mul(on,fold,.55,g.rng(z,.2,2.8,.6,1.1))))
 @material("cloth")
 def _(g):
     r=g.rand();c=g.white(g.vec(g.floor(g.mul(g.xyz(g.obj())[0],2.1)),g.mul(r,33),1))[1];s=g.n("ShaderNodeBsdfTranslucent");c=g.mix(.55,g.mulc(c,.5),(.22,.21,.19));g.put(s.inputs[0],c);return g.mixs(.4,g.pbr(c,.85),s.outputs[0])
@@ -50,13 +59,13 @@ def build():
     b=new("flat");room(b);slab(b);b.box((0,-.02,.62),(BW,.26,.72),"concrete");b.box((0,-.02,3.14),(BW,.26,.34),"concrete")
     for x in(-1.86,1.86):b.box((x,-.02,1.95),(.48,.26,2.2),"concrete")
     pane(b,-1.65,1.65,.96,2.98,-.06);frame(b,-1.64,1.64,.98,2.97,-.03,3);pane(b,-1.65,1.65,.96,2.98,-.3,"curtain");b.box((0,.16,.93),(3.5,.22,.06),"steel")
-    b=new("rail");room(b);slab(b,1.35,.26);pane(b,-2,2,.3,2.9,-.05);frame(b,-2,2,.3,2.92,0,3);pane(b,-2,2,.3,2.95,-.3,"curtain");b.box((0,-.02,3.15),(BW,.2,.5),"concrete")
+    b=new("rail");room(b);slab(b,1.35,.26);spill(b,1.30);pane(b,-2,2,.3,2.9,-.05);frame(b,-2,2,.3,2.92,0,3);pane(b,-2,2,.3,2.95,-.3,"curtain");b.box((0,-.02,3.15),(BW,.2,.5),"concrete")
     for x in np.linspace(-2.05,2.05,19):b.box((x,1.28,.78),(.035,.035,1.02),"steel")
     b.box((0,1.28,1.30),(BW,.07,.06),"steel");b.box((-2.06,.6,1.7),(.09,1.4,3.4),"concrete");leaves(b,r,(1.3,.9,.9),(.8,.5,.8),46);b.box((1.3,.9,.4),(.5,.4,.34),"darkconcrete");b.box((-.6,.55,3.37),(.5,.12,.03),"aclight")
-    b=new("solid");room(b);slab(b,1.15,.26);b.box((0,1.1,.78),(BW,.12,1.0),"concrete");pane(b,-2,2,.3,2.9,-.05);frame(b,-2,2,.3,2.92,0,2);pane(b,-2,2,.3,2.95,-.3,"curtain");b.box((0,-.02,3.15),(BW,.2,.5),"concrete");acunit(b,-1.35,.75,1.3)
+    b=new("solid");room(b);slab(b,1.15,.26);spill(b,1.03,1.03);b.box((0,1.1,.78),(BW,.12,1.0),"concrete");pane(b,-2,2,.3,2.9,-.05);frame(b,-2,2,.3,2.92,0,2);pane(b,-2,2,.3,2.95,-.3,"curtain");b.box((0,-.02,3.15),(BW,.2,.5),"concrete");acunit(b,-1.35,.75,1.3)
     b.box((0,.95,2.7),(3.6,.03,.03),"steel")
     for x in(-.6,.1,.75,1.3):b.box((x,.95,2.7-.42*r.uniform(.7,1.2)),(r.uniform(.35,.6),.02,.85*r.uniform(.7,1.2)),"cloth")
-    b=new("garden");room(b);slab(b,1.7,.3);b.box((0,1.62,.6),(BW,.5,.7),"darkconcrete");pane(b,-2,2,.3,2.9,-.05);frame(b,-2,2,.3,2.92,0,3);leaves(b,r,(0,1.55,1.05),(4.0,.8,.7),230,.34);leaves(b,r,(0,1.95,.35),(4.0,.25,1.5),150,.26,1.0);b.box((0,-.02,3.15),(BW,.2,.5),"concrete");b.box((.6,.7,3.37),(.6,.12,.03),"aclight")
+    b=new("garden");room(b);slab(b,1.7,.28);spill(b,1.36,1.36);b.box((0,1.62,.6),(BW,.5,.7),"darkconcrete");pane(b,-2,2,.3,2.9,-.05);frame(b,-2,2,.3,2.92,0,3);leaves(b,r,(0,1.55,1.05),(4.0,.8,.7),230,.34);leaves(b,r,(0,1.95,.35),(4.0,.25,1.5),150,.26,1.0);b.box((0,-.02,3.15),(BW,.2,.5),"concrete");b.box((.6,.7,3.37),(.6,.12,.03),"aclight")
     b=new("service");slab(b,.3);b.box((0,-.1,1.8),(BW,.24,3.3),"concrete")
     for z in np.arange(.55,1.6,.13):b.box((-.9,.05,z),(1.9,.16,.03),"metal")
     acunit(b,1.1,.22,.5,1.25);acunit(b,1.1,.22,1.75,1.25)

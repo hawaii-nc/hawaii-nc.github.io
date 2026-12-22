@@ -143,7 +143,7 @@ class G:
 
 # ---------- atmosphere ----------
 # sigma: extinction per metre high up; low: how much thicker it is at the water; H: how fast it thins with height
-AIR=dict(sigma=1/4000,low=2.6,H=170.0,gain=1.0,mood="night")
+AIR=dict(sigma=1/4000,low=2.2,H=170.0,gain=1.0,mood="night")
 def sky_group():
     """Colour of the haze and cloud in a direction. The fog and the world share it, so far things melt into the sky."""
     g=bpy.data.node_groups.get("Sky")
@@ -162,7 +162,8 @@ def sky_group():
         n=G_.noise(p,.52,7,.58,.5);n2=G_.noise(G_.v("ADD",p,(9,3,0)),1.7,5,.6,.3)
         cl=G_.mul(G_.sm(.36,.74,G_.add(G_.mul(n,.8),G_.mul(n2,.2))),G_.sm(0,.10,up))
         lit=G_.v("ADD",(.034,.066,.072),G_.mulc((.135,.084,.045),G_.pow(city,.5)))
-        c2=G_.v("ADD",G_.mulc(c,.80),G_.mulc(lit,G_.mul(cl,.62)));c=G_.mix(i[1],c,c2)
+        c2=G_.v("ADD",G_.mulc(c,G_.lerp(G_.sm(0,.16,up),1.0,.80)),G_.mulc(lit,G_.mul(cl,.62)));c=G_.mix(i[1],c,c2)
+        c=G_.mix(G_.sm(-.04,-.42,z),c,G_.v("MULTIPLY",c,(.20,.42,.50)))              # looking down into the streets the haze is darker and bluer
     else: # dawn: December's sun comes up just behind Diamond Head
         s=G_.v("NORMALIZE",(.055,.992,.045));a=G_.op("MAXIMUM",G_.v("DOT_PRODUCT",d,s),0)
         low=G_.op("EXPONENT",G_.mul(up,-6.0));mid=G_.op("EXPONENT",G_.mul(up,-2.0))
@@ -209,9 +210,13 @@ def mat(name):
         r,gg,b,k=map(float,name[5:].split(","));fn=lambda g:g.emit((r,gg,b),k);sample=False
     elif name.startswith("sign:"): # sign:file:strength
         _,f,k=name.split(":");fn=lambda g:sign(g,f,float(k));sample=False
+    elif name.startswith("steam:"):
+        import life;c=[float(x) for x in name[6:].split(",")];fn=lambda g:life.steammat(g,*c);sample=False
     else:fn,sample=LIB[name]
     m=bpy.data.materials.new(name);m.use_nodes=True;m.node_tree.nodes.clear();g=G(m.node_tree);g.out(fn(g))
-    m.cycles.emission_sampling="FRONT_BACK" if sample else "NONE";fogged(m,1.0 if name.startswith("holo") else 0.0,.50 if name=="land" else 1.0);return m
+    m.cycles.emission_sampling="FRONT_BACK" if sample else "NONE";
+    if not name.startswith(("holo","steam")):fogged(m,0.0,.50 if name=="land" else 1.0)   # those already fade with distance themselves
+    return m
 def glow(c,k):return "glow:%.4g,%.4g,%.4g,%.4g"%(*c,k)
 def sign(g,f,k):
     im=g.img(f"{W}/signs/{f}.png",g.n("ShaderNodeUVMap",uv_map="uv").outputs[0],ext="EXTEND");P=g.geo()["Position"];u,v,_=g.xyz(g.uv());ed=g.mul(g.sm(0,.05,g.op("MINIMUM",u,g.sub(1,u))),g.sm(0,.03,g.op("MINIMUM",v,g.sub(1,v))));dirt=g.rng(g.noise(g.v("MULTIPLY",P,(1.2,1.2,.16)),1.1,5,.65),.32,.62,.42,1.05);e=g.emit(im[0],g.mul(k,dirt,g.lerp(ed,.55,1)))
@@ -240,7 +245,7 @@ def facade(g,near=False):
     cool=g.gt(r1,.80);col=g.mix(g.mul(cool,.75),col,(.66,.90,.98))
     P=g.geo()["Position"];z=g.xyz(P)[2]
     street=g.mul(g.op("EXPONENT",g.mul(z,-1/26.0)),g.rng(g.noise(P,.03,2),.35,.65,.1,1.0),.30);sc=g.mix(g.gt(r2,.86),(1.0,.46,.15),(.9,.17,.13));sc=g.mix(g.gt(r1,.9),sc,(.15,.62,.62))
-    e=g.v("ADD",g.mulc(col,g.mul(win,on,br,ceil,mull,1.0)),g.mulc(sc,street))
+    e=g.v("ADD",g.mulc(col,g.mul(win,on,br,ceil,mull,1.4)),g.mulc(sc,street))
     slab=g.lt(fv,.07);d=g.mul(g.rng(grime(g),.1,.4,.55,1.1),g.lerp(slab,1,1.5));base=g.mulc(g.mix(r2,(.075,.082,.086),(.115,.098,.084)),d)
     base=g.mix(win,base,(.012,.017,.02));rough=g.lerp(win,.55,.10)
     return g.pbr(base,rough,0,None,e,1.0,.5)
@@ -282,12 +287,12 @@ def _(g):return g.pbr((.05,.04,.03),.8)
 def _(g):
     P=g.geo()["Position"];n=g.noise(P,.02,8,.65);m=g.noise(P,.004,4);c=g.mix(n,(.006,.011,.008),(.022,.034,.022));c=g.mix(g.sm(.5,.7,m),c,(.030,.028,.020))
     nz=g.xyz(g.geo()["Normal"])[2];return g.pbr(g.mulc(c,g.rng(nz,.6,1,.45,1)),.9,spec=.1,nor=g.bump(g.noise(P,.03,9,.7),1.0,9))
-WAVE=dict(t=0.0,calm=1.0)
+WAVE=dict(t=0.0,calm=.42)
 @material("sea")
 def _(g):
     P=g.geo()["Position"];L=g.n("ShaderNodeLightPath").outputs["Ray Length"];p=g.v("ADD",P,(0,0,0))
     a=g.noise(g.v("MULTIPLY",p,(.7,1.5,1)),.055,3,.55,.4);b=g.noise(g.v("MULTIPLY",p,(1,1.9,1)),.33,4,.6,.6);c=g.noise(p,2.1,3,.55,.3)
-    fade=g.op("EXPONENT",g.mul(L,-1/260.0));h=g.add(g.mul(a,1.25*WAVE["calm"]),g.add(g.mul(b,.21*WAVE["calm"]),g.mul(c,.017,fade)))
+    fade=g.op("EXPONENT",g.mul(L,-1/260.0));X,Y,_=g.xyz(P);canal=g.mul(g.sm(47,40,g.op("ABSOLUTE",X)),g.sm(520,470,Y));h=g.mul(g.add(g.mul(a,1.25*WAVE["calm"]),g.add(g.mul(b,.21*WAVE["calm"]),g.mul(c,.012,fade))),g.lerp(canal,1,.62))
     r=g.lerp(g.op("EXPONENT",g.mul(L,-1/900.0)),.17,.045);nn=g.bump(h,1.0,1.0)
     f=g.n("ShaderNodeFresnel");f.inputs[0].default_value=1.33;g.put(f.inputs[1],nn)
-    return g.mixs(g.op("MINIMUM",g.mul(f.outputs[0],1.12),1),g.pbr((.0035,.010,.012),.6,spec=0),g.gloss((1,1,1),r,nn))
+    return g.mixs(g.op("MINIMUM",g.add(g.mul(f.outputs[0],1.15),g.mul(canal,.20)),1),g.pbr((.0035,.010,.012),.6,spec=0),g.gloss((1,1,1),r,nn))

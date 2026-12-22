@@ -35,10 +35,10 @@ def grade(rgb,d,meta,lights,exp=1.22,air=.034,seed=0,dawn=False,bloom=1.0):
     b=np.zeros_like(rgb)
     for r,k,t in((2.2,.055,(1,1,1)),(7,.040,(1,.96,.92)),(24,.034,(1,.93,.86)),(80,.026,(1,.92,.86)),(230,.018,(.95,.96,1))):b+=blur(np.minimum(rgb,24),r*s)*k*np.array(t,"f4")*bloom
     c=(rgb*(1-.14*bloom)+b)*exp
-    y,x=np.mgrid[0:h,0:w];r=np.hypot((x/w-.5)*(1 if w>h else .8),(y/h-.5)*(.75 if w>h else 1));c*=(1-.42*np.clip((r-.22)/.5,0,1)**1.8)[...,None]
-    c=film(c,1.22 if dawn else 1.32,1.12 if dawn else 1.2)
-    l=c.mean(-1,keepdims=True);c=c+np.array([-.004,.004,.006],"f4")*(1-l)**4*(0 if dawn else 1)
-    g=np.random.default_rng(seed).normal(0,1,(h,w)).astype("f4");g=cv2.GaussianBlur(g,(0,0),.55*max(1,s));g/=g.std();c+=(g*.0085)[...,None]*(.55+.9*np.sqrt(np.clip(l,0,1)))
+    y,x=np.mgrid[0:h,0:w];r=np.hypot((x/w-.5)*(1 if w>h else .8),(y/h-.5)*(.75 if w>h else 1));c*=(1-.30*np.clip((r-.22)/.5,0,1)**1.8)[...,None]
+    c=film(c,1.22 if dawn else 1.33,1.12 if dawn else 1.2)
+    l=c.mean(-1,keepdims=True);c=c*.984+np.array([.008,.017,.020],"f4")*(1-l)**2*(.5 if dawn else 1)   # the blacks sit a little above zero, so shapes separate
+    g=np.random.default_rng(seed).normal(0,1,(h,w)).astype("f4");g=cv2.GaussianBlur(g,(0,0),.55*max(1,s));g/=g.std();c+=(g*.0034)[...,None]*(.55+.9*np.sqrt(np.clip(l,0,1)))
     return np.clip(c,0,1)
 def one(a):
     p,o,lj,q,opt=a;rgb,d=read(p);meta=json.load(open(p[:-4]+".json"));lights=json.load(open(lj)) if lj and os.path.exists(lj) else []
