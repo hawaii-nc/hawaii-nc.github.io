@@ -120,6 +120,9 @@ button.cv-row:hover b,a.cv-row:hover b{color:var(--gold)}
 /* the next section rises over the last of the light, so there is never an empty screen */
 #cvTop{position:relative;z-index:2;margin-top:-62vh}#cvTop .cv-proj{position:relative;z-index:2;margin-top:-62vh}
 #cvTop .cv-work{background:var(--bg)}
+/* and darkens behind its own text */
+#cvTop .cv-intro{background:linear-gradient(transparent,rgba(11,15,20,.72) 16%,rgba(11,15,20,.9) 45%,var(--bg) 80%)}
+#cvTop .cv-scene{background:var(--bg)}
 /* photos come into focus */
 .cv-ph{overflow:hidden}
 .js .cv .part .cv-ph{opacity:0;transition:opacity 1.4s var(--ease)}
