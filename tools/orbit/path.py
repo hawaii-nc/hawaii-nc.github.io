@@ -45,5 +45,5 @@ def job(st,out,tex,res,spp,near=(0,0),**k):
     j=dict(tex=tex,ri=1.2,ro=2.72,suna=SUNA,sunacol=COLA,sunarad=.0135,sunb=SUNB,sunbcol=COLB,sunbrad=.0016,moon=MOON,moonr=MOONR,mlon=1.047,mair=.42,mhaze=.6,lon=0,pos=st["pos"],fwd=st["fwd"],up=st["up"],tanw=st["tanw"],res=res,spp=spp,near=near,out=out,roff=st.get("roff",0),rcam=st.get("rcam",2.6));j.update(k);sv=lambda v:" ".join(repr(float(x)) if not isinstance(x,str) else x for x in v) if isinstance(v,(tuple,list)) else str(v)
     return "\n".join(f"{a} {sv(b)}" for a,b in j.items())
 # The film runs on 81 evenly spaced moments; around the ring crossing, where the ice streams past, each step is split further so the passage gets time and stays clean.
-SUB={34:2,35:3,36:2,41:2,42:3,43:4,44:5,45:5,46:5,47:5,48:5,49:4,50:3,51:3,52:3,53:4,54:4,55:4,56:4,57:3,58:2,59:2,60:2,61:2}
+SUB={34:2,35:3,36:2,41:2,42:3,43:4,44:5,45:5,46:5,47:5,48:5,49:4,50:3,51:3,52:3,53:4,54:4,55:4,56:4,57:3,58:2,59:2,60:2,61:2,64:2,65:2,66:2,67:2,68:2,69:2,70:2,71:2,72:2,73:2,74:2,75:2,76:2,77:2}
 def times(n=81):return [(i,j,SUB.get(i,1) if n==81 else 1) for i in range(n) for j in range((SUB.get(i,1) if n==81 else 1) if i<n-1 else 1)]

@@ -7,7 +7,7 @@ const D="assets/img/orbit/",{sm,clamp,REDUCE}=ncWorld.tools,q=(s,e=document)=>e.
 /* camera height above the ring plane, asinh(metres/15), from tools/orbit/path.py */
 const HT=[[0,9],[.12,9.6],[.24,11.4],[.34,12],[.42,11],[.48,8.4],[.53,4.8],[.56,2.2],[.59,0],[.62,-2.2],[.655,-4.8],[.7,-8.8],[.76,-11.5]];
 /* the film spends extra frames on the crossing (SUB in path.py), so position in the frames is turned back into the camera's own time */
-const SUB={34:2,35:3,36:2,41:2,42:3,43:4,44:5,45:5,46:5,47:5,48:5,49:4,50:3,51:3,52:3,53:4,54:4,55:4,56:4,57:3,58:2,59:2,60:2,61:2},FR=(()=>{let n=1;for(let i=0;i<80;i++)n+=SUB[i]||1;return n})();
+const SUB={34:2,35:3,36:2,41:2,42:3,43:4,44:5,45:5,46:5,47:5,48:5,49:4,50:3,51:3,52:3,53:4,54:4,55:4,56:4,57:3,58:2,59:2,60:2,61:2,64:2,65:2,66:2,67:2,68:2,69:2,70:2,71:2,72:2,73:2,74:2,75:2,76:2,77:2},FR=(()=>{let n=1;for(let i=0;i<80;i++)n+=SUB[i]||1;return n})();
 const when=at=>{let k=clamp(at)*(FR-1);for(let i=0;i<80;i++){const m=SUB[i]||1;if(k<=m)return(i+k/m)/80;k-=m}return 1};
 const height=s=>{let i=0;while(i<HT.length-2&&s>HT[i+1][0])i++;const a=HT[i],b=HT[i+1];return 15*Math.sinh(a[1]+(b[1]-a[1])*clamp((s-a[0])/(b[0]-a[0])))};
 const say=m=>{const v=Math.abs(m),n=v>=1e4?Math.round(v/1e3).toLocaleString("en-US")+" km":v>=1e3?(v/1e3).toFixed(1)+" km":Math.round(v/(v>100?10:1))*(v>100?10:1)+" m";return v<4?"Crossing the ring plane":`${n} ${m>0?"above":"below"} the ring plane`};
@@ -33,7 +33,7 @@ function overlay(g,W,H,s){
 }
 
 const world={
-  id:"orbit",film:{frames:FR},vh:680,end:.86,drift:.045,still:17,labels:{work:"Work",projects:"Projects",map:"Map",where:"Where I’ve been"},
+  id:"orbit",film:{frames:FR},vh:720,end:.86,drift:.045,still:17,labels:{work:"Work",projects:"Projects",map:"Map",where:"Where I’ve been"},
   hero(d){
     const j=d.jobs.find(x=>x.id==="raar")||{},say=q(".cv-lead p");
     return`<h1><span>${d.name[0]}</span> <span>${d.name[1]}</span></h1>
