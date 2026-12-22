@@ -28,6 +28,7 @@
 .sw-title .wd-btn:not(.on):hover{background:#fff;color:var(--ink)}
 .sw-title :focus-visible{outline-color:#fff!important}
 .sw-map{position:absolute;left:calc((100% - var(--ww))/2);bottom:clamp(1.4rem,4vh,2.6rem);width:min(330px,70vw);color:#fff;opacity:calc(min((var(--p,0) - .16)*12,(.93 - var(--p,0))*14));filter:drop-shadow(0 1px 5px rgba(10,26,46,.55))}
+.sw-map::before{content:"";position:absolute;inset:-3rem -5rem -4rem -7rem;z-index:-1;background:radial-gradient(closest-side,rgba(9,20,36,.62),rgba(9,20,36,.42) 55%,transparent)}
 .sw-map svg{display:block;width:100%;height:auto;overflow:visible}
 .sw-map .gd{stroke:rgba(255,255,255,.75);stroke-width:2.5}.sw-map .rt{stroke:rgba(255,255,255,.7);stroke-width:3.5;stroke-linejoin:round}
 .sw-map .fl{stroke:var(--line);stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
