@@ -124,4 +124,10 @@
   .chr.show{padding:0;place-items:stretch}.chr-box{width:100%;border:0}.chr-head{padding:.7rem 1rem;gap:.8rem;position:sticky;top:0;background:var(--panel);z-index:3}
   .chr-body{grid-template-columns:minmax(0,1fr);padding:.9rem 1rem 1.4rem;gap:1rem}.chr-sea{--pt:1.8rem;padding:var(--pt) .8rem}.chr-time i{display:none}.chr-head h2{font-size:1.3rem;white-space:nowrap}.chr-in{left:.8rem}.chr-out{right:.8rem}.chr-sea:is(::before,::after){width:.8rem}
 }
-@media (prefers-reduced-motion:reduce){.chr-grid g,.chr-grid .sig{transition:none}.ne-scene img{transform:none}[data-world=neon] .wd .rise{transform:none!important;transition:none!important}}
+/* case files open with a plain fade: the page's older power-on, tear and typing effects are switched off here */
+@keyframes neFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+[data-world=neon] :is(.cm-in,.cm-wrap.show .cm-in,.cm-gal img,.cm-body.swap){animation:none}
+[data-world=neon] .cm-wrap.show .cm-head::after{animation:none}
+[data-world=neon] .cm-wrap.show .cm{animation:neFade .28s cubic-bezier(.2,.7,.2,1) both}
+[data-world=neon] .cm-wrap.closing .cm{animation:none}
+@media (prefers-reduced-motion:reduce){[data-world=neon] .header::after{display:none}.chr-grid g,.chr-grid .sig{transition:none}.ne-scene img{transform:none}[data-world=neon] .wd .rise{transform:none!important;transition:none!important}}
