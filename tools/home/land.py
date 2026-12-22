@@ -41,6 +41,8 @@ FALLS = [_f(-29.6, 201., 8.), _f(-24.4, 278., 8.), _f(-20.2, 334., 10.)]
 def gully(f, x, y):
     """metres in front of the wall (towards the house) and to the side of it"""
     v = HOME - np.array(f[:2]); v = v / np.hypot(*v); dx, dy = x - f[0], y - f[1]; return dx * v[0] + dy * v[1], dx * v[1] - dy * v[0]
+CAMP, CAMP_Z, RIDGE = False, 4., 120.      # RIDGE is lowered for the night picture, to open the sky behind the house
+def brook(g): return -4.4 + 1.6 * np.sin(g / 7.) - .06 * (g - 15)
 def cliff(d, s, A, seed, flute=1.):
     """d metres into the cliff, s along it"""
     u = s / 27. + .75 * fbm(s / 60., d / 160., 3, seed); v = s / 9.3 + .9 * fbm(s / 25., d / 60., 3, seed + 9); k = sm(-6, 26, d) * (1 - .55 * sm(60, 130, d))
@@ -54,8 +56,11 @@ def H(x, y, detail=True):
     for f in FALLS:
         g, s = gully(f, x, y); w = f[2] + .10 * np.maximum(g, 0) + 2.5 * (fbm(g / 14., s * 0 + f[1], 2, 91) - .5) * sm(0, 10, g); m = sm(-.7, .7, g) * sm(w + 7, w, np.abs(s)) * (x < -34) * sm(170, 120, g)
         z = np.where(m > 0, z * (1 - m) + np.minimum(z, floor_z(y) + 3 + 15 * np.exp(-np.maximum(g, 0) / 24) + 5 * sm(0, w, np.abs(s))) * m, z)
+    if CAMP:       # only for the camp picture: a pool under the first fall, a clearing beside it, and the brook that leaves it
+        g, s = gully(FALLS[0], x, y); rr = np.hypot(g - 10, s * .92); t = CAMP_Z + .55 + .25 * fbm(x / 3., y / 3., 3, 95) + 1.9 * sm(11, 24, np.abs(s)) + .9 * sm(30, 60, g) - .12 * sm(0, 1, g) * 0
+        t = t - 3.2 * sm(10.6, 7.6, rr + 2.4 * (fbm(x / 4., y / 4., 2, 96) - .5)) - 1.1 * sm(2.7, 1.3, np.abs(s - brook(g))) * sm(13, 17, g); m = sm(.3, 1.2, g) * sm(74, 56, g) * sm(26, 15, np.abs(s)); z = z * (1 - m) + np.where(z < t, t, z * .12 + t * .88) * m
     # behind the house the valley closes
-    z = z + 120 * sm(-28, -95, y + .12 * x)
+    z = z + RIDGE * sm(-28, -95, y + .12 * x)
     # ruin knoll, headland, islet, far headlands down the coast
     z = z + 12.5 * np.exp(-(((x - 70) / 26) ** 2 + ((y - 190) / 24) ** 2))
     hd = 15.5 * sm(1.15, .25, np.hypot((x - 40) / 58, (y - 468) / 44) + .34 * (fbm(x / 19., y / 19., 3, 71) - .5)); z = np.maximum(z, SEA - 5 + hd + 5 * sm(.9, .1, np.hypot((x - 40) / 40, (y - 472) / 30)))

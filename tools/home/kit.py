@@ -268,7 +268,7 @@ def make(n):
     if n == "basalt": return textured(n, "seaside_rock", 1.3, (2.3, 2.1, 1.95), (.5, .95), .9, .006, contrast=1.05)
     if n == "basaltmoss": return textured(n, "seaside_rock", 1.1, (2.0, 1.9, 1.75), (.5, .95), .9, .008, moss=True)
     if n == "lichen": return textured(n, "lichen_rock", .8, (1, 1, 1), (.6, .95), .9, .006, moss=True)
-    if n == "linen": return textured(n, "rough_linen", 2.4, (1, 1, 1), (.8, 1.), .6, .0015, sheen=.35, spec=.2)
+    if n == "linen": return textured(n, "rough_linen", 2.4, (1, 1, 1), (.8, 1.), .6, .0015, sheen=.05, spec=.2)
     if n == "hess": return textured(n, "hessian_230", 2.2, (1, 1, 1), (.8, 1.), .7, .0015, sheen=.2, spec=.2)
     if n == "leather": return textured(n, "brown_leather", 2.2, (1, 1, 1), (.35, .7), .5, .001)
     if n == "bark": return textured(n, "palm_tree_bark", .7, (.8, .72, .62), (.7, 1.), .9, .006, contrast=1.3)

@@ -5,7 +5,8 @@ def setup(sc, W, H, spp, bounces=5):
     c.max_bounces = bounces; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 5; c.transparent_max_bounces = 12; c.caustics_reflective = False; c.caustics_refractive = False; c.sample_clamp_indirect = 4.; c.sample_clamp_direct = 45.; c.blur_glossy = 1.
     c.use_light_tree = True; sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = W, H, 100; sc.render.threads_mode = "AUTO"; sc.render.use_persistent_data = True; sc.render.film_transparent = False
     if not sc.world: sc.world = bpy.data.worlds.new("w")
-    sc.world.use_nodes = True
+    sc.world.use_nodes = True; m = bpy.data.materials.get("linen")
+    if m: next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Sheen Weight"].default_value = .05      # more than this greys the quilt
 def camera(sc, P, T, fov, fstop=0, focus=0):
     c = sc.camera
     if not c: c = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(c); sc.camera = c
