@@ -1,0 +1,4 @@
+import sys, os; sys.path.insert(0, os.path.dirname(__file__))
+import time; T = time.time(); import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
+from house import *; import world
+build_house(); world.KEEP += [(0, 16, 7), (3, 24, 8), (-1, 22, 9)]; world.build_world(); bpy.ops.wm.save_as_mainfile(filepath=os.environ["HOME_OUT"] + "/film.blend", compress=False); print("built all", round(time.time() - T, 1), "verts", sum(len(m.vertices) for m in bpy.data.meshes) // 1000, "k")

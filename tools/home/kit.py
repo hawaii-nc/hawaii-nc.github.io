@@ -190,6 +190,7 @@ def vox(p, f, lo, hi, cell, mat, tint=(1, 1, 1), M=None, t=(0, 0, 0), k=1., merg
 def rod(p, a, b, w, mat, tint=(1, 1, 1), lo=.08, hi=.2, h=None, var=.1, jrot=.01, gap=.003, bevel=None, up=(0, 0, 1)):
     """a beam made of blocks laid end to end from a to b"""
     a, b = np.asarray(a, float), np.asarray(b, float); d = b - a; L = np.linalg.norm(d); B = basis(d[None], up)[0]
+    if hi >= L: p.add((a + b) / 2, (L, w, h or w), mat, tint, B, bevel, 0, jrot=jrot, var=var, gap=gap); return
     for x, l in run(L, lo, min(hi, L) if hi < L else L + 1): p.add(a + d / L * min(x, L), (min(l, L), w, h or w), mat, tint, B, bevel, 0, jrot=jrot, var=var, gap=gap)
 def ell(cx, cy, cz, rx, ry, rz): return lambda x, y, z: np.sqrt(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2) - 1
 def cyl(cx, cy, r, z0, z1): return lambda x, y, z: np.maximum(np.hypot(x - cx, y - cy) - r, np.maximum(z0 - z, z - z1))
@@ -295,6 +296,22 @@ def make(n):
     if n == "leaf":
         t = NT(n); c = t.attr("tint", "Color"); P = t.pos(); c = t.mix(t.math("MULTIPLY", t.noise(20., 2., P), .4), c, (.02, .03, .008)); d = t.pbr(Base_Color=c, Roughness=.55, Specular_IOR_Level=.35); tr = t.n("ShaderNodeBsdfTranslucent", {"Color": t.mix(1., c, (1.7, 1.65, .7), "MULTIPLY")}).outputs[0]
         return t.done(t.n("ShaderNodeMixShader", {0: .38, 1: d, 2: tr}).outputs[0])
+    if n == "land":     # tint is the top colour; the sides go to earth and stone
+        t = NT(n); P = t.pos(); c = t.attr("tint", "Color"); up = t.n("ShaderNodeSeparateXYZ", {"Vector": t.n("ShaderNodeNewGeometry").outputs["Normal"]}).outputs[2]; uv = t.uv(.32); rock = t.img("lichen_rock_d", uv); fine = t.noise(1.7, 6., P, .65)
+        f = t.ramp(t.math("ADD", up, t.math("MULTIPLY", t.math("SUBTRACT", fine, .5), 1.1)), (.18, 0.), (.52, 1.)); side = t.mix(.55, t.mix(1., rock, (.62, .60, .55), "MULTIPLY"), c); top = t.mix(1., c, t.ramp(fine, (.3, (.62, .60, .55)), (.7, (1.35, 1.32, 1.2))), "MULTIPLY"); c = t.mix(f, side, top)
+        return t.done(t.pbr(Base_Color=c, Roughness=.92, Specular_IOR_Level=.25, Normal=t.bump(t.math("ADD", fine, t.n("ShaderNodeRGBToBW", {"Color": rock}).outputs[0]), .7, .05)))
+    if n == "ileaf":    # leaf blocks on scattered plants: colour from the plant times the block
+        t = NT(n); c = t.mix(1., t.attr("tint", "Color"), t.attr("itint", "Color", "INSTANCER"), "MULTIPLY"); d = t.pbr(Base_Color=c, Roughness=.72, Specular_IOR_Level=.12); tr = t.n("ShaderNodeBsdfTranslucent", {"Color": t.mix(1., c, (1.9, 1.8, .7), "MULTIPLY")}).outputs[0]
+        return t.done(t.n("ShaderNodeMixShader", {0: .42, 1: d, 2: tr}).outputs[0])
+    if n == "water":
+        t = NT(n); P = t.pos(); a = t.noise(1.1, 4., P, .6, .6); b = t.noise(5.5, 3., P); w = t.attr("rough"); h = t.math("ADD", a, t.math("MULTIPLY", b, t.math("MULTIPLY", w, .9)))
+        c = t.mix(t.math("MULTIPLY", w, t.ramp(t.noise(3., 5., P, .7, 1.), (.55, 0.), (.72, 1.))), (.016, .030, .022), (.72, .78, .76)); return t.done(t.pbr(Base_Color=c, Roughness=t.math("ADD", .035, t.math("MULTIPLY", w, .12)), IOR=1.33, Specular_IOR_Level=.6, Normal=t.bump(h, t.math("ADD", .06, t.math("MULTIPLY", w, .7)), .25)))
+    if n == "sea":
+        t = NT(n); P = t.pos(); S = t.n("ShaderNodeMapping", {"Vector": P, "Scale": (.6, 1., 1.)}).outputs[0]; h = t.math("ADD", t.math("ADD", t.noise(.035, 3., S), t.math("MULTIPLY", t.noise(.16, 4., S), .35)), t.math("MULTIPLY", t.noise(1.0, 3., S), .09))
+        return t.done(t.pbr(Base_Color=(.012, .045, .055), Roughness=.13, IOR=1.33, Normal=t.bump(h, .55, 4.)))
+    if n == "fall":
+        t = NT(n); c = t.attr("tint", "Color"); d = t.pbr(Base_Color=c, Roughness=.6); tr = t.n("ShaderNodeBsdfTranslucent", {"Color": c}).outputs[0]; m = t.n("ShaderNodeMixShader", {0: .5, 1: d, 2: tr}).outputs[0]; S = t.n("ShaderNodeMapping", {"Vector": t.pos(), "Scale": (2.2, 2.2, .12)}).outputs[0]
+        return t.done(t.n("ShaderNodeMixShader", {0: t.ramp(t.noise(1.6, 4., S, .7), (.30, 0.), (.52, .97)), 1: t.n("ShaderNodeBsdfTransparent").outputs[0], 2: m}).outputs[0])
     raise KeyError(n)
 
 def light(kind, name, loc, power, color, size=.1, look=None, **kw):

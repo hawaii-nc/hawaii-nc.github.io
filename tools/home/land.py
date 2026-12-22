@@ -32,23 +32,26 @@ def dist(P, x, y):
         vx, vy = bx - ax, by - ay; t = np.clip(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy + 1e-9), 0, 1); d = np.minimum(d, np.hypot(x - ax - t * vx, y - ay - t * vy))
     return d
 def floor_z(y): y = np.asarray(y, float); return -.32 - 2.4 * sm(6, 30, y) - 3.2 * sm(34, 95, y) - 7.6 * sm(90, 400, y) - 3.6 * sm(400, 452, y)
-def left_x(y): y = np.asarray(y, float); return -58 - 22 * sm(40, 200, y) - 16 * np.sin(y / 74.) - 26 * sm(250, 400, y) - 300 * sm(395, 560, y)
-def right_x(y): y = np.asarray(y, float); return 74 + 34 * sm(60, 220, y) + 13 * np.sin(y / 61. + 1) + 420 * sm(300, 520, y)
-FALLS = [(118., 1.), (203., .8), (318., 1.)]
+def left_x(y): y = np.asarray(y, float); return -66 - 22 * sm(40, 200, y) - 16 * np.sin(y / 74.) - 26 * sm(250, 400, y) - 300 * sm(395, 560, y)
+def right_x(y): y = np.asarray(y, float); return 80 + 52 * sm(60, 220, y) + 13 * np.sin(y / 61. + 1) + 420 * sm(300, 520, y)
+# waterfalls: (y of the wall, x of the lip, drop). Each has an open hollow cut in front of it, so its wall faces the house
+FALLS = [(152., -94., 50.), (208., -101., 66.), (292., -113., 84.)]
 def cliff(d, s, A, seed, flute=1.):
     """d metres into the cliff, s along it"""
     u = s / 27. + .75 * fbm(s / 60., d / 160., 3, seed); v = s / 9.3 + .9 * fbm(s / 25., d / 60., 3, seed + 9); k = sm(-6, 26, d) * (1 - .55 * sm(60, 130, d))
     e = d + flute * k * (19 * (rib(u) - .45) + 6.0 * (rib(v) - .45)) + 9 * (fbm(s / 34., d / 34., 4, seed + 3) - .5)
     crest = A * (.82 + .34 * fbm(s / 70., .3, 3, seed + 5)) + 13 * (rib(u) - .4) + 5 * rib(v)
-    crest = crest * (1 - .62 * sm(105, 290, d)); talus = 17 * sm(-34, 12, e); face = (crest - 17) * (sm(2, 92, e) * .62 + .38 * sm(6, 48, e)); return talus + face
+    crest = crest * (1 - .62 * sm(105, 290, d)); talus = 17 * sm(-34, 12, e); face = (crest - 17) * (sm(2, 74, e) * .62 + .38 * sm(4, 36, e)); return talus + face
 def H(x, y, detail=True):
     x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); z = floor_z(y).copy()
-    if detail: z += (3.4 * (fbm(x / 46., y / 46., 4, 1) - .5) + .7 * (fbm(x / 7., y / 7., 3, 2) - .5)) * sm(9, 60, np.hypot(x, y - 2))
-    L = cliff(left_x(y) - x, y, 168 - 34 * sm(330, 430, y), 11); Rr = cliff(x - right_x(y), y * .93 + 40, 62 + 66 * sm(210, 60, y) - 12 * sm(300, 430, y), 41, .85); z = z + L + Rr
+    if detail: z += (3.4 * (fbm(x / 46., y / 46., 4, 1) - .5) + .7 * (fbm(x / 7., y / 7., 3, 2) - .5)) * sm(9, 60, np.hypot(x, y - 2)) * sm(4, 24, dist(STREAM, x, y))
+    L = cliff(left_x(y) - x, y, 66 + 66 * sm(70, 290, y) - 30 * sm(340, 430, y), 11); Rr = cliff(x - right_x(y), y * .93 + 40, 30 + 46 * sm(190, 40, y) - 6 * sm(300, 430, y), 41, .85); z = z + L + Rr
+    for (fy, fx, fh) in FALLS:
+        m = sm(fy - 40, fy - 29, y) * sm(fy + .6, fy - .6, y) * sm(fx - 3.5, fx - 1.5, x) * (x < -30); z = np.where(m > 0, z * (1 - m) + np.minimum(z, floor_z(y) + 4 + 9 * sm(12, 40, fx + 34 - x) + .10 * (fy - y)) * m, z)
     # behind the house the valley closes
     z = z + 120 * sm(-28, -95, y + .12 * x)
     # ruin knoll, headland, islet, far headlands down the coast
-    z = z + 7.5 * np.exp(-(((x - 70) / 26) ** 2 + ((y - 190) / 24) ** 2))
+    z = z + 12.5 * np.exp(-(((x - 70) / 26) ** 2 + ((y - 190) / 24) ** 2))
     hd = 15.5 * sm(1.15, .25, np.hypot((x - 40) / 58, (y - 468) / 44) + .34 * (fbm(x / 19., y / 19., 3, 71) - .5)); z = np.maximum(z, SEA - 5 + hd + 5 * sm(.9, .1, np.hypot((x - 40) / 40, (y - 472) / 30)))
     z = np.maximum(z, SEA - 4 + 7.5 * sm(17, 6, dist(np.array([(52., 415.), (43., 465.)]), x, y) + 5 * (fbm(x / 9., y / 9., 2, 77) - .5)))   # the spit out to the headland
     isl = np.hypot((x + 96) / 62, (y - 880) / 44); z = np.maximum(z, SEA - 4 + 66 * np.maximum(1 - isl, 0) ** 1.35 + 9 * sm(1.7, .7, isl))
@@ -62,3 +65,10 @@ def loi(x, y):
     v = x / 11.5 + .47 * l + .10 * np.sin(y / 3.1); m = np.floor(v); fx = v - m; e = np.minimum(np.minimum(fy, 1 - fy) * 7.4, np.minimum(fx, 1 - fx) * 11.5)
     ins = (l >= 5) & (l <= 11) & (x > -47 + .1 * y) & (x < 2 - .02 * (y - 40)) & (dist(PATH, x, y) > 2.2) & (dist(STREAM, x, y) > 5.5)
     return ins, l * 100 + m, floor_z(l * 7.4 + 3.) - .25 - .03 * m, e
+
+def shade_map(x0, x1, y0, y1, c, extra=None):
+    """height a point must reach at (x, y) to see the sun, by sweeping the ground along the sun's direction"""
+    X, Y = np.meshgrid(np.arange(x0, x1, c), np.arange(y0, y1, c)); G = H(X, Y).astype("f4"); T = G.copy() if extra is None else np.maximum(G, extra(X, Y, G)); t = np.tan(SUN_EL); S = T.copy(); sx, sy = np.sin(SUN_AZ), np.cos(SUN_AZ); import cv2
+    for k in np.r_[np.arange(1, 60), np.arange(60, 260, 3)]:
+        d = k * c * 1.0; M_ = np.float32([[1, 0, d * sx / c], [0, 1, d * sy / c]]); S = np.maximum(S, cv2.warpAffine(T, M_, (T.shape[1], T.shape[0]), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_CONSTANT, borderValue=-99) - d * t)
+    return G, S
