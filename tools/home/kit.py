@@ -260,9 +260,9 @@ def plain(name, rough=.45, metal=0., bump=.15, coat=0., sheen=0., spec=.5):
     if sheen: k.update(Sheen_Weight=sheen, Sheen_Roughness=.4)
     return t.done(t.pbr(**k))
 def make(n):
-    if n == "koa": return textured(n, "rosewood_veneer_02", .9, (.98, .86, .62), (.24, .55), .45, .0012, coat=.15, contrast=1.75)
+    if n == "koa": return textured(n, "rosewood_veneer_02", .9, (.98, .98, .74), (.24, .55), .45, .0012, coat=.15, contrast=1.75)
     if n == "koared": return textured(n, "rosewood_veneer1", .8, (1.15, 1.0, .85), (.22, .5), .35, .0012, coat=.2, contrast=1.15)
-    if n == "walnut": return textured(n, "black_walnut_veneer_02", .8, (.62, .45, .33), (.35, .7), .5, .002, contrast=1.7)
+    if n == "walnut": return textured(n, "black_walnut_veneer_02", .8, (.92, .67, .48), (.32, .62), .5, .002, contrast=1.6)
     if n == "teak": return textured(n, "teak_veneer", .9, (.82, .66, .48), (.3, .6), .35, .0012, coat=.08, contrast=1.4)
     if n == "deck": return textured(n, "teak_veneer", .8, (.42, .36, .30), (.55, .9), .8, .003, contrast=1.7)
     if n == "basalt": return textured(n, "seaside_rock", 1.3, (2.3, 2.1, 1.95), (.5, .95), .9, .006, contrast=1.05)
@@ -298,14 +298,14 @@ def make(n):
         return t.done(t.n("ShaderNodeMixShader", {0: .38, 1: d, 2: tr}).outputs[0])
     if n == "land":     # tint is the top colour; the sides go to earth and stone
         t = NT(n); P = t.pos(); c = t.attr("tint", "Color"); up = t.n("ShaderNodeSeparateXYZ", {"Vector": t.n("ShaderNodeNewGeometry").outputs["Normal"]}).outputs[2]; uv = t.uv(.32); rock = t.img("lichen_rock_d", uv); fine = t.noise(1.7, 6., P, .65)
-        f = t.ramp(t.math("ADD", up, t.math("MULTIPLY", t.math("SUBTRACT", fine, .5), 1.1)), (.18, 0.), (.52, 1.)); side = t.mix(.55, t.mix(1., rock, (.62, .60, .55), "MULTIPLY"), c); top = t.mix(1., c, t.ramp(fine, (.3, (.62, .60, .55)), (.7, (1.35, 1.32, 1.2))), "MULTIPLY"); c = t.mix(f, side, top)
+        f = t.ramp(t.math("ADD", up, t.math("MULTIPLY", t.math("SUBTRACT", fine, .5), 1.1)), (.18, 0.), (.52, 1.)); side = t.mix(.30, t.mix(1., c, t.mix(1., rock, (3.4, 3.4, 3.4), "MULTIPLY"), "MULTIPLY"), c); top = t.mix(1., c, t.ramp(fine, (.3, (.62, .60, .55)), (.7, (1.35, 1.32, 1.2))), "MULTIPLY"); c = t.mix(f, side, top)
         return t.done(t.pbr(Base_Color=c, Roughness=.92, Specular_IOR_Level=.25, Normal=t.bump(t.math("ADD", fine, t.n("ShaderNodeRGBToBW", {"Color": rock}).outputs[0]), .7, .05)))
     if n == "ileaf":    # leaf blocks on scattered plants: colour from the plant times the block
         t = NT(n); c = t.mix(1., t.attr("tint", "Color"), t.attr("itint", "Color", "INSTANCER"), "MULTIPLY"); d = t.pbr(Base_Color=c, Roughness=.72, Specular_IOR_Level=.12); tr = t.n("ShaderNodeBsdfTranslucent", {"Color": t.mix(1., c, (1.9, 1.8, .7), "MULTIPLY")}).outputs[0]
         return t.done(t.n("ShaderNodeMixShader", {0: .42, 1: d, 2: tr}).outputs[0])
     if n == "water":
-        t = NT(n); P = t.pos(); a = t.noise(1.1, 4., P, .6, .6); b = t.noise(5.5, 3., P); w = t.attr("rough"); h = t.math("ADD", a, t.math("MULTIPLY", b, t.math("MULTIPLY", w, .9)))
-        c = t.mix(t.math("MULTIPLY", w, t.ramp(t.noise(3., 5., P, .7, 1.), (.55, 0.), (.72, 1.))), (.016, .030, .022), (.72, .78, .76)); return t.done(t.pbr(Base_Color=c, Roughness=t.math("ADD", .035, t.math("MULTIPLY", w, .12)), IOR=1.33, Specular_IOR_Level=.6, Normal=t.bump(h, t.math("ADD", .06, t.math("MULTIPLY", w, .7)), .25)))
+        t = NT(n); P = t.pos(); far = t.math("MULTIPLY", t.n("ShaderNodeCameraData").outputs["View Distance"], 1 / 70., clamp=True); near = t.math("SUBTRACT", 1., far); a = t.noise(.9, 2., P, .5, .4); b = t.noise(4.5, 1.5, P); w = t.attr("rough"); h = t.math("ADD", a, t.math("MULTIPLY", b, t.math("MULTIPLY", t.math("MULTIPLY", w, .7), t.math("MULTIPLY", near, near))))   # small ripples fade with distance, where they would only sparkle
+        c = t.mix(t.math("MULTIPLY", w, t.math("MULTIPLY", t.math("MULTIPLY", near, .7), t.ramp(t.noise(1.6, 3., P, .6, 1.), (.56, 0.), (.74, 1.)))), (.016, .030, .022), (.72, .78, .76)); return t.done(t.pbr(Base_Color=c, Roughness=t.math("ADD", t.math("ADD", .05, t.math("MULTIPLY", far, .13)), t.math("MULTIPLY", w, .10)), IOR=1.33, Specular_IOR_Level=.6, Normal=t.bump(h, t.math("ADD", .06, t.math("MULTIPLY", w, .7)), .25)))
     if n == "sea":
         t = NT(n); P = t.pos(); S = t.n("ShaderNodeMapping", {"Vector": P, "Scale": (.6, 1., 1.)}).outputs[0]; h = t.math("ADD", t.math("ADD", t.noise(.035, 3., S), t.math("MULTIPLY", t.noise(.16, 4., S), .35)), t.math("MULTIPLY", t.noise(1.0, 3., S), .09))
         return t.done(t.pbr(Base_Color=(.012, .045, .055), Roughness=.13, IOR=1.33, Normal=t.bump(h, .55, 4.)))

@@ -8,7 +8,7 @@ def roof_z(x): return IN["ridge"] - (IN["ridge"] - IN["h"]) * abs(x) / IN["x"]
 
 def shell():
     p, s, X, Y0, Y1, H = Pile(), Pile(), IN["x"], IN["y0"], IN["y1"], IN["h"]; th = .15
-    kw = dict(course=(.085, .20), lo=.35, hi=1.5, mat="koa", tints=KOA, var=.10, proud=.006)
+    kw = dict(course=(.10, .21), lo=.46, hi=1.55, mat="koa", tints=KOA, var=.15, proud=.009, bevel=.015, gap=.008, jrot=.004); rod_ = globals()["rod"]; rod = lambda *a, **k: rod_(*a, **{**(dict(bevel=.02, gap=.010, jrot=.012, var=.16) if a[3] > .06 else {}), **k})
     wall(p, (-X - th / 2, Y0 - .1, 0), (0, 1, 0), (0, 0, 1), Y1 - Y0 + .2, H, th, holes=[(Y0 * -1 + .1 - .25, -Y0 + .1 + .6, 1.12, 1.86)], **kw)
     wall(p, (X + th / 2, Y0 - .1, 0), (0, 1, 0), (0, 0, 1), Y1 - Y0 + .2, H, th, holes=[(-Y0 + .1 - .85, -Y0 + .1 + .15, 1.24, 1.84)], **kw)
     top = lambda x: roof_z(x - X - .15) - .02 if abs(x - X - .15) < X + .15 else 0
@@ -28,7 +28,7 @@ def shell():
     x = -X
     while x < X - .02:
         w = min(R.uniform(.11, .19), X - x)
-        for y, l in run(Y1 - Y0 + .1, .35, 1.15): p.add((x + w / 2, Y0 + y, -.03 + R.normal(0, .0012)), (w, l, .06), "koa", KOA[R.integers(5)], None, .0045, 1, var=.13, gap=.004, jrot=.0015)
+        for y, l in run(Y1 - Y0 + .1, .26, .85): p.add((x + w / 2, Y0 + y, -.03 + R.normal(0, .0018)), (w, l, .06), "koa", KOA[R.integers(5)], None, .009, 1, var=.15, gap=.0075, jrot=.0022)
         x += w
     # posts, plates, rafters, ridge, ties
     for sx in (-1, 1):
@@ -45,7 +45,7 @@ def shell():
         u = np.array([sx * cos(sl), 0, -sin(sl)]); nn = np.array([sx * sin(sl), 0, cos(sl)]); L = (X + .52) / cos(sl); B = np.stack([u, np.cross(nn, u), nn], -1); d = 0
         while d < L:
             w = R.uniform(.12, .2)
-            for y, l in run(Y1 - Y0 + 2.75, .4, 1.2): p.add(np.array([0, Y0 - .6 + y, IN["ridge"]]) + u * (d + w / 2) - nn * .005, (w, l, .035), "koa", KOA[R.integers(3, 6)], B, .004, 1, var=.12, gap=.004)
+            for y, l in run(Y1 - Y0 + 2.75, .4, 1.2): p.add(np.array([0, Y0 - .6 + y, IN["ridge"]]) + u * (d + w / 2) - nn * .005, (w, l, .035), "koa", KOA[R.integers(3, 6)], B, .010, 1, var=.15, gap=.010, jrot=.005)
             d += w
         k.add(np.array([0, (Y0 + Y1) / 2 + .78, IN["ridge"]]) + u * L / 2 + nn * .02, (L, Y1 - Y0 + 2.7, .02), "core", rot=B, bevel=.001, var=0); d = 0
         while d < L + .04:
@@ -65,7 +65,7 @@ def shell():
 def door():
     p, (x0, x1, h) = Pile(), DOOR
     rod(p, (x0 - .05, 2.45, 0), (x0 - .05, 2.45, h + .08), .11, "walnut", (1, 1, 1), .3, .6, h=.24, up=(0, 1, 0)); rod(p, (x1 + .05, 2.45, 0), (x1 + .05, 2.45, h + .08), .11, "walnut", (1, 1, 1), .3, .6, h=.24, up=(0, 1, 0))
-    rod(p, (x0 - .16, 2.45, h + .055), (x1 + .16, 2.45, h + .055), .24, "walnut", (1, 1, 1), .3, .6, h=.12); p.add(((x0 + x1) / 2, 2.47, -.02), (x1 - x0, .26, .05), "walnut", bevel=.008); p.build("doorframe")
+    rod(p, (x0 - .16, 2.45, h + .055), (x1 + .16, 2.45, h + .055), .24, "walnut", (1, 1, 1), .3, .6, h=.12); p.add(((x0 + x1) / 2, 2.47, -.02), (x1 - x0, .26, .05), "walnut", bevel=.008); k_ = Pile(1); [k_.add(c_, s_, "core", bevel=.001, var=0) for c_, s_ in (((x0 - .055, 2.475, h / 2), (.07, .16, h + .1)), ((x1 + .055, 2.475, h / 2), (.07, .16, h + .1)), (((x0 + x1) / 2, 2.475, h + .085), (x1 - x0 + .3, .13, .13)), ((x0 - .14, 2.505, h / 2), (.10, .02, h + .2)), ((x1 + .14, 2.505, h / 2), (.10, .02, h + .2)))]; k_.build("doorcore"); p.build("doorframe")
     d, W = Pile(), x1 - x0 - .030; x = 0
     for w in (.165, .15, .18, .14, .16, 1):
         w = min(w, W - x)
@@ -119,7 +119,7 @@ def flames(seed, base=(-.75, 2.10, .17)):
         x, y = r.normal(0, .125), r.normal(0, .045); H = max(.12, .50 * np.exp(-(x / .17) ** 2) * r.uniform(.55, 1.25)); z = 0; w = r.uniform(.034, .056); dx = -x * .35 + r.normal(0, .05); ph = r.random() * 6
         while z < H:
             f = z / H; q = w * (1.05 - .82 * f ** 1.4) * r.uniform(.75, 1.2); 
-            if r.random() > f * .38: C.append((x + dx * f + .022 * np.sin(z * 24 + ph), y + .012 * np.cos(z * 19 + ph), z)); S.append((q, q, q * r.uniform(1., 1.7))); h = (1 - f) ** .8 * np.exp(-(x / .2) ** 2); T.append(np.array([1., .20 + .30 * h, .018 + .075 * h * h]) * (1.3 + 5. * h))
+            if r.random() > f * .38: C.append((x + dx * f + .022 * np.sin(z * 24 + ph), y + .012 * np.cos(z * 19 + ph), z)); S.append((q, q, q * r.uniform(1., 1.7))); h = (1 - f) ** .8 * np.exp(-(x / .2) ** 2); T.append(np.array([1., .20 + .30 * h, .018 + .075 * h * h]) * (1.0 + 2.7 * h))
             z += q * .72
     C, S, T = np.array(C), np.array(S), np.array(T); n = len(C); p.add(C + base, S, "flame", T, euler(r.normal(0, .25, n), r.normal(0, .25, n), r.random(n) * 1.5), S.min(1) * .3, var=.0)
     m = 26; z = r.random(m) ** .7; p.add(np.c_[r.normal(0, .12, m) * (1 + z), r.normal(0, .05, m), .28 + z * .62] + base, r.uniform(.003, .007, (m, 1)) * [1, 1, 1], "glow", np.array([1., .34, .05]) * (14 * (1 - z)[:, None] + 3), euler(*r.random((3, m))), .001, var=.0)
@@ -234,7 +234,7 @@ def things(g):
     for z in (.62, .78, .93): rod(p, (bx0 + .06, by1 - .05, z), (bx1 - .06, by1 - .05, z), .05, "walnut", (1.5, 1.4, 1.3), .2, .5, h=.12)
     for z in (.36, .52): rod(p, (bx0 + .06, by0 + .05, z), (bx1 - .06, by0 + .05, z), .05, "walnut", (1.5, 1.4, 1.3), .2, .5, h=.12)
     p.add(((bx0 + bx1) / 2, (by0 + by1) / 2, .43), (bx1 - bx0 - .12, by1 - by0 - .2, .16), "linen", (.75, .68, .56), bevel=.05)
-    pal = [(.36, .055, .035), (.055, .10, .20), (.70, .58, .40), (.56, .30, .05), (.15, .19, .11), (.62, .50, .36), (.24, .05, .05), (.10, .17, .26)]; c = .079
+    pal = [(.46, .060, .030), (.05, .115, .20), (.78, .64, .42), (.68, .34, .045), (.17, .23, .10), (.70, .56, .38), (.40, .075, .04), (.09, .19, .26)]; c = .079
     def hq(x, y): return .535 + .040 * np.exp(-((x + 1.65) / .42) ** 2) + .020 * np.sin(x * 9 + y * 4) + .014 * np.sin(y * 13 + x * 5)
     xs = np.arange(bx0 + .05, bx1 + .36, c); ys = np.arange(by0 + .02, .66, c)
     for i, _ in enumerate(xs):
@@ -243,7 +243,7 @@ def things(g):
             if t < 0: q, a = np.array([s, y + .04, hq(s, y)]), 0.
             elif t < r * pi / 2: a = t / r; q = np.array([edge + r * sin(a), y + .05, hq(edge, y) - r * (1 - cos(a))])
             else: a = pi / 2; q = np.array([edge + r + .012 * np.sin(y * 15), y + .05, hq(edge, y) - r - (t - r * pi / 2)])
-            u, v = i // 2, j // 2; k = pal[int(np.abs(np.sin(u * 12.9 + v * 78.2) * 43758.5) % 1 * 8) % 8 if (u + v) % 2 else (2, 5)[(u // 2 + v // 2) % 2]]
+            u, v = i // 3, j // 3; k = pal[int(np.abs(np.sin(u * 12.9 + v * 78.2) * 43758.5) % 1 * 8) % 8 if (u + v) % 2 or (u + 2 * v) % 3 else (2, 5)[(u // 2 + v // 2) % 2]]
             p.add(q, (c - .001 - .004 * (i % 2), c - .001 - .004 * (j % 2), .040), "linen", k, euler(0, a, 0) @ euler(R.normal(0, .03), R.normal(0, .03), 0), .017, var=.08, jit=.0015)
     for i in range(len(xs)): 
         s = bx0 + .06 + i * c
@@ -255,7 +255,7 @@ def things(g):
     for i, r in enumerate(np.arange(.03, .80, .036)):
         n = max(3, int(2 * pi * r / .058)); a = np.arange(n) * 2 * pi / n + R.random(); k = rp[0 if i % 7 < 3 else 1 if i % 7 == 3 else 2 if i % 7 < 6 else 4]; o = np.array([1.18, .92])
         p.add(np.c_[rc[0] + r * o[0] * np.cos(a), rc[1] + r * o[1] * np.sin(a), np.full(n, .008)], (.034, 2 * pi * r / n * 1.02 * 1.05 - .002, .018), "hess", k, rz(np.arctan2(np.sin(a) * o[0], np.cos(a) * o[1])), .007, 1, var=.13, jit=.001, jrot=.02)
-    p.join(cat((-.34, .86, .018), -.12))
+    p.join(cat((.06, .86, .018), -.22))
     # ---- workbench on the right wall
     x0, x1, y0, y1, zt = 1.56, 2.2, -1.5, 1.08, .86; x = x0
     while x < x1 - .02:
@@ -305,7 +305,7 @@ def things(g):
     lamp(p, g, (2.05, .555, zt), 1.12, 30)
     # ---- mantel, map, shelves
     lamp(p, g, (-1.42, 1.80, 1.235), 1.1, 24)
-    mw, mh, mx, mz = .94, .648, -.75, 1.80; me = bpy.data.meshes.new("map"); me.from_pydata([(mx - mw / 2, 1.925, mz - mh / 2), (mx + mw / 2, 1.925, mz - mh / 2), (mx + mw / 2, 1.925, mz + mh / 2), (mx - mw / 2, 1.925, mz + mh / 2)], [], [(0, 1, 2, 3)]); u = me.uv_layers.new(name="UVMap")
+    mw, mh, mx, mz = .80, .551, -.75, 1.745; me = bpy.data.meshes.new("map"); me.from_pydata([(mx - mw / 2, 1.925, mz - mh / 2), (mx + mw / 2, 1.925, mz - mh / 2), (mx + mw / 2, 1.925, mz + mh / 2), (mx - mw / 2, 1.925, mz + mh / 2)], [], [(0, 1, 2, 3)]); u = me.uv_layers.new(name="UVMap")
     for i, v in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): u.data[i].uv = v
     me.materials.append(M("map")); bpy.context.scene.collection.objects.link(bpy.data.objects.new("map", me))
     for a, b in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))): rod(p, (mx + a[0] * (mw / 2 + .012), 1.918, mz + a[1] * (mh / 2 + .012)), (mx + b[0] * (mw / 2 + .012), 1.918, mz + b[1] * (mh / 2 + .012)), .030, "koared", (1.25, 1.05, .85), .1, .25, up=(0, 1, 0), h=.034)

@@ -37,7 +37,7 @@ def right_x(y): y = np.asarray(y, float); return 80 + 52 * sm(60, 220, y) + 13 *
 # waterfalls: (azimuth from the porch, y of the wall, half width of the gully). Each has a gully cut along the line of sight, so its wall faces the house
 HOME = np.array([-.5, 8.2])
 _f = lambda az, y, w: (HOME[0] + np.tan(np.radians(az)) * (y - HOME[1]), y, w)
-FALLS = [_f(-29.6, 201., 8.), _f(-23.8, 278., 8.), _f(-20.2, 334., 10.)]
+FALLS = [_f(-29.6, 201., 8.), _f(-24.4, 278., 8.), _f(-20.2, 334., 10.)]
 def gully(f, x, y):
     """metres in front of the wall (towards the house) and to the side of it"""
     v = HOME - np.array(f[:2]); v = v / np.hypot(*v); dx, dy = x - f[0], y - f[1]; return dx * v[0] + dy * v[1], dx * v[1] - dy * v[0]

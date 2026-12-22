@@ -19,6 +19,7 @@ def cells():
         r = np.hypot(P[:, 0] - cx, P[:, 1] - cy) * RW.uniform(.86, 1.16, len(P)); s = (r < lim[c]) | (RW.random(len(P)) < (.16 if c > .5 else .10)); ins = L.loi(P[:, 0], P[:, 1])[0]; ds = L.dist(L.STREAM, P[:, 0], P[:, 1])
         s |= (c > .5) & ins & (r < 110); s |= (c > .5) & (ds < 5 + c) & (r < 70); s |= (c > 1.) & (ds < 6 + c) & (r < 220)
         for f in L.FALLS: g, t = L.gully(f, P[:, 0], P[:, 1]); s |= (c > 2.) & (np.abs(g) < 12 + c) & (np.abs(t) < 20 + c)
+        if c in (8., 4.): e = c * .6; x, y = P.T; sl = np.maximum(np.abs(L.H(x + e, y, False) - L.H(x - e, y, False)), np.abs(L.H(x, y + e, False) - L.H(x, y - e, False))) / (2 * e); s |= (sl > .95) & (np.hypot(x - cx, y - cy) < 400) & (np.abs(x) > 34)
         out.append(np.c_[P[~s], np.full((~s).sum(), c)]); Q = P[s]; c /= 2; P = np.concatenate([Q + np.array(o) * c / 2 for o in ((-1, -1), (1, -1), (-1, 1), (1, 1))])
     return np.vstack(out)
 
@@ -31,12 +32,16 @@ def cover(x, y, z, slope):
 def terrain(coll=None):
     Q = cells(); x, y, c = Q.T; z = H(x, y); o = c * .9; nb = np.stack([H(x + o, y), H(x - o, y), H(x, y + o), H(x, y - o)]); slope = (nb.max(0) - nb.min(0)) / (2 * o); bot = np.minimum(nb.min(0), z) - c * .4; tint = cover(x, y, z, slope)
     p = Pile(1); top = z + RW.normal(0, .05, len(z)) * c; h = np.minimum(top - bot, 60)
-    seg = np.maximum(1, np.round(h / (c * RW.uniform(1.6, 3.6, len(c))))).astype(int); print("terrain cells", len(x), "blocks", seg.sum())
+    steep = (slope > .9) & (c < 4.1) & (z > 0); seg = np.maximum(1, np.round(h / (c * np.where(steep, RW.uniform(.6, 1.7, len(c)), RW.uniform(1.6, 3.6, len(c)))))).astype(int); gn = np.c_[nb[1] - nb[0], nb[3] - nb[2]]; gn /= np.linalg.norm(gn, axis=1, keepdims=True) + 1e-6; SIDE = []; print("terrain cells", len(x), "blocks", seg.sum())
     for k in range(seg.max()):
         i = np.where(seg > k)[0]; n = seg[i]; sh = h[i] / n; f = RW.uniform(-.18, .18, len(i)) * (k > 0) * sh; zc = top[i] - sh * (k + .5) + f; j = (.07 * c[i] * (slope[i] > .9))[:, None] * RW.normal(0, 1, (len(i), 2)); sz = c[i] * RW.uniform(.93, 1.03, len(i)) * (1 + .22 * (k > 0) * RW.random(len(i)))
         fl = (slope[i] < .8) & (z[i] > L.SEA + .3); big = np.where(fl, RW.uniform(1.05, 1.62, len(i)), 1.); yaw = np.where(fl, RW.uniform(-.8, .8, len(i)), RW.normal(0, .06, len(i))); tl = np.where(fl, .055, .03); zc = zc + np.where(fl, RW.normal(0, .055, len(i)) * c[i], 0)
-        p.add(np.c_[x[i] + j[:, 0] + fl * RW.normal(0, .16, len(i)) * c[i], y[i] + j[:, 1] + fl * RW.normal(0, .16, len(i)) * c[i], zc], np.c_[sz * big, c[i] * RW.uniform(.9, 1.05, len(i)) * np.where(fl, RW.uniform(.8, 1.35, len(i)), 1), sh * 1.02], "land", tint[i], rz(yaw) @ euler(RW.normal(0, 1, len(i)) * tl, RW.normal(0, 1, len(i)) * tl, 0), np.where(fl, np.minimum(.16 * c[i], .3), np.minimum(.11 * c[i], .22)), 2, var=.17)
-    global CLIFFTOP; k = (slope > .9) & (z > 2) & (c <= 4.1); CLIFFTOP = np.c_[x[k], y[k], top[k], c[k], slope[k]]; return p.build("terrain", coll), Q
+        t_ = tint[i].copy(); q = steep[i]
+        if q.any():      # the cliff face: moss and ferns hang in vertical streaks, bare rock shows between them
+            ii, zq = i[q], zc[q]; al = x[ii] * .55 + y[ii]; st = L.fbm(al / 4.6, zq / 52. + x[ii] / 40, 3, 93); mo = L.fbm(al / 13., zq / 11., 3, 94)[:, None]; w = L.sm(.50, .66, st)[:, None] * .8; g_ = (np.array([.050, .085, .024]) * (1 - mo) + np.array([.125, .150, .040]) * mo) * 1.15; t_[q] = g_ * (1 - w) + np.array([.082, .070, .056]) * w; out_ = RW.uniform(-.05, .34, q.sum()) * c[ii]; j[q] += gn[ii] * out_[:, None]; sz[q] *= RW.uniform(1., 1.3, q.sum())
+            r_ = RW.random(q.sum()) < .72 * (1 - w[:, 0]); SIDE.append(np.c_[x[ii] + gn[ii, 0] * (.5 * c[ii] + out_), y[ii] + gn[ii, 1] * (.5 * c[ii] + out_), zq + RW.uniform(-.4, .5, len(ii)) * sh[q], c[ii]][r_])
+        p.add(np.c_[x[i] + j[:, 0] + fl * RW.normal(0, .16, len(i)) * c[i], y[i] + j[:, 1] + fl * RW.normal(0, .16, len(i)) * c[i], zc], np.c_[sz * big, c[i] * RW.uniform(.9, 1.05, len(i)) * np.where(fl, RW.uniform(.8, 1.35, len(i)), 1), sh * 1.02], "land", t_, rz(yaw) @ euler(RW.normal(0, 1, len(i)) * tl, RW.normal(0, 1, len(i)) * tl, 0), np.where(fl, np.minimum(.16 * c[i], .3), np.minimum(.11 * c[i], .22)), 2, var=.17)
+    global CLIFFTOP, CLIFFSIDE; CLIFFSIDE = np.vstack(SIDE); k = (slope > .9) & (z > 2) & (c <= 4.1); CLIFFTOP = np.c_[x[k], y[k], top[k], c[k], slope[k]]; return p.build("terrain", coll), Q
 
 # ---------------------------------------------------------------- plants
 def proto(coll, name, p): o = p.build(name, coll); return o
@@ -53,7 +58,7 @@ def plants():
     C = {}
     def group(name, make, n):
         c = bpy.data.collections.new(name); 
-        for i in range(n): p = Pile(1); make(p, i); p.build(f"{name}{i}", c)
+        for i in range(n): p = Pile(2 if name == "rock" else 1); make(p, i); p.build(f"{name}{i}", c)
         C[name] = c
     def broad(p, i):                                            # spreading rain tree / kukui
         hT = R.uniform(2.6, 3.6); m = bough(p, (0, 0, -.3), (R.normal(0, .3), R.normal(0, .3), hT), .34, 6); K = 6 + i % 3
@@ -69,12 +74,12 @@ def plants():
         for k in range(N): a, b = q(k / N), q((k + 1) / N); rod(p, a, b, .22 - .09 * k / N + .02 * (k % 2), "bark", (.95, .85, .75), 1, 2, var=.10, jrot=.03, bevel=.03)
         top = q(1.)
         for k in range(17):
-            a = k * 2.4 + R.normal(0, .1); el = np.interp(k, [0, 16], [1.25, -.45]); LL = R.uniform(2.9, 3.6); prev = top.copy(); d = np.array([cos(a) * cos(el), sin(a) * cos(el), sin(el)]); side = np.array([-sin(a), cos(a), 0]); M_ = 14
+            a = k * 2.4 + R.normal(0, .1); el = np.interp(k, [0, 16], [1.3, -.25]); LL = R.uniform(2.7, 3.4); prev = top.copy(); d = np.array([cos(a) * cos(el), sin(a) * cos(el), sin(el)]); side = np.array([-sin(a), cos(a), 0]); M_ = 14
             for j in range(M_):
-                d = d + np.array([0, 0, -.105 - .024 * j * .5]); d /= np.linalg.norm(d); nx = prev + d * LL / M_; rod(p, prev, nx, .035 * (1 - .6 * j / M_), "ileaf", (1.3, 1.15, .6), 1, 2, var=.05)
+                d = d + np.array([0, 0, -.060 - .011 * j]); d /= np.linalg.norm(d); nx = prev + d * LL / M_; rod(p, prev, nx, .035 * (1 - .6 * j / M_), "ileaf", (1.3, 1.15, .6), 1, 2, var=.05)
                 l = .74 * np.sin(pi * (j + 1.6) / (M_ + 2)) ** .7
                 for s in (-1, 1):
-                    for e in (0, .5): v = side * s * .82 + d * .45 + np.array([0, 0, -.34]); v /= np.linalg.norm(v); p.add(prev + (nx - prev) * e + v * l / 2, (l, .055, .012), "ileaf", (1, 1, 1), basis(v[None], (0, 0, 1))[0], .004, 0, var=.16, jrot=.05)
+                    for e in (0, .33, .67): v = side * s * .86 + d * .42 + np.array([0, 0, -.22]); v /= np.linalg.norm(v); p.add(prev + (nx - prev) * e + v * l / 2, (l, .062, .014), "ileaf", (1, 1, 1), basis(v[None], (0, 0, 1))[0], .004, 0, var=.16, jrot=.05)
                 prev = nx
         for k in range(6): a = k * 1.05; p.add(top + (.16 * cos(a), .16 * sin(a), -.18), (.17, .17, .2), "bark", (.8, .9, .35), rz(a), .06)
     def fern(p, i):                                             # hapuu, a tree fern
@@ -88,8 +93,8 @@ def plants():
                 prev = nx
     def tuft(p, i):
         n = 34; a = R.random(n) * 6.3; r = R.random(n) ** .6 * .17; h = R.uniform(.10, .30, n); t = R.uniform(.1, .5, n); d = np.c_[np.cos(a) * t, np.sin(a) * t, np.ones(n)]; d /= np.linalg.norm(d, axis=1, keepdims=True); p.add(np.c_[r * np.cos(a), r * np.sin(a), 0 * r] + d * h[:, None] / 2, np.c_[h, np.full(n, .016), np.full(n, .006)], "ileaf", (1, 1, 1), basis(d, (1, 0, 0)), .002, 0, var=.25)
-        if i % 3 == 0:
-            for k in range(5): q = np.r_[R.normal(0, .10, 2), R.uniform(.2, .3)]; p.add(q, (.030, .030, .016), "ileaf", [(4.2, 4., 6.), (5.2, 2.2, .9)][i % 2], euler(*R.normal(0, .3, 3)), .006, var=.1)
+        if i % 7 == 0:
+            for k in range(3): q = np.r_[R.normal(0, .10, 2), R.uniform(.2, .3)]; p.add(q, (.030, .030, .016), "ileaf", (4.6, 4.2, 5.4), euler(*R.normal(0, .3, 3)), .006, var=.1)
     def taro(p, i):                                             # heart leaves on tall stems, each from flat blocks
         for k in range(7 + i % 3):
             a = k * 2.4 + R.normal(0, .3); h = R.uniform(.45, .95); r = R.uniform(.18, .42); e = np.array([r * cos(a), r * sin(a), h]); rod(p, (0, 0, -.1), e, .026, "ileaf", (1.1, 1., .75), .2, .4, var=.1); s = R.uniform(.8, 1.25); B = rz(a) @ euler(0, R.uniform(.5, .95), 0)
@@ -99,9 +104,10 @@ def plants():
             b = np.r_[R.normal(0, .12, 2), 0]; h = R.uniform(.5, 1.1); rod(p, b - (0, 0, .1), b + (0, 0, h), .03, "bark", (.7, .6, .5), .1, .2)
             for j in range(13): a = j * 2.4; d = np.array([cos(a), sin(a), 1.25 - j * .09]); d /= np.linalg.norm(d); l = R.uniform(.34, .5); e = b + (0, 0, h - j * .012); p.add(e + d * l * .30, (l * .6, .07, .01), "ileaf", (1, 1, 1), basis(d[None])[0], .003, 0, var=.12); d2 = d + (0, 0, -.55); d2 /= np.linalg.norm(d2); p.add(e + d * l * .6 + d2 * l * .22, (l * .48, .058, .01), "ileaf", (1.05, 1, .9), basis(d2[None])[0], .003, 0, var=.12)
     def rock(p, i):                                            # one or two worn boulders with smaller ones leaning on them
-        p.add((0, 0, .02), (R.uniform(.7, .95), R.uniform(.55, .75), R.uniform(.42, .60)), "basaltmoss", (.75, .72, .7), euler(*R.normal(0, .22, 2), R.random() * 3), .13, 0, var=.2)
-        for k in range(4 + i % 3): a = k * 1.7 + R.random(); s = R.uniform(.22, .46); r = R.uniform(.34, .56); p.add((r * cos(a), r * sin(a), -.10 + s * .2), (s * 1.2, s, s * .8), "basaltmoss", (.8, .76, .72), euler(*R.normal(0, .4, 2), R.random() * 3), s * .2, 0, var=.25)
-    group("broad", broad, 5); group("tall", tall, 4); group("far", far, 6); group("shrub", shrub, 5); group("palm", palm, 4); group("fern", fern, 4); group("tuft", tuft, 7); group("taro", taro, 6); group("ti", ti, 3); group("rock", rock, 5); return C
+        p.add((0, 0, .02), (R.uniform(.66, .9), R.uniform(.5, .7), R.uniform(.40, .55)), "basaltmoss", (.62, .60, .58), euler(*R.normal(0, .16, 2), R.random() * 3), .115, 0, var=.2)
+        for k in range(4 + i % 3): a = k * 1.7 + R.random(); s = R.uniform(.22, .46); r = R.uniform(.34, .56); p.add((r * cos(a), r * sin(a), -.10 + s * .2), (s * 1.2, s, s * .8), ("basalt", "basaltmoss")[k % 2], (.46, .43, .41), euler(*R.normal(0, .25, 2), R.random() * 3), s * .24, 0, var=.25)
+    def mid(p, i): leafball(p, (0, 0, 1.4), 1.9, 620, .27, (1, 1, 1), .82, .72); leafball(p, (R.normal(0, .9), R.normal(0, .9), 2.5), 1.3, 330, .25, (1.1, 1.08, 1), .8, .72)
+    group("mid", mid, 5); group("broad", broad, 5); group("tall", tall, 4); group("far", far, 6); group("shrub", shrub, 5); group("palm", palm, 4); group("fern", fern, 4); group("tuft", tuft, 7); group("taro", taro, 6); group("ti", ti, 3); group("rock", rock, 5); return C
 _NG = {}
 def scatter(name, coll, P, S, tint, coll_out=None, tilt=.06):
     n = len(P)
@@ -124,13 +130,15 @@ def foliage(C):
     den = lambda P, k=36., s=61: L.fbm(P[:, 0] / k, P[:, 1] / k, 3, s)
     P = spots(5200, (-150, 210, 30, 460)); z = L.H(*P.T, False); r = np.hypot(P[:, 0], P[:, 1] - 14); ok = clear(P, 4.5, 6.5, 16) & keep(P) & (z > L.SEA + 1.2) & (z < 26) & (den(P) > .47) & (np.hypot(P[:, 0] - 70, P[:, 1] - 190) > 17) & (np.hypot(P[:, 0] - 43, P[:, 1] - 470) > 24); P, r = P[ok], r[ok]
     a = r < 95; k = RW.random(len(P)); q = P[a & (k < .5)]; put("broad", q, RW.uniform(.75, 1.35, len(q)), shade(len(q), LEAF)); q = P[a & (k >= .5) & (k < .85)]; put("tall", q, RW.uniform(.8, 1.4, len(q)), shade(len(q), OLIVE)); q = P[~a]; put("far", q, np.c_[RW.uniform(1.3, 2.7, len(q)), RW.uniform(1.3, 2.7, len(q)), RW.uniform(1.3, 2.9, len(q))], shade(len(q), LEAF, .3))
-    P = spots(52000, (-420, 520, 20, 900)); z = L.H(*P.T, False); e = 3.; sl = np.abs(L.H(P[:, 0] + e, P[:, 1], False) - L.H(P[:, 0] - e, P[:, 1], False)) / (2 * e); r = np.hypot(P[:, 0], P[:, 1] - 14); ok = (z > 6) & (sl < 3.2) & (den(P, 22., 66) > .40) & (RW.random(len(P)) < np.clip(1.35 - sl * .28, 0, 1)); P, r, sl = P[ok], r[ok], sl[ok]; s = np.clip(r / 85, .8, 3.4) * RW.uniform(.45, 1.15, len(P)); t = shade(len(P), DEEP, .28); hi = L.fbm(P[:, 0] / 40, P[:, 1] / 40, 3, 67) > .56; t[hi] *= (1.7, 1.5, 1.2); put("far", P, np.c_[s, s, s * .72], t, .5)
-    q = CLIFFTOP; dn = L.fbm(q[:, 0] / 15, q[:, 1] / 15, 3, 68); q = q[RW.random(len(q)) < np.clip(.95 * dn + .10, 0, .85) * np.clip(1.4 - q[:, 4] * .10, .35, 1)]; s = q[:, 3] * RW.uniform(.30, .62, len(q)); t = shade(len(q), DEEP * 1.1, .28); scatter('s_ledge', C['far'], np.c_[q[:, :2] + RW.normal(0, .25, (len(q), 2)) * q[:, 3:4], q[:, 2] - .35 * s], np.c_[s, s, s * .8], t, tilt=.35); print('   ledge', len(q))
+    P = spots(52000, (-420, 520, 20, 900)); z = L.H(*P.T, False); e = 3.; sl = np.abs(L.H(P[:, 0] + e, P[:, 1], False) - L.H(P[:, 0] - e, P[:, 1], False)) / (2 * e); r = np.hypot(P[:, 0], P[:, 1] - 14); ok = (z > 6) & (sl < 3.2) & (den(P, 22., 66) > .40) & (RW.random(len(P)) < np.clip(1.35 - sl * .28, 0, 1)); P, r, sl = P[ok], r[ok], sl[ok]; s = np.clip(r / 85, .8, 3.4) * RW.uniform(.45, 1.15, len(P)); t = shade(len(P), DEEP, .28); hi = L.fbm(P[:, 0] / 40, P[:, 1] / 40, 3, 67) > .56; t[hi] *= (1.7, 1.5, 1.2); n_ = r < 170; [put(k_, P[m_], np.c_[s, s, s * .72][m_], t[m_], .5) for k_, m_ in (("mid", n_), ("far", ~n_))]
+    q = CLIFFTOP; dn = L.fbm(q[:, 0] / 15, q[:, 1] / 15, 3, 68); q = q[RW.random(len(q)) < np.clip(.95 * dn + .10, 0, .85) * np.clip(1.4 - q[:, 4] * .10, .35, 1)]; s = q[:, 3] * RW.uniform(.30, .62, len(q)); t = shade(len(q), DEEP * 1.1, .28); scatter('s_ledge', C['far'], np.c_[q[:, :2] + RW.normal(0, .25, (len(q), 2)) * q[:, 3:4], q[:, 2] - .35 * s], np.c_[s, s, s * .8], t, tilt=.35); print('   ledge', len(q)); q = CLIFFSIDE; s = q[:, 3] * RW.uniform(.16, .40, len(q)); t = shade(len(q), DEEP * 1.25, .30); scatter('s_side', C['far'], np.c_[q[:, :2], q[:, 2] - .6 * s], np.c_[s, s, s * RW.uniform(.8, 1.5, len(q))], t, tilt=.5); print('built side', len(q))
     P = spots(1500, (-60, 90, 8, 420)); z = L.H(*P.T, False); ok = clear(P, 2.6, 3.5, 9) & keep(P) & (z < 5) & (den(P, 28., 91) > .55); q = P[ok]; put("palm", q[:190], RW.uniform(.75, 1.25, min(190, len(q))), shade(len(q[:190]), (.120, .165, .036), .15))
     P = spots(3800, (-60, 70, -20, 100)); ok = clear(P, 1.7, 2.6, 6.2) & (L.H(*P.T, False) < 14) & (den(P, 9., 71) > .52); P = P[ok]; k = RW.random(len(P)); q = P[k < .55]; put("shrub", q, RW.uniform(.5, 1.25, len(q)), shade(len(q), LEAF)); q = P[(k > .55) & (k < .8)]; put("fern", q, RW.uniform(.7, 1.3, len(q)), shade(len(q), LIME * .42, .15)); q = P[k > .8]; put("ti", q, RW.uniform(.7, 1.3, len(q)), shade(len(q), [(.13, .15, .03), (.20, .035, .045)][1] if False else LEAF, .2))
-    P = spots(64000, (-34, 36, -14, 62)); r = np.hypot(P[:, 0], P[:, 1] - 12); ok = clear(P, .72, 2.2, 3.0) & (den(P, 5., 81) > .30) & (RW.random(len(P)) < np.clip(1.5 - r / 38, .12, 1)); P = P[ok]; put("tuft", P, RW.uniform(.7, 1.5, len(P)) * (1 + np.hypot(P[:, 0], P[:, 1] - 12) / 60), shade(len(P), OLIVE * 1.15, .25), .02)
+    P = spots(84000, (-34, 36, -14, 62)); r = np.hypot(P[:, 0], P[:, 1] - 12); ok = clear(P, .72, 2.2, 3.0) & ~((np.abs(P[:, 0]) < 2.8) & (np.abs(P[:, 1] - .8) < 4.75)) & (den(P, 5., 81) > .20) & (RW.random(len(P)) < np.clip(1.5 - r / 38, .12, 1)); P = P[ok]; put("tuft", P, RW.uniform(.7, 1.5, len(P)) * (1 + np.hypot(P[:, 0], P[:, 1] - 12) / 60), shade(len(P), (.158, .190, .043), .25), .02)
     g = np.stack(np.meshgrid(np.arange(-46, 4, .82), np.arange(32, 96, .82)), -1).reshape(-1, 2) + RW.normal(0, .08, (4758 if False else len(np.arange(-46, 4, .82)) * len(np.arange(32, 96, .82)), 2)); ins, cid, lv, e = L.loi(*g.T); f = L.h2(cid, 0, 5); ok = ins & (e > .95) & (f > .30) & (RW.random(len(g)) < .93); q = g[ok]; scatter("s_taro", C["taro"], np.c_[q, lv[ok] - .05], RW.uniform(.7, 1.05, len(q)) * (.6 + .6 * f[ok]), shade(len(q), LIME * .72, .14, .06)); print("   taro", len(q))
-    n = 520; i = RW.integers(0, len(L.STREAM), n); P = L.STREAM[i] + RW.normal(0, 1.9, (n, 2)); P = P[in_view(*P.T) & (np.abs(P[:, 1] - 33.4) + np.abs(P[:, 0] - 6.6) > 3.2)]; z = L.floor_z(P[:, 1]) - .95; scatter("s_rock", C["rock"], np.c_[P, z], RW.uniform(.5, 1.9, len(P)), (1, 1, 1), tilt=.25)
+    P = spots(90000, (-130, 160, 44, 380)); r = np.hypot(P[:, 0], P[:, 1] - 8); z = L.H(*P.T, False); ok = clear(P, 1.6, 5.2, 9) & (z < 9) & (z > L.SEA + 2) & (den(P, 9., 84) > .26) & (RW.random(len(P)) < np.clip(1.25 - r / 330, .25, 1)); P, r = P[ok], r[ok]; put("tuft", P, RW.uniform(.8, 1.4, len(P)) * np.clip(r / 26, 1.8, 7.5), shade(len(P), (.150, .180, .042), .28), .05)
+    P = spots(9000, (-130, 160, 50, 380)); r = np.hypot(P[:, 0], P[:, 1] - 8); z = L.H(*P.T, False); ok = clear(P, 2.4, 6.5, 9) & (z < 9) & (z > L.SEA + 2) & (den(P, 17., 85) > .50) & keep(P); P, r = P[ok], r[ok]; put("shrub", P, RW.uniform(.7, 1.5, len(P)) * np.clip(r / 55, 1., 3.4), shade(len(P), LEAF, .3))
+    n = 640; i = RW.integers(0, len(L.STREAM), n); P = L.STREAM[i] + RW.normal(0, 1.9, (n, 2)); P = P[in_view(*P.T) & (np.abs(P[:, 1] - 33.4) + np.abs(P[:, 0] - 6.6) > 3.2)]; z = L.floor_z(P[:, 1]) - .95; scatter("s_rock", C["rock"], np.c_[P, z], RW.uniform(.4, 1.25, len(P)), (1, 1, 1), tilt=.14)
 
 # ---------------------------------------------------------------- water
 def grid_mesh(name, V, F, mat, rough=None):
@@ -151,8 +159,8 @@ def falls():
     p = Pile(1)
     for i, f in enumerate(L.FALLS):
         v = L.HOME - np.array(f[:2]); v /= np.hypot(*v); s = np.array([v[1], -v[0]]); F = np.array(f[:2]); q = F - v * np.linspace(2, 10, 9)[:, None]; top = float(np.median(L.H(q[:, 0], q[:, 1], False))) + 1; q = F + v * 5; base = float(L.H(q[0], q[1], False)) - 1; hh = top - base; k = .8 + hh / 160; ledge = .42 + .1 * i
-        for off, wd, n, lo in ((0, 1.5, 420, 0.), (2.6 - 5.2 * (i % 2), .5, 130, .0), (-1.7 + 3.4 * (i % 2), .3, 70, ledge)):
-            t = RW.random(int(n * k)); t = lo + (1 - lo) * t; z = base + hh * (1 - t); br = t > ledge; g = 1.1 + 2.4 * np.where(br, .9 + (t - ledge) * 1.8, t * 1.5); lat = off + RW.normal(0, 1, len(t)) * wd * (.45 + .75 * t + .35 * br); wv = RW.uniform(.16, .72, len(t)) * k; ln = RW.uniform(2., 8., len(t)) * k; P = F + v * (g + RW.normal(0, .35, len(t)))[:, None] + s * lat[:, None]
+        for off, wd, n, lo in ((0, .85, 420, 0.), (2.5 - 5. * (i % 2), .32, 130, .0), (-1.7 + 3.4 * (i % 2), .22, 70, ledge)):
+            t = RW.random(int(n * k)); t = lo + (1 - lo) * t; z = base + hh * (1 - t); br = t > ledge; g = 1.1 + 2.4 * np.where(br, .9 + (t - ledge) * 1.8, t * 1.5); lat = off + RW.normal(0, 1, len(t)) * wd * (.45 + .75 * t + .35 * br); wv = RW.uniform(.12, .46, len(t)) * k; ln = RW.uniform(2., 8., len(t)) * k; P = F + v * (g + RW.normal(0, .35, len(t)))[:, None] + s * lat[:, None]
             p.add(np.c_[P, z], np.c_[wv, wv, ln], "fall", (.90, .94, .97), rz(RW.random(len(t))), .05, 2, var=.04)
         n = int(120 * k); P = F + v * (5 + np.abs(RW.normal(0, 3, n)))[:, None] + s * RW.normal(0, 3.4, n)[:, None]; p.add(np.c_[P, base + 1 + np.abs(RW.normal(0, 1.8, n))], RW.uniform(.2, .9, (n, 3)), "fall", (.90, .94, .97), rz(RW.random(n)), .05, 2, var=.04)
         q = F + v * 4; FALL_INFO.append([round(float(c), 1) for c in (q[0], q[1], base, top)])
@@ -183,7 +191,7 @@ def porch():
         for x in np.arange(a + .12, b, .135): rod(p, (x, 4.26, .19), (x, 4.26, .84), .035, "deck", (1.15, 1.05, .95), .2, .4)
         rod(p, ((b if a < 0 else a), 4.26, -.02), ((b if a < 0 else a), 4.26, .96), .09, "walnut", (1.4, 1.3, 1.2), .2, .4)
     for i in range(3):
-        for xx, l in run(1.9, .3, .7): p.add((-.12 + xx, 4.60 + i * .30, -.10 - i * .085), (l, .33, .12), "basaltmoss", (1.1, 1.05, 1.), None, .02, 0, var=.16, jrot=.008)
+        for xx, l in run(1.9, .3, .7): p.add((-.12 + xx, 4.60 + i * .30, -.10 - i * .085), (l, .33, .12), "basalt", (1.15, 1.08, 1.), None, .02, 0, var=.16, jrot=.008)
     for y, z in ((2.95, .42), (2.78, .42)): rod(p, (-2.1, y, z), (-.7, y, z), .15, "teak", (.8, .7, .6), .3, .8, h=.035)                      # bench
     for x in (-1.95, -.85): rod(p, (x, 2.75, -.02), (x, 2.75, .8), .06, "teak", (.8, .7, .6), .2, .4); rod(p, (x, 3.0, -.02), (x, 3.0, .4), .06, "teak", (.8, .7, .6), .2, .4)
     for z in (.62, .76): rod(p, (-2.1, 2.72, z), (-.7, 2.72, z), .03, "teak", (.8, .7, .6), .3, .8, h=.10)
@@ -210,7 +218,7 @@ def places():
     bx, by = 6.55, 33.3; zb = max(Z(6.5, 28.6), Z(6.7, 38.2)) + .15
     for i in range(26):
         t = (i + .5) / 26; yy = by - 4.6 + 9.2 * t; zz = zb + .75 * np.sin(pi * t); sl = .75 * pi / 9.2 * np.cos(pi * t); p.add((bx + .02 * (yy - by), yy, zz), (1.5 + RW.normal(0, .02), .32, .07), "deck", KOA[RW.integers(5)], euler(np.arctan(sl), 0, 0), .012, 0, var=.16, jrot=.01)
-        if i % 3 == 0:
+        if i % 7 == 0:
             for sx in (-1, 1): rod(p, (bx + sx * .7, yy, zz - .1), (bx + sx * .7, yy, zz + .85), .08, "deck", (1.1, 1, .9), .3, .6)
     for sx in (-1, 1):
         for h, w in ((.82, .07), (-.12, .14)):
