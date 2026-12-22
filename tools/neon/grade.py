@@ -28,16 +28,23 @@ def film(c,punch=1.32,sat=1.18):
     c=np.maximum(c@IN.T,1e-10);x=np.clip((np.log2(c)+12.47393)/(4.026069+12.47393),0,1);x2=x*x;x4=x2*x2
     y=15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+.4298*x2+.1191*x-.00232
     y=np.maximum(y,0)**punch;l=(y@np.array([.2126,.7152,.0722],"f4"))[...,None];y=l+(y-l)*sat;y=np.maximum(y@OUT.T,0);return np.clip(y,0,1)  # already display-encoded (2.2)
-def grade(rgb,d,meta,lights,exp=1.22,air=.034,seed=0,dawn=False,bloom=1.0):
+def rain(rgb,seed,k):
+    """Falling rain, bright only where there is light behind or around it."""
+    h,w=rgb.shape[:2];s=max(w,h)/1920;r=np.random.default_rng(seed+500);L=blur(np.minimum(rgb,3),46*s)+.25*blur(np.minimum(rgb,3),9*s);o=np.zeros((h,w),"f4")
+    for n,l,wd,a in((9e-4,26,.55,.55),(2.6e-4,58,.8,.9),(3.5e-5,130,1.35,1.0)):
+        p=(r.random((h,w))<n/s/s).astype("f4")*r.uniform(.4,1,(h,w)).astype("f4");l=int(l*s)|1;K=np.zeros((l,l),"f4");cv2.line(K,(l//2+int(l*.07),0),(l//2-int(l*.07),l-1),1,1,cv2.LINE_AA);p=cv2.filter2D(p,-1,K,borderType=cv2.BORDER_CONSTANT);o+=cv2.GaussianBlur(p,(0,0),max(.45,wd*s))*a*wd*2.2
+    return rgb+(o*k)[...,None]*(L*.55+np.array([.006,.010,.011],"f4"))
+def grade(rgb,d,meta,lights,exp=1.22,air=.028,seed=0,dawn=False,bloom=1.0,wet=0.0):
     h,w=d.shape;s=w/1920 if w>h else w/1080
     rgb=np.minimum(np.nan_to_num(rgb),60);
     if lights and air>0:rgb=rgb+airlight(d,meta["m"],lights,meta["fov"],air)
+    if wet>0:rgb=rain(rgb,seed,wet)
     b=np.zeros_like(rgb)
     for r,k,t in((2.2,.055,(1,1,1)),(7,.040,(1,.96,.92)),(24,.034,(1,.93,.86)),(80,.026,(1,.92,.86)),(230,.018,(.95,.96,1))):b+=blur(np.minimum(rgb,24),r*s)*k*np.array(t,"f4")*bloom
     c=(rgb*(1-.14*bloom)+b)*exp
     y,x=np.mgrid[0:h,0:w];r=np.hypot((x/w-.5)*(1 if w>h else .8),(y/h-.5)*(.75 if w>h else 1));c*=(1-.30*np.clip((r-.22)/.5,0,1)**1.8)[...,None]
     c=film(c,1.22 if dawn else 1.33,1.12 if dawn else 1.2)
-    l=c.mean(-1,keepdims=True);c=c*.984+np.array([.008,.017,.020],"f4")*(1-l)**2*(.5 if dawn else 1)   # the blacks sit a little above zero, so shapes separate
+    l=c.mean(-1,keepdims=True);c=c*.988+np.array([.005,.011,.0135],"f4")*(1-l)**2*(.5 if dawn else 1)   # the blacks sit a little above zero, so shapes separate
     g=np.random.default_rng(seed).normal(0,1,(h,w)).astype("f4");g=cv2.GaussianBlur(g,(0,0),.55*max(1,s));g/=g.std();c+=(g*.0034)[...,None]*(.55+.9*np.sqrt(np.clip(l,0,1)))
     return np.clip(c,0,1)
 def one(a):
@@ -54,7 +61,7 @@ if __name__=="__main__":
     opt={}
     for a in sys.argv[1:]:
         if a=="--dawn":opt["dawn"]=True
-        for k in("exp","air","bloom"):
+        for k in("exp","air","bloom","wet"):
             if a.startswith(f"--{k}="):opt[k]=float(a.split("=")[1])
     ext="png" if "--png" in sys.argv else "webp"
     J=[(f"{src}/{n}.exr",f"{dst}/{n}.{ext}",lj,q,opt) for n in names]

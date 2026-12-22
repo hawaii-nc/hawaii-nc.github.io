@@ -49,7 +49,7 @@ const PATHS={straight:"M50 0V100",bend:"M50 0V28Q50 50 72 50H100",tee:"M0 50H100
 function build(){
   box=document.createElement("div");box.className="chr";box.id="channelRun";
   box.innerHTML=`<div class="chr-box" role="dialog" aria-modal="true" aria-labelledby="chrT" aria-describedby="chrR">
-    <div class="chr-head"><h2 id="chrT">Channel Run</h2><span class="chr-time"><b id="chrC">60</b> seconds left</span><button type="button" class="chr-x" aria-label="Close the game">Close</button></div>
+    <div class="chr-head"><h2 id="chrT">Channel Run</h2><span class="chr-time"><b id="chrC">60</b> <i>seconds</i> left</span><button type="button" class="chr-x" aria-label="Close the game">Close</button></div>
     <div class="chr-bar" aria-hidden="true"><i></i></div>
     <div class="chr-body">
       <div class="chr-sea"><span class="chr-in" aria-hidden="true">Pilot station</span><div class="chr-grid" role="group" aria-label="Channel markers, ${ROWS} rows of ${COLS}"></div><span class="chr-out" aria-hidden="true">Manifest</span></div>
@@ -90,7 +90,7 @@ function draw(){
   });
   grid.parentNode.style.setProperty("--in",(inRow+.5)/ROWS);grid.parentNode.style.setProperty("--out",(outRow+.5)/ROWS);
   grid.parentNode.classList.toggle("won",f.won);
-  lines.innerHTML=LINES.map((l,i)=>`<li class="${i<f.keys||f.won?"read":""}">${i<f.keys||f.won?l:`<span aria-label="Sealed line">${"&nbsp;".repeat(14+i*4)}</span>`}</li>`).join("");
+  lines.innerHTML=LINES.map((l,i)=>`<li class="${i<f.keys||f.won?"read":""}">${i<f.keys||f.won?l:`<span role="img" aria-label="Sealed line" style="width:${[9,7,13][i]}rem"></span>`}</li>`).join("");
   return f;
 }
 function time(){clock.textContent=Math.ceil(left);bar.style.transform=`scaleX(${timed?left/TIME:1})`;box.classList.toggle("late",timed&&left<=10&&!done)}

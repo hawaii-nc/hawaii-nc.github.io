@@ -143,7 +143,7 @@ class G:
 
 # ---------- atmosphere ----------
 # sigma: extinction per metre high up; low: how much thicker it is at the water; H: how fast it thins with height
-AIR=dict(sigma=1/4000,low=2.2,H=170.0,gain=1.0,mood="night")
+AIR=dict(sigma=1/4000,low=2.2,H=170.0,gain=1.0,mood=os.environ.get("NEON_MOOD","night"))
 def sky_group():
     """Colour of the haze and cloud in a direction. The fog and the world share it, so far things melt into the sky."""
     g=bpy.data.node_groups.get("Sky")

@@ -45,8 +45,8 @@ def streets(reef):
         for y in ys:
             b.tube([(ex-d*.25,y,z),(ex-d*.25,y,z+3.1)],.045,"steel",6);p=sag((ex-d*.25,y,z+3.1),(ex-d*.25,y+6,z+3.1),.55,8)
             b.tube(p,.018,"rubber",4)
-            for v in p[:-1]:b.sphere(v-[0,0,.12],.10,glow(AMBER if n%4 else WARM,48),6)
-            if q.random()<.30:e=sag((ex-d*.25,y,z+3.1),(X(1.2),y+q.uniform(-1,1),z+3.6),.4,6);b.tube(e,.018,"rubber",4);[b.sphere(v-[0,0,.12],.10,glow(AMBER,48),6) for v in e[1:-1]]
+            for v in p[:-1]:b.sphere(v-[0,0,.12],.10,glow(AMBER if n%4 else WARM,48),12 if n==6 else 6)
+            if q.random()<.30:e=sag((ex-d*.25,y,z+3.1),(X(1.2),y+q.uniform(-1,1),z+3.6),.4,6);b.tube(e,.018,"rubber",4);[b.sphere(v-[0,0,.12],.10,glow(AMBER,48),12 if n==6 else 6) for v in e[1:-1]]
             u=q.random()
             if u<.55:o=y+q.uniform(1,5);b.box((ex-d*.55,o,z+.34),(.7,2.2,.62),"darkconcrete");M.leaves(b,q,(ex-d*.45,o,z+.95),(1.1,2.4,.8),120,.34);M.leaves(b,q,(ex+d*.12,o,z+.05),(.35,2.2,1.5),90,.28,1.0)
             if u<.13:reef.palm(b,(ex-d*.6,o,z+.6),q.uniform(3.2,4.8),q)
@@ -62,8 +62,10 @@ def streets(reef):
                 if q.random()<.35:M.leaves(b,q,(X(.2),m,z+H+1.0),(2.4,l*.8,.8),150,.4)
                 if q.random()<.40:steam(b,(X(q.uniform(.8,2.4)),m,z+2.4),q.uniform(3,5.5),q.uniform(8,17),q,(AMBER,AMBER,WARM,CORAL)[q.integers(4)],.30)
             y+=l+q.choice([.2,.2,1.6])
-        for i in range(int(L*w/40)):person(b,(X(q.uniform(2.8,w-.9)),q.uniform(y0+1,y1-1),z+.02),q.uniform(0,6.3),q,q.random()<.42)
-        if w>7:
+        for i in range(int(L*w/40)):
+            u,y,t,k=q.uniform(2.8,w-.9),q.uniform(y0+1,y1-1),q.uniform(0,6.3),q.random()<.42
+            if n!=6 or y>268:person(b,(X(u),y,z+.02),t,q,k)      # the seventh street is dressed by hand for the market picture
+        if w>7 and n!=6:
             for i in range(int(L/26)):  # small free-standing kiosks
                 k=(X(w*.62),q.uniform(y0+4,y1-4),z);c=(TEALL,WARM,CORAL,PALE)[q.integers(4)];b.box((k[0],k[1],z+1.3),(1.7,2.1,2.5),"metal");b.box((k[0],k[1],z+1.55),(1.76,1.7,1.1),glow(c,3.2));b.box((k[0],k[1]+0,z+1.55),(1.3,2.16,1.1),glow(c,3.2));b.box((k[0],k[1],z+2.66),(2.4,2.8,.12),"metal")
         for y in np.arange(y0+6,y1-3,13):lamp("AREA",(X(w*.55),y,z+3.0),AMBER if n%3 else WARM,560,(w*.6,7),(0,0,-1));air((X(w*.6),y,z+2.6),AMBER,.075,4.5,1400)
