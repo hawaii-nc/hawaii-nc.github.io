@@ -1,0 +1,10 @@
+// shot.js outprefix WxH[,WxH] [scrolls|full] [query]
+const {chromium}=require('playwright'),fs=require('fs');const[,,pre,sizes,what,qs]=process.argv;const S='/root/w/ph/';
+const ph=u=>{const m=u.match(/assets\/img\/swing\/(.+)$/);if(!m)return null;const f='/home/user/hawaii-nc.github.io/assets/img/swing/'+m[1];if(fs.existsSync(f))return f;if(m[1].includes('sit'))return S+'sit.webp';if(m[1].includes('hang'))return S+'hang.webp';return S+(m[1].includes('/p/')||m[1].includes('-p')?'film-p.png':'film.png')};
+(async()=>{const b=await chromium.launch();await Promise.all(sizes.split(',').map(async z=>{const[w,h]=z.split('x').map(Number);const c=await b.newContext({viewport:{width:w,height:h},hasTouch:w<900,isMobile:w<900});const p=await c.newPage();const errs=[];p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});p.on('pageerror',e=>errs.push(String(e)));
+await p.route('**/assets/img/swing/**',r=>{const f=ph(r.request().url());return r.fulfill({path:f,contentType:f.endsWith('png')?'image/png':'image/webp'})});
+await p.goto('http://localhost:8123/?theme=swing'+(qs||''),{waitUntil:'load'});await p.waitForTimeout(1200);
+const sw=await p.evaluate(()=>document.documentElement.scrollWidth-screen.width);
+if(what==='full'){await p.addStyleTag({content:'.wd .rise{opacity:1!important;transform:none!important}#wdHero{height:100vh!important}'});const H=await p.evaluate(()=>document.documentElement.scrollHeight);for(let y=0;y<H;y+=h){await p.evaluate(y=>scrollTo(0,y),y);await p.waitForTimeout(120)}await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);await p.screenshot({path:`${pre}-${z}.jpg`,type:'jpeg',quality:80,fullPage:true})}
+else for(const s of (what||'0').split('/')){await p.evaluate(s=>{const e=isNaN(s)?document.querySelector(s):null;scrollTo({top:e?e.getBoundingClientRect().top+scrollY:+s*(document.getElementById('wdHero').offsetHeight-innerHeight),behavior:'instant'})},s);await p.waitForTimeout(1500);await p.screenshot({path:`${pre}-${z}-${s.replace(/\W/g,'')}.jpg`,type:'jpeg',quality:80})}
+console.log(z,'overflow',sw,'errors',errs.length,errs.slice(0,4).join('|').slice(0,500));await c.close()}));await b.close()})()
