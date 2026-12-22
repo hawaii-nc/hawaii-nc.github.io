@@ -11,7 +11,7 @@ const say=m=>{const v=Math.abs(m),n=v>=1e4?Math.round(v/1e3).toLocaleString("en-
 
 const row=j=>{const T=j.id?"button":j.open?"a":"div",at=j.id?`type="button" data-open="${j.id}"`:j.open?'href="#contact"':"";
   return`<${T} class="ob-row rise" ${at}><span class="when">${j.when}</span><span class="who"><b>${j.name}</b>${j.role}</span><span class="line">${j.line}${j.id?'<span class="go">Read the project</span>':j.open?'<span class="go">Get in touch</span>':""}</span>${j.logo?`<img src="${j.logo}" alt="" loading="lazy" decoding="async">`:"<i></i>"}</${T}>`};
-const words=p=>`<h3>${p.title}</h3><p class="org">${p.org}<br>${p.role}, ${p.dates}</p>`,
+const words=p=>`<h3>${p.title}</h3><p class="org">${p.org}<br>${p.role}, <span>${p.dates}</span></p>`,
   rest=p=>`<p>${p.text}</p><p class="tags">${p.tags.join(", ")}</p><button class="wd-btn" type="button" data-open="${p.id}" aria-label="Open the project: ${p.title}">Read the full project</button>`;
 const POS={rma:["16/10"],petal:["4/3"],urc:["4/5","50% 60%"],kokua:["16/10","32% 50%"]};
 const plate=(p,c="")=>{const o=POS[p.id]||["3/2"];return`<article class="ob-plate ${c}"><button class="ph rise" type="button" data-open="${p.id}" tabindex="-1" aria-hidden="true" style="--ar:${o[0]}"><img src="${p.img}" alt="" loading="lazy" decoding="async" style="object-position:${o[1]||"50% 50%"}"></button><div class="rise">${words(p)}${rest(p)}</div></article>`};

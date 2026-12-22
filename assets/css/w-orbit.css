@@ -8,7 +8,7 @@
 [data-world=orbit] .header .wrap{width:auto;margin-inline:var(--m)}
 [data-world=orbit] .logo{font-weight:560}
 .ob-w{margin-inline:var(--m)}
-.sm-orbit{background:radial-gradient(circle at 104% 62%,#0b0a0c 0 3.05rem,#FFE9C8 3.12rem,#F0B46A 3.2rem,rgba(240,180,106,.14) 3.6rem,transparent 5rem),linear-gradient(176deg,transparent 61%,#cfc3ae 61.5%,transparent 63%) 0 0/72% 100% no-repeat,#030406;color:#fff}
+.sm-orbit{background:radial-gradient(circle at 104% 62%,#0b0a0c 0 3.05rem,#FFE9C8 3.12rem,#F0B46A 3.2rem,rgba(240,180,106,.14) 3.6rem,transparent 5rem),#030406;color:#fff}
 .sm-orbit b{font:300 1.32rem/1.1 "Commissioner F",sans-serif;font-variation-settings:"FLAR" 100;letter-spacing:-.01em}
 
 /* ---------- the film ---------- */
@@ -57,6 +57,7 @@
 .ob-proj .ph img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.9);transition:transform 1.4s var(--ease),filter .6s}
 .ob-proj .ph:hover img{transform:scale(1.02);filter:none}
 .ob-proj h3{margin:0 0 .8rem;font-weight:290;font-size:clamp(1.9rem,3.3vw,3.2rem);line-height:1.08;letter-spacing:-.022em;text-wrap:balance}
+.ob-proj .org span{white-space:nowrap}
 .ob-proj .org{margin:0 0 1.2rem;color:var(--dim)}
 .ob-proj p{margin:0 0 1.1rem;text-wrap:pretty}.ob-proj .tags{color:var(--dim);margin-bottom:1.7rem}
 .ob-lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1.4rem,3vw,3rem) clamp(2rem,7vw,8rem);padding-top:clamp(1.6rem,3.4vw,3rem)}
@@ -70,6 +71,8 @@
 
 /* ---------- the map, sitting in the same dark ---------- */
 [data-world=orbit] .tracker-sec .section-title{width:auto;margin-inline:var(--m)}
+[data-world=orbit] #tracker :is(.px,.chip,.log,.zoom button):not(.cluster){--p:0px}
+@media (min-width:761px){[data-world=orbit] #tracker .tk-frame{width:auto;margin-inline:var(--m)}}
 [data-world=orbit] .tracker-sec{padding-top:clamp(6rem,12vw,11rem)}
 
 /* ---------- two suns going down ---------- */
@@ -82,10 +85,12 @@
 .ob-end .wd-btn:not(.on){background:rgba(3,4,6,.45);border-color:rgba(237,231,219,.4)}
 .ob-end .ob-note{margin:clamp(2.6rem,6vw,5rem) 0 0;max-width:36rem;font-size:.93rem;color:#BDB9B0}
 
-@media (max-width:860px){
+@media (max-width:700px){
   .ob-open .ob-w,.ob-lead,.ob-pair{grid-template-columns:minmax(0,1fr)}
   .ob-open .txt{order:-1;padding:0}
   .ob-plate.low{margin-block:0}.ob-pair{padding-bottom:clamp(5rem,10vw,10rem)}
+}
+@media (max-width:860px){
   .ob-row{grid-template-columns:minmax(0,1fr) 3.2rem}.ob-row :is(.when,.line){grid-column:1;padding-top:0}.ob-row .who{grid-column:1}.ob-row img{grid-column:2;grid-row:1/span 2;width:3.2rem;height:3.2rem}.ob-row i{display:none}
   .ob-view{height:88vh;min-height:0}
 }
