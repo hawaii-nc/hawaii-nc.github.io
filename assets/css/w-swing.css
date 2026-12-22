@@ -134,4 +134,4 @@ button.sw-stop,a.sw-stop{cursor:pointer}
 @media (max-width:389px){.sw-contact .wd-btn{padding-inline:.95rem}.sw-contact .wd-act{gap:.5rem}.sw-hang{width:31vw;right:4vw}}
 @media (max-aspect-ratio:4/5) and (min-width:700px){.sw-title p{font-size:1.35rem;max-width:27rem}}
 /* the map keeps its night panel, so its orange is the lighter one */
-[data-world=swing] #stage{--accent:#FF8F52;--cyan:#FF8F52;--yellow:#FF8F52;--on-accent:#14181D}
+[data-world=swing] :is(#stage,.file){--accent:#FF8F52;--cyan:#FF8F52;--yellow:#FF8F52;--on-accent:#14181D}
