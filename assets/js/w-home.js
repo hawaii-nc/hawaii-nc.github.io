@@ -29,8 +29,20 @@ const tail=d=>`<section class="wh-end" id="w-contact"><div class="bg watch">${pi
 /* live light over the film: the fire breathes, dust hangs in the room, and a few birds cross the valley at the end */
 const R=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
 const wob=(t,k)=>.5+.22*Math.sin(t*7.3+k)+.16*Math.sin(t*12.7+k*2.1)+.12*Math.sin(t*21.1+k*3.7);
+/* the film has extra real frames where the camera steps out of the door and off the porch, so that it never jumps; AT gives each file its place in the move, counted 0..80 */
+const AT=[...Array(81).keys(),52.5,53.5,54.333,54.667,55.333,55.667,56.333,56.667,57.5,58.5,59.5,60.333,60.667,61.333,61.667,62.5,63.5].sort((a,b)=>a-b),LAST=AT.length-1;
+const shot=p=>{const x=T.clamp(p)*LAST,i=Math.floor(x);return AT[i]+((AT[i+1]??AT[i])-AT[i])*(x-i)};
+/* neighbouring frames are mixed while the page moves; when it stops, the picture settles on one whole frame */
+function settle(player){
+  const draw=player.draw;let was=0,then=0,rest=0;
+  player.draw=(g,W,H,p,z,ox)=>{
+    const x=T.clamp(p)*LAST,now=performance.now(),dt=Math.min(.1,Math.max(.001,(now-then)/1000)),i=Math.floor(x);
+    rest+=((x>6&&Math.abs(x-was)/dt<.8?1:0)-rest)*(1-Math.exp(-dt*6));was=x;then=now;
+    const e=.36-.34*rest;return draw(g,W,H,(i+(x>6?T.sm(.5-e,.5+e,x-i):x-i))/LAST,z,ox);
+  };
+}
 function overlay(g,W,H,s){
-  const tall=innerWidth/innerHeight<.8,m=tall?[900,1600]:[1920,1080],k=Math.max(W/m[0],H/m[1])*1.03,w=m[0]*k,h=m[1]*k,x0=(W-w)/2+s.mx*.5*(w-W)/2,y0=(H-h)/2,f=T.clamp(s.at)*80,S=SPOT[tall?"p":"d"];
+  const tall=innerWidth/innerHeight<.8,m=tall?[900,1600]:[1920,1080],k=Math.max(W/m[0],H/m[1])*1.03,w=m[0]*k,h=m[1]*k,x0=(W-w)/2+s.mx*.5*(w-W)/2,y0=(H-h)/2,f=shot(s.at),S=SPOT[tall?"p":"d"];
   g.save();g.globalCompositeOperation="screen";
   for(const n in S){
     const a=S[n],i=Math.min(a.length-1,f/4),q=a[Math.floor(i)],r=a[Math.ceil(i)];if(!q||!r||f>4*(a.length-1))continue;
@@ -49,16 +61,19 @@ function overlay(g,W,H,s){
   g.restore();
   const b=T.sm(70,80,f);
   if(b>0&&!s.lite){
-    g.save();g.lineCap="round";g.lineJoin="round";
-    for(let i=0;i<8;i++){
-      const c=(s.t*.011*(1+.12*R(i,8))+.10+.05*R(i,9)+(i>4?.42:0))%1.1,x=x0+w*(tall?.12+.9*c:.22+.62*c),y=y0+h*((tall?.30:.205)-.05*c+.055*(R(i,10)-.5)+.006*Math.sin(s.t*.7+i)),z=h*(.0042+.0036*R(i,11)),fl=Math.sin(s.t*(5+2*R(i,12))+i*1.7)*T.clamp(.35+Math.sin(s.t*.5+i)),al=b*.5*T.clamp(c*8)*T.clamp((1.02-c)*8);
-      g.strokeStyle=`rgba(52,36,28,${al})`;g.lineWidth=Math.max(1,z*.26);g.beginPath();g.moveTo(x-z*1.5,y-z*.75*fl);g.quadraticCurveTo(x-z*.6,y-z*(.35+.5*fl),x,y);g.quadraticCurveTo(x+z*.6,y-z*(.35+.5*fl),x+z*1.5,y-z*.75*fl);g.stroke();
+    g.save();
+    for(let i=0;i<8;i++){      // five in a loose line, three further off
+      const far=i>4,n=far?i-5:i,c=(s.t*.010+(far?.52:.16))%1.2,side=n%2?1:-1,row=Math.ceil(n/2),z=h*(far?.0021:.0030)*(1+.35*R(i,11)),
+        x=x0+w*(tall?.02+.96*c:.20+.66*c)-h*(.024*row+.012*R(i,9))*(far?.7:1),y=y0+h*((tall?.285:.175)-.045*c+(far?.035:0)+side*.0105*row+.007*(R(i,10)-.5)+.004*Math.sin(s.t*.6+i*1.3)),
+        fl=.28+.72*Math.sin(s.t*(5.5+1.5*R(i,12))+i*1.7)*T.clamp(.15+Math.sin(s.t*.42+i*1.1)),up=y-z*(.30+.55*fl),tip=y-z*.8*fl;
+      g.fillStyle=`rgba(58,42,34,${b*(far?.42:.6)*T.clamp(c*7)*T.clamp((1.12-c)*7)})`;g.beginPath();g.moveTo(x-z*1.6,tip);g.quadraticCurveTo(x-z*.6,up,x,y);g.quadraticCurveTo(x+z*.6,up,x+z*1.6,tip);g.quadraticCurveTo(x+z*.6,up+z*.36,x,y+z*.36);g.quadraticCurveTo(x-z*.6,up+z*.36,x-z*1.6,tip);g.fill();
     }
     g.restore();
   }
 }
 const hero=document.getElementById("wdHero"),root=document.documentElement;
-ncWorld({id:"home",film:{frames:81,wide:[1920,1080],tall:[900,1600],blend:true,blendMax:1},still:0,vh:500,end:.84,drift:.03,top,tail,overlay,
+const world={id:"home",film:{frames:AT.length,wide:[1920,1080],tall:[900,1600],blend:true,blendMax:1},still:0,vh:560,end:.84,drift:.03,top,tail,overlay,
   paint(){root.classList.toggle("wh-past",scrollY>hero.offsetHeight-(T.REDUCE?0:innerHeight*.3)-90)}, // the paper slides over the last of the film, so the header turns solid a little earlier than the engine does it
-  leave(){root.classList.remove("wh-past")}});
+  leave(){root.classList.remove("wh-past")}};
+ncWorld(world);settle(world.player);
 })();
