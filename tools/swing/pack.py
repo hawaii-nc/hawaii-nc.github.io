@@ -12,7 +12,7 @@ def film(f,q):
 def stills():
     os.makedirs(D,exist_ok=True)
     for n,w,m in(('sit',1400,.02),('hang',1000,0)):
-        a=Image.open(f'{W}st/{n}.png');A=np.array(a);b=np.argwhere(A[...,3]>10);y0,x0=b.min(0);y1,x1=b.max(0);y0=0 if n=='hang' else max(0,y0-8);print(n,a.size,'bbox',x0,y0,x1,y1);a=a.crop((max(0,x0-10),y0,min(a.width,x1+10),min(a.height,y1+10)));print(n,'crop',a.size);a.save(f'{D}{n}.webp',quality=86,alpha_quality=92,method=6);print(os.path.getsize(f'{D}{n}.webp')/1e3)
+        a=Image.open(f'{W}st/{n}.png');A=np.array(a);b=np.argwhere(A[...,3]>10);y0,x0=b.min(0);y1,x1=b.max(0);y0=385 if n=='hang' else max(0,y0-8);print(n,a.size,'bbox',x0,y0,x1,y1);a=a.crop((max(0,x0-10),y0,min(a.width,x1+10),min(a.height,y1+10)));print(n,'crop',a.size);a.save(f'{D}{n}.webp',quality=86,alpha_quality=92,method=6);print(os.path.getsize(f'{D}{n}.webp')/1e3)
     for n in('phone-d','phone-p'):o=f'{D}{"phone" if n[-1]=="d" else n}.webp';Image.open(f'{W}st/{n}.png').convert('RGB').save(o,quality=84,method=6);print(o,os.path.getsize(o)/1e3)
 def switch():Image.open(f'{W}F/d/000.png').convert('RGB').resize((1600,900),3).save(D+'switch.webp',quality=82,method=6);print(os.path.getsize(D+'switch.webp')/1e3)
 if __name__=='__main__':

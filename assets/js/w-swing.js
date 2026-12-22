@@ -38,7 +38,7 @@ function top(d){
   </section>
   <section class="sw-proj" id="w-projects">
     <div class="sw-hang"><img src="${DIR}hang.webp" alt="Cheeks hanging from his grapple cable, looking down" loading="lazy" decoding="async"></div>
-    <div class="wrap"><div class="sw-head"><h2 class="wd-h rise">Projects</h2><p class="rise">Cable rated to 40 kg. Cheeks weighs 140 g, before feelings.</p></div>
+    <div class="wrap"><div class="sw-head"><h2 class="wd-h rise">Projects</h2><p class="rise">Cable rated to 40&nbsp;kg. Cheeks weighs 140&nbsp;g, before feelings.</p></div>
     <div class="sw-grid">${b("raar")}${street("W 54 St")}${b("rma")}${b("petal")}${street("W 55 St")}${b("urc")}<div class="col">${b("kokua")}${b("anteres")}</div>${d.projects.filter(p=>!/^(raar|rma|petal|urc|kokua|anteres)$/.test(p.id)).map(block).join("")}</div></div>
   </section>`;
 }
