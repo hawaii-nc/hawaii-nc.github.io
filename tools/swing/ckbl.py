@@ -37,6 +37,8 @@ def tomesh(name,v,f,at,mat):
     return me
 def hair(name,H,C,R,mat):
     n,m,_=H.shape;cv=bpy.data.hair_curves.new(name);cv.add_curves([m]*n);cv.points.foreach_set('position',H.astype(np.float32).ravel());t=np.linspace(0,1,m)[None];r=(R[:,None]*(1-.72*t**1.5)).astype(np.float32).ravel();a=cv.attributes.get('radius') or cv.attributes.new('radius','FLOAT','POINT');a.data.foreach_set('value',r);c=cv.attributes.new('hcol','FLOAT_COLOR','CURVE');c.data.foreach_set('color',np.c_[C,np.ones(n)].astype(np.float32).ravel());cv.materials.append(mat);return cv
+def warmfur(c): # the grade pulls saturated yellow towards lemon, so the gold starts further into orange; white and grey fur are left alone
+    c=np.array(c,np.float32);m=c.max(-1);k=np.clip((1-c.min(-1)/np.maximum(m,1e-4)-.35)/.45,0,1);c[...,1]*=1-.27*k;c[...,2]*=1-.10*k;c[...,0]*=1+.04*k;return c
 def load(path,M,coll,name='ck'):
     d=np.load(path);P={}
     for k in d.files:
@@ -44,5 +46,5 @@ def load(path,M,coll,name='ck'):
     e=bpy.data.objects.new(name,None);coll.objects.link(e);e.scale=(.1,)*3;obs=[]
     for k,p in P.items():
         o=bpy.data.objects.new(f'{name}_{k}',tomesh(k,p['v'],p['f'],{q[1:]:a for q,a in p.items() if q[0]=='@'},M[k]));o.parent=e;coll.objects.link(o);obs.append(o)
-    if 'H' in d.files:o=bpy.data.objects.new(name+'_fur',hair(name+'_fur',d['H'],d['HC'],d['HR'],M['fur']));o.parent=e;coll.objects.link(o);obs.append(o)
+    if 'H' in d.files:o=bpy.data.objects.new(name+'_fur',hair(name+'_fur',d['H'],warmfur(d['HC']),d['HR'],M['fur']));o.parent=e;coll.objects.link(o);obs.append(o)
     return e,obs,d

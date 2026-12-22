@@ -1,3 +1,5 @@
+import sys
+if sys.version_info[:2]==(3,13):sys.path.append("/root/w/blib") # inside Blender
 import numpy as np
 from skimage.measure import marching_cubes
 def grid(lo,hi,h):
