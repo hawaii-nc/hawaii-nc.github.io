@@ -58,7 +58,9 @@ def grade(c,f,w,h,exp=1.0,grain=.007):
     o=agx(c);l=(o@np.float32([.2126,.7152,.0722]))[...,None];o=o+np.float32([-.012,.000,.018])*(1-l)**3+np.float32([.014,.005,-.012])*l**2
     g=np.random.default_rng(1000+f).normal(0,1,(h,w)).astype(np.float32);g=cv2.GaussianBlur(g,(0,0),.7);g/=g.std();return np.clip(o+(g[...,None]*grain*(1-.55*l)),0,1)
 def city(f,fmt,pd,W,H):
-    R=rd(f'{pd}/{f:03d}.exr');P=np.stack([pick(R,'Combined.'+k) for k in 'RGBA'],-1);mi=[k for k in R if 'Mist' in k][0];dist=np.nan_to_num(R[mi],nan=1.)*8000
+    R=rd(f'{pd}/{f:03d}.exr');P=np.stack([pick(R,'Combined.'+k) for k in 'RGBA'],-1);mi=[k for k in R if 'Mist' in k][0];mx=np.clip(np.nan_to_num(R[mi],nan=1.),0,1);a0=np.clip(np.nan_to_num(P[...,3]),0,1)
+    # at a blurred silhouette the depth pass is mixed with empty sky; take the sky's share out, or the edge glows with haze
+    m1=np.where(a0>.12,np.clip((mx-(1-a0))/np.maximum(a0,.12),0,1),1.).astype(np.float32);er=cv2.erode(m1,np.ones((9,9),np.uint8));er=cv2.erode(np.where(a0>.12,m1,er),np.ones((5,5),np.uint8));w0=np.clip((.995-a0)/.1,0,1);w0=cv2.dilate(w0.astype(np.float32),np.ones((3,3),np.uint8));dist=(m1*(1-w0)+er*w0)*8000
     P=np.nan_to_num(up(P,W,H));dist=np.maximum(up(dist,W,H),1.);al=np.clip(P[...,3:],0,1);d,_=rays(f,fmt,W,H);T=np.exp(-dist[...,None]/1000*np.float32([.052,.066,.092])-((dist[...,None]/6300)**2.6));hz=HZ*np.float32([.93,.97,1.0]);c=np.maximum(P[...,:3],0)*T+hz*(1-T)*al
     ws,hs=W//4,H//4;s=shafts(f,fmt,np.where(al[...,0]>.5,dist,900.)[2::4,2::4][:hs,:ws].copy(),ws,hs);s=cv2.resize(s,(W,H),interpolation=cv2.INTER_CUBIC);cs=np.clip((d*SUN).sum(-1),-1,1);ph=.55+.75*np.clip(cs*.5+.5,0,1)**2
     return c+skyblur(f,fmt,W,H)*(1-al)+(np.float32([1.,.90,.74])*.22)*(s*ph)[...,None]*(.35+.65*al)
