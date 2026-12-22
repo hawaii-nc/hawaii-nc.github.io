@@ -20,10 +20,13 @@ def near(sts,all_,spp,threads=None,name="f"):
     bad=[l for l in (r.stdout+r.stderr).splitlines() if "Error" in l and "CUEW" not in l or "Traceback" in l or l.startswith(("frame","ice"," "))];return bad
 def finish(st,out,q=None,**k):
     w,h=int(st["W"]*st["scale"]),int(st["H"]*st["scale"]);a=np.fromfile(st["far"],np.float32).reshape(h,w,7);lt=[np.array(list(map(float,l.split()))) for l in open(st["light"])]
-    im=Image.fromarray(np.uint8(comp.frame(st,a,comp.exr(st["out"]),lt,seed=st["i"],**k)*255+.5));im.save(out,**({} if q is None else dict(quality=q,method=6)));return im
+    im=Image.fromarray(np.uint8(comp.frame(st,a,comp.exr(st["out"]),lt,seed=st["i"],**k)*255+.5));im.save(out,**(dict(quality=93) if q is None else dict(quality=q,method=6)));return im
 if __name__=="__main__":
     fmt,n,sc,fs,ns,od=sys.argv[1],int(sys.argv[2]),float(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]),sys.argv[6];ix=[int(v) for v in sys.argv[7:]] or range(n);tag=f"{fmt}{n}_{sc:g}";os.makedirs(f"{W}/{tag}",exist_ok=True);os.makedirs(od,exist_ok=True);A=states(fmt,n,sc,tag);B=[A[i] for i in ix];t=time.time()
-    for s in B:far(s,fs)
-    print("far",round(time.time()-t,1),flush=True);t=time.time();[print(l) for l in near(B,A,ns)[:20]];print("near",round(time.time()-t,1),flush=True);t=time.time()
-    for s in B:finish(s,f"{od}/{s['i']:03d}.jpg",92)
-    print("comp",round(time.time()-t,1))
+    q=int(os.environ.get("ORBIT_WEBP","0"));ex="webp" if q else "jpg";B=[s for s in B if not os.path.exists(f"{od}/{s['i']:03d}.{ex}")] # ORBIT_WEBP=quality writes the site's files; whatever exists is kept
+    for c in range(0,len(B),9):
+        P=B[c:c+9]
+        for s in P:far(s,fs)
+        [print(l) for l in near(P,A,ns)[:20] if not l.startswith("  ")]
+        for s in P:finish(s,f"{od}/{s['i']:03d}.{ex}",q or 92) if q else finish(s,f"{od}/{s['i']:03d}.jpg")
+        print("done",c+len(P),"of",len(B),round(time.time()-t),"s",flush=True)

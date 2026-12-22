@@ -124,7 +124,7 @@ def mat(name,col,rough=.5,metal=0,bump=(),dirt=.25,edge=0,emit=None,alpha=None,i
     return m
 def materials(tex):
     mat("white",(.74,.73,.70),.42,bump=[("noise",9,.004)],dirt=.55,edge=.5,lines=(1.55,.78,.012));mat("paint",(.76,.75,.72),.40,bump=[("noise",14,.002)],dirt=.5,edge=.6)
-    mat("blanket",(.80,.79,.76),.55,bump=[("fold",2.6,.055),("ridge",6,.018)],dirt=.35);mat("gold",(.93,.60,.25),.24,1,bump=[("cell",3.1,.10),("fold",8.5,.030),("ridge",15,.007)],dirt=.12)
+    mat("blanket",(.80,.79,.76),.55,bump=[("fold",2.6,.030),("ridge",6,.010)],dirt=.35);mat("gold",(.93,.60,.25),.24,1,bump=[("cell",3.1,.10),("fold",8.5,.030),("ridge",15,.007)],dirt=.12)
     mat("silver",(.82,.82,.83),.25,1,bump=[("cell",4.0,.07),("ridge",12,.010)],dirt=.15);mat("alu",(.56,.56,.57),.36,1,bump=[("noise",20,.001)],dirt=.4);mat("dark",(.055,.056,.060),.46,.2,bump=[("noise",16,.003)],dirt=.3,edge=.8)
     mat("steel",(.33,.32,.31),.33,1,bump=[("noise",7,.003)],dirt=.6);mat("bell",(.17,.145,.13),.40,1,bump=[("noise",5,.004)],dirt=.6);mat("rad",(.80,.80,.79),.30,bump=[],dirt=.20,lines=(2.45,.115,.010,"y"));mat("orange",(.80,.145,.022),.40,bump=[("noise",14,.002)],dirt=.35,edge=.7);mat("red",(.45,.030,.020),.42,dirt=.4)
     mat("rail",(.72,.46,.07),.42,dirt=.4,edge=.6);mat("copper",(.62,.30,.17),.34,1,bump=[("noise",30,.002)],dirt=.4);mat("tile",(.045,.046,.050),.62,bump=[("noise",20,.003)],dirt=.55,lines=(.32,.30,.012,"y"));mat("skin",(.77,.76,.73),.43,bump=[("noise",12,.002)],dirt=.45,edge=.4,lines=(.92,.30,.006))
@@ -191,6 +191,10 @@ def carrier():
     k.surf("paint",tor(rr,.17,rx),144,18,flip=True);k.surf("steel",cyl(rx+.14,rx+.19,rr+.10,rr+.10),1,96);k.surf("steel",cyl(rx+.19,rx+.1901,rr+.10,rr-.10),1,96);k.surf("steel",cyl(rx+.19,rx+.14,rr-.10,rr-.10),1,96)
     for j in range(24):
         t=j*2*math.pi/24;u=np.array([0,math.cos(t),math.sin(t)]);w=np.array([0,-math.sin(t),math.cos(t)]);ro=np.stack([[1,0,0],u,w],1);c=np.array([rx-.02,0,0])+u*(rr+.02);k.box("copper",c,(.34,.44,.17),.03,ro);k.box("orange" if j%4==0 else "paint",c+u*.02,(.40,.50,.055),.015,ro);k.box("dark",c-u*.26,(.10,.06,.12),.01,ro)
+    for j in range(72):t=(j+.5)*2*math.pi/72;u=np.array([0,math.cos(t),math.sin(t)]);q=np.array([rx+.19,0,0])+u*rr;k.tube("dark",q,q+[.004,0,0],.021,14);k.tube("alu",q,q+[.013,0,0],.0135,6)
+    for rad,m,r0 in[(rr-.235,"dark",.017),(rr-.275,"orange",.011),(rr-.300,"dark",.012)]:
+        q=[np.array([rx-.03+.012*math.sin(j*1.7+rad*9),(rad+.008*math.sin(j*2.3))*math.cos(j*2*math.pi/96),(rad+.008*math.sin(j*2.3))*math.sin(j*2*math.pi/96)]) for j in range(97)];k.path(m,q,r0,8)
+    for j in range(24):t=(j+.5)*2*math.pi/24;u=np.array([0,math.cos(t),math.sin(t)]);k.tube("alu",np.array([rx-.075,0,0])+u*(rr-.27),np.array([rx+.015,0,0])+u*(rr-.27),.055,10)
     for j in range(3):
         t=math.pi/2+j*2*math.pi/3;u=np.array([0,math.cos(t),math.sin(t)]);w=np.array([0,-math.sin(t),math.cos(t)]);p=[np.array([rx+dx,0,0])+u*rd for dx,rd in[(.02,rr+.20),(.42,rr+.26),(.85,rr+.46)]]
         for a1,b1,wd in[(0,1,.34),(1,2,.24)]:
@@ -252,6 +256,8 @@ def scout():
     rx=4.62;k.surf("paint",cyl(4.40,rx,1.36,1.46),1,96);k.surf("steel",cyl(rx,rx+.05,1.50),1,96);k.surf("steel",cyl(rx+.05,rx+.051,1.50,1.34),1,96);k.surf("steel",cyl(rx+.05,4.40,1.34,1.30),1,96)
     for j in range(6):
         t=j*math.pi/3+math.pi/6;u=np.array([0,math.cos(t),math.sin(t)]);k.tube("paint",np.array([3.75,0,0])+u*np.array([1,.96,.86]),np.array([4.5,0,0])+u*1.40,.055,10);k.box("orange",np.array([4.5,0,0])+u*1.42,(.22,.20,.20),.03)
+    for j in range(60):t=(j+.5)*2*math.pi/60;u=np.array([0,math.cos(t),math.sin(t)]);q=np.array([rx+.051,0,0])+u*1.42;k.tube("dark",q,q+[.004,0,0],.019,14);k.tube("alu",q,q+[.012,0,0],.012,6);q=np.array([rx-.05,0,0])+u*1.452;k.tube("alu",q,q+u*.016,.016,6)
+    for sg in(-1,1):k.path("dark",[(3.7,sg*.62,.62),(3.95,sg*.82,.80),(4.25,sg*.93,.93),(4.5,sg*.97,.97)],.016,8);k.path("orange",[(3.7,sg*.58,.65),(3.95,sg*.77,.85),(4.25,sg*.90,.97),(4.5,sg*.94,1.0)],.010,8)
     # windscreen and side windows, fitted to the hull
     for v0,v1 in[(-.075,-.006),(.006,.075),(-.150,-.087),(.087,.150)]:k.surf("dark",body,8,12,(.215,.345),(v0-.004,v1+.004),off=.010);k.surf("glass",body,8,12,(.226,.334),(v0+.003,v1-.003),off=.022)
     for u in(.40,.455,.51):

@@ -112,7 +112,7 @@ bool planetHit(V o,V d,D&te,V&C,V&T,Rng&g){ // te = distance used for ordering
   C=V(0);T=V(1);air(AP,a,b,d,t0,tE,hit,C,T,g,sh,S,ls);
   if(hit){V n=a+b*s0;V nn=nrm(V(n.x,n.y,n.z/OBL));D la=asin(cl(n.z,-1,1)),lo=atan2(n.y,n.x)+LON0;V alb=planet.at(lo/(2*PI)-floor(lo/(2*PI)),.5+la/PI);
     D mu=max(.02,-dot(nn,d));V c(0);for(int s=0;s<NS;s++){D m0=dot(nn,lt[s]);D m=m0>0?m0:0;/* light seeps a little past the terminator through the cloud tops */D soft=.5*(m0+sqrt(m0*m0+.0016));V tr=AP.sun(n*(1+1e-4),ls[s]);if(m0<0)tr=V(0);D mk=pow(max(m,1e-6),.82)*pow(mu,-.18);c=c+S[s].col*alb*tr*sh[s]*mk+S[s].col*alb*V(.9,.55,.3)*(soft-max(m0,0.))*.35*sh[s];}
-    c=c+mix(alb,V(dot(alb,V(.3,.6,.1))),.45)*V(.92,1.,1.10)*ringshineAt(nn)*.26;
+    c=c+mix(alb,V(dot(alb,V(.3,.6,.1))),.45)*V(.80,1.,1.28)*ringshineAt(nn)*.52;
     C=C+T*c;T=V(0);}
   return true;
 }
@@ -124,7 +124,7 @@ bool moonHit(V o,V d,D&te,V&C,V&T,Rng&g){
     D u,v;uv(n,u,v);V tc=cloud.at(u,v);D h=tc.x,cv=tc.y;V c(0);D mu=max(.03,-dot(n,d));
     for(int s=0;s<NS;s++){D m0=dot(n,l[s]);if(m0<-.02)continue;V tr=AM.sun(n*(1+1e-4),l[s]);V E=S[s].col*tr;
       V lt=l[s]-n*m0;D ll=len(lt);D shd=1,rel=0;if(ll>1e-3){lt=lt*(1/ll);D e=.0035;D u2,v2;uv(nrm(n+lt*e),u2,v2);D h2=cloud.at(u2,v2).x;uv(nrm(n+lt*(e*3)),u2,v2);D h3=cloud.at(u2,v2).x;rel=(h-h2)*1.6+(h-h3)*.7;D k=.5/max(.12,m0);shd=exp(-max(0.,h2-h)*k*2.2-max(0.,h3-h)*k*1.4);}
-      D m=max(0.,m0);V H=nrm(l[s]-d);D nh=dot(n,H),lh=max(1e-3,dot(l[s],H));D F=.02+.98*pow(1-lh,5);D sg=.022,t2=(1-nh*nh)/(nh*nh);D Dn=exp(-t2/sg)/(PI*sg*nh*nh*nh*nh);D sm2=2/(1+sqrt(1+sg*2*(1-mu*mu)/(mu*mu)));D sm0=2/(1+sqrt(1+sg*2*(1-m*m)/max(1e-4,m*m)));D gl=m>0?F*Dn*sm2*sm0/(4*mu)/1.0:0;
+      D m=max(0.,m0);V H=nrm(l[s]-d);D nh=dot(n,H),lh=max(1e-3,dot(l[s],H));D F=.02+.98*pow(1-lh,5);D sg=.011,t2=(1-nh*nh)/(nh*nh);D Dn=exp(-t2/sg)/(PI*sg*nh*nh*nh*nh);D sm2=2/(1+sqrt(1+sg*2*(1-mu*mu)/(mu*mu)));D sm0=2/(1+sqrt(1+sg*2*(1-m*m)/max(1e-4,m*m)));D gl=m>0?F*Dn*sm2*sm0/(4*mu)/1.0:0;
       V sea=E*(V(.004,.013,.020)*m+V(gl*PI*.32));V cl_=E*V(.86,.87,.88)*(pow(m,.8)*cl(.86+rel,.25,1.35));c=c+mix(sea*shd,cl_*(.4+.6*shd),cv);}
     V pd=nrm(V(0)-M);D pm=max(0.,dot(n,pd)*.8+.2);c=c+planetShine*pm*mix(V(.02,.035,.045),V(.75),cv)*.30;
     C=C+T*c;T=V(0);}
@@ -151,8 +151,8 @@ int main(int c,char**v){
   for(int s=0;s<2;s++){string p=s?"sunb":"suna";S[s].d=nrm(jv(p,V(1,0,.15)));S[s].col=jv(p+"col",V(1));S[s].rad=jd(p+"rad",.014);S[s].t=nrm(cross(S[s].d,V(0,0,1)));S[s].b=cross(S[s].d,S[s].t);}
   NS=S[1].col.x+S[1].col.z>0?2:1;
   AP.R=1;AP.H[0]=.0030;AP.H[1]=.0019;AP.beta[0]=V(.16,.34,.72)*(jd("air",1)*.36/.0030);AP.beta[1]=V(.40,.52,.72)*(jd("haze",1)*.34/.0019);AP.top=.030;AP.g=.80;AP.det=.030;AP.detH=.0115;
-  AM.R=1;AM.H[0]=.0072;AM.H[1]=.0024;AM.beta[0]=V(.14,.33,.80)*(jd("mair",1)*.30/.0072);AM.beta[1]=V(.10,.11,.12)*(jd("mhaze",1)/.0024);AM.top=.070;AM.g=.78;AM.det=0;AM.detH=.02;
-  M=jv("moon",V(9,9,9));RM=jd("moonr",.06);planetShine=jv("pshine",V(.02,.017,.013));ringDim=jv("rdim",V(.0016,.0015,.0014));NEAR0=jd("near",0,0);NEAR1=jd("near",0,1);
+  AM.R=1;AM.H[0]=.0072;AM.H[1]=.0024;AM.beta[0]=V(.14,.33,.80)*(jd("mair",1)*.30/.0072);AM.beta[1]=V(.045,.050,.056)*(jd("mhaze",1)/.0024);AM.top=.070;AM.g=.78;AM.det=0;AM.detH=.02;
+  M=jv("moon",V(9,9,9));RM=jd("moonr",.06);planetShine=jv("pshine",V(.0085,.0105,.0150));ringDim=jv("rdim",V(.0016,.0015,.0014));NEAR0=jd("near",0,0);NEAR1=jd("near",0,1);
   ringshine();
   int W=(int)jd("res",960,0),Hh=(int)jd("res",540,1),N=(int)jd("spp",8);V P=jv("pos",V(-3,1,.01));V F=nrm(jv("fwd",V(1,0,0))),U=jv("up",V(0,0,1)),R=nrm(cross(F,U));U=cross(R,F);D tw=jd("tanw",.36);bool env=jd("env",0)>0;
   // light arriving at the camera, for the lamps in Blender

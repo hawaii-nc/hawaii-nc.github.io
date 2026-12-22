@@ -24,21 +24,21 @@ im.file_format="OPEN_EXR_MULTILAYER";im.color_depth="16";im.exr_codec="DWAA" if 
 def rocks():
     r=np.random.default_rng(3);col=bpy.data.collections.new("rocks");import bmesh
     m=bpy.data.materials.new("ice");m.use_nodes=True;n=m.node_tree;b=n.nodes["Principled BSDF"];N=lambda t:n.nodes.new(t);L=n.links.new;tc=N("ShaderNodeTexCoord");oi=N("ShaderNodeObjectInfo");no=N("ShaderNodeTexNoise");no.inputs["Scale"].default_value=2.2;no.inputs["Detail"].default_value=9;no.inputs["Roughness"].default_value=.68;L(tc.outputs["Object"],no.inputs["Vector"])
-    cr=N("ShaderNodeValToRGB");e=cr.color_ramp.elements;e[0].position=.36;e[0].color=(.50,.47,.43,1);e[1].position=.55;e[1].color=(.93,.945,.95,1);L(no.outputs[0],cr.inputs[0]);L(cr.outputs[0],b.inputs["Base Color"]);b.inputs["Roughness"].default_value=.30;b.inputs["Subsurface Weight"].default_value=.85;b.inputs["Subsurface Radius"].default_value=(.9,1.,1.12);b.inputs["Subsurface Scale"].default_value=.55;b.inputs["IOR"].default_value=1.31
-    n2=N("ShaderNodeTexNoise");n2.inputs["Scale"].default_value=7;n2.inputs["Detail"].default_value=8;L(tc.outputs["Object"],n2.inputs["Vector"]);bp=N("ShaderNodeBump");bp.inputs["Distance"].default_value=.06;bp.inputs["Strength"].default_value=.9;L(n2.outputs[0],bp.inputs["Height"]);L(bp.outputs[0],b.inputs["Normal"])
+    cr=N("ShaderNodeValToRGB");e=cr.color_ramp.elements;e[0].position=.40;e[0].color=(.50,.485,.46,1);e[1].position=.53;e[1].color=(.93,.945,.95,1);L(no.outputs[0],cr.inputs[0]);L(cr.outputs[0],b.inputs["Base Color"]);b.inputs["Roughness"].default_value=.46;b.inputs["Subsurface Weight"].default_value=.60;b.inputs["Subsurface Radius"].default_value=(.80,1.,1.22);b.inputs["Subsurface Scale"].default_value=.24;b.inputs["IOR"].default_value=1.31
+    n2=N("ShaderNodeTexNoise");n2.inputs["Scale"].default_value=5;n2.inputs["Detail"].default_value=10;n2.inputs["Roughness"].default_value=.66;L(tc.outputs["Object"],n2.inputs["Vector"]);bp=N("ShaderNodeBump");bp.inputs["Distance"].default_value=.11;bp.inputs["Strength"].default_value=.8;L(n2.outputs[0],bp.inputs["Height"]);L(bp.outputs[0],b.inputs["Normal"])
     for i in range(12):
         me=bpy.data.meshes.new(f"rock{i}");bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=6,radius=1);bm.to_mesh(me);bm.free();v=np.empty(len(me.vertices)*3);me.vertices.foreach_get("co",v);v=v.reshape(-1,3);v/=np.linalg.norm(v,axis=1)[:,None]
         k=r.integers(11,20);nn=r.standard_normal((k,3));nn/=np.linalg.norm(nn,axis=1)[:,None];d=r.uniform(.62,1.02,k);q=np.maximum(v@nn.T,1e-3)/d;rad=(np.sum(np.maximum(q,.45)**26,1)+.95**26)**(-1/26) # planes cut from a ball: fractured ice
         w=0
         for o in range(7):
-            f=1.6*1.9**o;u=r.standard_normal((5,3))*f;ph=r.uniform(0,6.3,5);w=w+np.abs(np.sin(v@u.T+ph).sum(1)/5)*.105/1.62**o
+            f=1.6*1.9**o;u=r.standard_normal((5,3))*f;ph=r.uniform(0,6.3,5);w=w+np.abs(np.sin(v@u.T+ph).sum(1)/5)*.15/1.60**o
         rad=rad*(1.05-w);v=v*rad[:,None]*r.uniform(.72,1.15,3);me.vertices.foreach_set("co",v.ravel());me.polygons.foreach_set("use_smooth",[True]*len(me.polygons));me.materials.append(m);me.update();o=bpy.data.objects.new(me.name,me);col.objects.link(o)
     return col
 def field(col,fr):
     """Boulders around the camera's path, power-law sizes; they thin out where the far renderer's sheet takes over."""
     r=np.random.default_rng(17);P=[];Z=[];drift=[f["drift"] for f in fr]
-    for lo,hi,reach,dens in[(.16,.45,170,.055),(.45,1.2,700,.0125),(1.2,3.2,3400,.0016),(3.2,8.5,3600,.00020)]:
-        n=int(dens*(2*reach)**2);p=np.stack([r.uniform(-reach,reach,n),r.uniform(-reach,reach,n),r.standard_normal(n)*(7.5 if hi<3 else 5)],1);u=r.random(n);s=1/np.sqrt((1-u)/lo**2+u/hi**2);d=np.hypot(p[:,0],p[:,1]);k=r.random(n)<1-np.clip((d-1500)/1900,0,1)**1.5*(d>1500)
+    for lo,hi,reach,dens in[(.16,.45,170,.055),(.45,1.2,700,.0125),(1.2,3.2,3400,.0015),(3.2,12.5,3600,.00021)]:
+        n=int(dens*(2*reach)**2);p=np.stack([r.uniform(-reach,reach,n),r.uniform(-reach,reach,n),r.standard_normal(n)*(7.5 if hi<3 else 5)],1);u=r.random(n);s=1/np.sqrt((1-u)/lo**2+u/hi**2);d=np.hypot(p[:,0],p[:,1]);cl=sum(np.sin(p[:,0]*a1+p[:,1]*b1+c1) for a1,b1,c1 in((.021,.050,1.),(-.013,.034,4.),(.052,.021,2.),(.0061,.0140,.5),(.09,-.06,3.)));k=r.random(n)<(1-np.clip((d-1500)/1900,0,1)**1.5*(d>1500))*np.clip(.62+.42*cl,.06,1.5) # the ring clumps under its own gravity
         an=np.arctan2(p[:,1],p[:,0]);k&=(d<220)|(np.abs((an-math.radians(-4)+np.pi)%(2*np.pi)-np.pi)<.80);P.append(p[k]);Z.append(s[k])
     p=np.concatenate(P);s=np.concatenate(Z)
     # leave clear water around the ships and the lens as they pass
@@ -61,9 +61,11 @@ for f in KEEP:f["bow"]=list(pose(f)[1])
 ICE=None
 for f in FR:
     t0=time.time();sc=f["scale"];S.render.resolution_x,S.render.resolution_y=int(f["W"]*sc),int(f["H"]*sc);cam.data.angle=2*math.atan(f["tanw"]);F,U,Q=map(Vector,(f["fwd"],f["up"],f["right"]));cam.matrix_world=Matrix((Q,U,-F)).transposed().to_4x4()
+    dof=cam.data.dof;dof.use_dof=bool(f.get('focus'));dof.focus_distance=f.get('focus') or 10;dof.aperture_fstop=f.get('fstop',2.8)
     m,b=pose(f);C.matrix_world=m;g,dy,dz,dr=f["dock"];M.matrix_parent_inverse=Matrix();M.location=(36.69+4.67+g,dy,dz);M.rotation_euler=(math.radians(dr),math.radians(min(9,abs(dz)*.8)),math.pi+math.radians(max(-14,min(14,dy*.9))))
     T=[list(map(float,l.split())) for l in open(f["light"])]
     for l,d,c,tr in((LA,f["suna"],f["cola"],T[0]),(LB,f["sunb"],f["colb"],T[1])):e=[c[i]*tr[i] for i in range(3)];mx=max(max(e),1e-9);l.data.color=[v/mx for v in e];l.data.energy=math.pi*mx;l.rotation_euler=Vector(d).to_track_quat("Z","Y").to_euler();l.hide_render=mx<1e-6
+    for n,g in(f.get('emit') or {}).items():ship.MAT[n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=g
     if env.image:bpy.data.images.remove(env.image)
     env.image=bpy.data.images.load(f["env"]);bg.inputs[1].default_value=f.get('fill',1)
     for l,e in FL:l.data.energy=e*f.get('flood',900)

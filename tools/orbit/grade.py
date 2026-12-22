@@ -19,7 +19,7 @@ def stars(W,H,fwd,up,tanw,seed=5,mag=9.2):
     return im
 A=np.array([[.856627153,.0951212405,.0482516061],[.137318973,.761241991,.101439036],[.111898213,.0767994186,.811302368]],f4)
 B=np.array([[1.12710058,-.110606643,-.0164939387],[-.141329763,1.1578237,-.0164939387],[-.141329763,-.110606643,1.25193641]],f4)
-def tone(c,contrast=1.12,sat=1.06):
+def tone(c,contrast=1.12,sat=1.22):
     c=np.maximum(c@A.T,1e-10);x=np.clip((np.log2(c)+12.47393)/(12.47393+4.026069),0,1);x2=x*x;x4=x2*x2
     y=15.5*x4*x2-40.14*x4*x+31.96*x4-6.868*x2*x+.4298*x2+.1191*x-.00232
     y=np.clip(y,0,1);p=.42;y=np.where(y<p,p*(y/p)**contrast,1-(1-p)*((1-y)/(1-p))**(1+(contrast-1)*.35));l=(y@np.array([.2126,.7152,.0722],f4))[...,None];y=l+(y-l)*sat
@@ -32,10 +32,10 @@ def glare(c,W,H,amt=1.):
     sx=np.where(np.arange(pw)<pw/2,np.arange(pw),np.arange(pw)-pw)[None];sy=np.where(np.arange(ph)<ph/2,np.arange(ph),np.arange(ph)-ph)[:,None];th=np.arctan2(sy,sx)+.31
     spike=(np.abs(np.cos(3*th))**2600)*np.exp(-r/70)/(1+r*.16)
     for i,(k1,k2,k3) in enumerate([(1.0,1.0,1.0),(1.,.95,.90),(1.05,.94,.86)]):
-        p=k1*.030*np.exp(-(r/2.6)**2)/(np.pi*2.6**2)+k2*.0056/(2*np.pi)*14*(r*r+14**2)**-1.5+k3*.0011/(2*np.pi)*80*(r*r+80**2)**-1.5+.00016*spike/60;p=p/(u*u)
+        p=k1*.030*np.exp(-(r/2.6)**2)/(np.pi*2.6**2)+k2*.0056/(2*np.pi)*14*(r*r+14**2)**-1.5+k3*.0006/(2*np.pi)*80*(r*r+80**2)**-1.5+.00005*spike/60;p=p/(u*u)
         out[...,i]=F.irfft2(F.rfft2(s[...,i],(ph,pw),workers=4)*F.rfft2(p.astype(f4),workers=4),(ph,pw),workers=4)[:h,:w]
     import cv2;return cv2.resize(out,(c.shape[1],c.shape[0]),interpolation=cv2.INTER_LINEAR)*amt
-def finish(lin,exp,seed=0,gl=1.,vig=.16,grain=.011,lift=(.0060,.0068,.0098),sat=1.06,contrast=1.12):
+def finish(lin,exp,seed=0,gl=1.,vig=.16,grain=.0075,lift=(.0060,.0068,.0098),sat=1.22,contrast=1.12):
     H,W=lin.shape[:2];c=np.minimum(lin,9000)+glare(lin,W,H,gl);y,x=np.mgrid[0:H,0:W].astype(f4);r=((x/W-.5)**2*(W/H)**.5*1.4+(y/H-.5)**2*(H/W)**.5*1.4)*2;c=c*(1-vig*np.clip(r,0,1.3)[...,None])*exp
     o=tone(c,contrast,sat);n=np.random.default_rng(seed);g=gf(n.standard_normal((H,W)).astype(f4),.55);g/=g.std();l=o.mean(-1,keepdims=True);o=o+g[...,None]*grain*(.25+1.5*np.sqrt(np.clip(l,0,1))*(1-l*.8));li=np.array(lift,f4);o=li+o*(1-li)
     return np.clip(o,0,1)

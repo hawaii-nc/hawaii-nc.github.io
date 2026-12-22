@@ -40,7 +40,7 @@ if "m" in only:
     band=.25*np.cos(np.radians(la*5.2))-.05                                  # wetter tropics and storm tracks, drier belts between
     s=.95*samp(a,X+A[2,...,0],A[2,...,1])+.55*samp(b,(X+A[1,...,0])*2,A[1,...,1]*2%1)+.34*samp(b,(X+A[0,...,0])*5,A[0,...,1]*5%1)
     fine=fbm(r,h//2,w//2,5,3,.7);s+=.20*np.repeat(np.repeat(fine,2,0),2,1)
-    s=s/s.std()*.9+band*1.6-.30;ht=np.clip(1/(1+np.exp(-1.9*s)),0,1);cov=np.clip((ht-.40)/.36,0,1)**1.25
+    s=s/s.std()*1.15+band*1.5-.62;ht=np.clip(1/(1+np.exp(-1.9*s)),0,1);cov=np.clip((ht-.40)/.36,0,1)**1.25
     np.round(np.stack([ht,cov],-1)*65535).astype(np.uint16).tofile(D+"/cloud.u16")
     from PIL import Image;Image.fromarray(np.uint8(cov[::-1]*255)).resize((2048,1024),3).save(D+"/cloud.png")
 if "r" in only:
