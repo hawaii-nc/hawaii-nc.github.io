@@ -27,7 +27,7 @@ let cur=null,raf=0,last=0,t=0,ps=-1,fp=-1,mx=0,my=0,sx=0,sy=0,vis=true,watch=[],
 /* the page's own words */
 function data(){
   if(DATA)return DATA;const h=(e,s)=>{const n=q(s,e);return n?n.innerHTML:""};
-  const jobs=[...new Map([...document.querySelectorAll("#carousel .slide")].map(s=>[s.dataset.no,s])).values()].sort((a,b)=>b.dataset.no.localeCompare(a.dataset.no)).map(s=>{ // newest first; the carousel clones its slides
+  const jobs=[...new Map([...document.querySelectorAll("#carousel .slide")].map(s=>[s.dataset.no,s])).values()].sort((a,b)=>b.dataset.no.localeCompare(a.dataset.no)).map(s=>{ // newest first
     const open=!!q("[data-track]",s),x=(k)=>{const n=q(k,s);return n?n.textContent.trim():""},im=q("img",s);
     return{id:s.dataset.case||"",open,name:open?"Summer 2027":x("h3"),role:open?"Open slot":x(".role"),when:open?"Next":x(".when"),line:open?"Looking for a robotics or autonomy internship.":x(".line"),logo:im?im.getAttribute("src"):""}});
   const projects=[...document.querySelectorAll(".comic-page .panel[data-case]")].map(p=>{const id=p.dataset.case,c=(window.CV_CASES||[]).find(x=>x.id===id)||{},im=q(".art img",p);
@@ -50,6 +50,9 @@ const near=new IntersectionObserver(es=>{es.forEach(e=>{const w=watch.find(x=>x.
 function build(w){
   const d=data(),L=w.labels||{};
   copy.innerHTML=w.hero?w.hero(d):HERO0;$("wdTop").innerHTML=(w.top||top0)(d);$("wdEnd").innerHTML=(w.tail||tail0)(d);
+  /* pictures taken from the page's text get their real size, so the page never jumps when they load */
+  const dim={};document.querySelectorAll(".src img[width]").forEach(i=>dim[i.getAttribute("src")]=i);
+  document.querySelectorAll(".wd img:not([width])").forEach(i=>{const o=dim[i.getAttribute("src")];if(o){i.width=o.getAttribute("width");i.height=o.getAttribute("height")}});
   document.querySelectorAll(".sk-world[data-w]").forEach(e=>{e.textContent=L[e.dataset.w]||e.dataset.d});
   hero.style.height=REDUCE?"":(w.vh||440)+"vh";
   document.querySelectorAll("#wdTop .rise,#wdEnd .rise").forEach(e=>seen.observe(e));

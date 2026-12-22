@@ -10,10 +10,8 @@
 
 [data-skin=converge]{--bg:#0B0F14;--bg2:#10161D;--bone:#ECE7DD;--ash:#A7B0B8;--steel:#5F7C94;--gold:#E0B27A;--rule:rgba(236,231,221,.16);
   --f:"Archivo V",Archivo,"Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.2,.7,.2,1);color-scheme:dark}
-[data-skin=converge] :is(.sk-spider,.sk-cyber,.sk-hail,.sk-craft){display:none}
 [data-skin=converge] .sk-converge{display:inline}
 [data-skin=converge] .cv{display:block}
-[data-skin=converge] :is(#hero,#missions,#projects,#contact,.hm-scene,.universe,.uflash,.foot-fun,.pop-sfx,.sp-back,.hm-beetles,.tracker-dots,.hm-narr){display:none}
 [data-skin=converge] body{background:var(--bg);color:var(--bone);font-family:var(--f);font-size:17px;line-height:1.6}
 [data-skin=converge] :is(h1,h2,h3){font-family:var(--f);letter-spacing:-.015em}
 [data-skin=converge] :is(a,button):focus-visible{outline:2px solid var(--gold);outline-offset:4px}
@@ -136,7 +134,6 @@ button.cv-row:hover b,a.cv-row:hover b{color:var(--gold)}
 [data-skin=converge] #tracker .tk-frame{border:1px solid var(--rule);box-shadow:none;border-radius:0}
 [data-skin=converge] #tracker{--cyan:#E0B27A;--blue:#18222C;--deep:#0B0F14;--night:#0B0F14;--text:#ECE7DD;--dim:#A7B0B8;--cream:#ECE7DD;--cream2:#cfc8ba;--red:#B5523B;--green:#A9C6A0;--yellow:#E0B27A;--p:0px;--u:12.5px;font-family:var(--f)}
 [data-skin=converge] #tracker .stage{background:radial-gradient(120% 90% at 50% 40%,#1D2832,#0B0F14 80%)}
-[data-skin=converge] #tracker :is(.scan,.ticker){display:none}
 [data-skin=converge] #tracker .px{--bg:rgba(11,15,20,.92);--bw:1px;--bc:rgba(236,231,221,.22)}
 [data-skin=converge] #tracker .px:is(::before,::after){clip-path:none}
 [data-skin=converge] #tracker .pcard{--bg:#ECE7DD}
@@ -189,7 +186,7 @@ button.cv-row:hover b,a.cv-row:hover b{color:var(--gold)}
 /* ---------- case files ---------- */
 [data-skin=converge] .cm-wrap{background:rgba(6,9,13,.86)}
 [data-skin=converge] .cm{--p:0px;--bw:1px;--bc:rgba(236,231,221,.2);--bg:#10161D;background:#10161D;border:1px solid var(--rule);color:var(--bone);font-family:var(--f)}
-[data-skin=converge] .cpx:is(::before,::after),[data-skin=converge] :is(.cm-scan,.cm-live){display:none}
+[data-skin=converge] .cpx:is(::before,::after){display:none}
 [data-skin=converge] .cm-readout::after{display:none}
 [data-skin=converge] :is(.cm-head,.cm-foot){font-size:.95rem;text-transform:none;color:var(--ash);border-color:var(--rule);border-width:1px}
 [data-skin=converge] .cm-head::after{background:var(--gold)}
