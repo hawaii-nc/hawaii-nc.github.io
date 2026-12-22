@@ -20,21 +20,22 @@
 <link rel="preload" as="image" href="assets/img/nasa-armstrong.webp" fetchpriority="high">
 <script>
 document.documentElement.classList.add("js");
-/* theme: "spider", "cyber", "hail" or "craft", picked at random for each new visit. ?theme=spider|cyber|hail|craft forces one, and a switch
+/* theme: "spider", "cyber", "hail", "craft" or "converge", picked at random for each new visit. ?theme=spider|cyber|hail|craft|converge forces one, and a switch
    sticks for the rest of the visit (sessionStorage). Set before first paint so there's no flash. */
 (function(){
   window.ncCyFonts=function(){if(document.getElementById("cyFonts"))return;const l=document.createElement("link");l.id="cyFonts";l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family=Anton&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap";document.head.appendChild(l)};
   window.ncHmFonts=function(){if(document.getElementById("hmFonts"))return;const l=document.createElement("link");l.id="hmFonts";l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap";document.head.appendChild(l)};
-  const OK=["spider","cyber","hail","craft"];let t=null;try{t=new URLSearchParams(location.search).get("theme")}catch(e){}
+  const OK=["spider","cyber","hail","craft","converge"];let t=null;try{t=new URLSearchParams(location.search).get("theme")}catch(e){}
   if(!OK.includes(t)){try{t=sessionStorage.getItem("nc-skin")}catch(e){}}
   if(!OK.includes(t))t=OK[Math.floor(Math.random()*OK.length)];
   try{sessionStorage.setItem("nc-skin",t);localStorage.removeItem("nc-skin")}catch(e){}
   if(t==="cyber"){document.documentElement.dataset.skin="cyber";ncCyFonts()}
   if(t==="hail"){document.documentElement.dataset.skin="hail";ncHmFonts()}
   if(t==="craft")document.documentElement.dataset.skin="craft";
-  window.ncChrome=function(k){const m=document.getElementById("themeColor");if(m)m.content=k==="cyber"?"#06080F":k==="hail"?"#000000":k==="craft"?"#1D150D":"#FFFFFF"};ncChrome(t);
+  if(t==="converge")document.documentElement.dataset.skin="converge";
+  window.ncChrome=function(k){const m=document.getElementById("themeColor");if(m)m.content=k==="cyber"?"#06080F":k==="hail"?"#000000":k==="craft"?"#1D150D":k==="converge"?"#0B0F14":"#FFFFFF"};ncChrome(t);
 })();
 /* lite mode: fewer moving parts for Data Saver and slow connections. "nc-lite" holds the visitor's own choice
    ("1" on, "0" off). Slower hardware does NOT get lite: it gets a lower quality step from ncPerf below, so
@@ -2054,6 +2055,7 @@ html.lite .pw-strip{image-rendering:pixelated}
 .warp.to-mc .wt small{font:400 clamp(1rem,3vw,1.5rem)/1.2 "Pix",sans-serif;color:#A8A8A8}
 @media (prefers-reduced-motion:reduce){[data-skin=craft] :is(.mc-splash,.hero h1 span){animation:none}}
 </style>
+<link rel="stylesheet" href="assets/css/convergence.css">
 </head>
 <body>
 
@@ -2062,9 +2064,9 @@ html.lite .pw-strip{image-rendering:pixelated}
     <a class="logo" href="#top">Nathan Chong</a>
     <nav class="nav" id="nav">
       <a href="#eva" class="hm-only">Spacewalk</a>
-      <a href="#missions"><span class="sk-spider">Missions</span><span class="sk-cyber">Gigs</span><span class="sk-hail">Mission log</span><span class="sk-craft">Quest log</span></a>
-      <a href="#projects"><span class="sk-spider">Projects</span><span class="sk-cyber">Builds</span><span class="sk-hail">Experiments</span><span class="sk-craft">Builds</span></a>
-      <a href="#tracker"><span class="sk-spider">Tracker</span><span class="sk-cyber">Trace</span><span class="sk-hail">Navigation</span><span class="sk-craft">Map</span></a>
+      <a href="#missions"><span class="sk-spider">Missions</span><span class="sk-cyber">Gigs</span><span class="sk-hail">Mission log</span><span class="sk-craft">Quest log</span><span class="sk-converge">Work</span></a>
+      <a href="#projects"><span class="sk-spider">Projects</span><span class="sk-cyber">Builds</span><span class="sk-hail">Experiments</span><span class="sk-craft">Builds</span><span class="sk-converge">Projects</span></a>
+      <a href="#tracker"><span class="sk-spider">Tracker</span><span class="sk-cyber">Trace</span><span class="sk-hail">Navigation</span><span class="sk-craft">Map</span><span class="sk-converge">Map</span></a>
       <a href="#contact">Contact</a>
       <a href="resume (3).pdf">Resume</a>
     </nav>
@@ -2082,6 +2084,7 @@ html.lite .pw-strip{image-rendering:pixelated}
         <button type="button" role="menuitemradio" class="sm-cyber" data-skin-to="cyber"><b>Night City</b><small>Earth-2077 · cyberpunk</small></button>
         <button type="button" role="menuitemradio" class="sm-hail" data-skin-to="hail"><b>Hail Mary</b><small>Tau Ceti · 11.9 light-years</small></button>
         <button type="button" role="menuitemradio" class="sm-craft" data-skin-to="craft"><b>Overworld</b><small>Block world · survival mode</small></button>
+        <button type="button" role="menuitemradio" class="sm-converge" data-skin-to="converge"><b>Convergence</b><small>Two New Yorks · film</small></button>
       </div>
     </div>
     <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav">
@@ -2091,6 +2094,21 @@ html.lite .pw-strip{image-rendering:pixelated}
 </header>
 
 <main id="top">
+
+  <!-- CONVERGENCE (its own layout): the hero is here, the sections are built by assets/js/convergence.js from the text below -->
+  <section class="cv cv-hero" id="cvHero"><div class="cv-stage">
+    <div class="cv-world" aria-hidden="true">
+      <img class="cv-sky" data-src="assets/img/converge/sky.webp" width="1920" height="760" alt=""><canvas class="cv-skygl"></canvas><div class="cv-dim"></div>
+      <img class="cv-low" data-src="assets/img/converge/lower.webp" width="1920" height="490" alt="">
+      <img class="cv-up" data-src="assets/img/converge/upper.webp" width="1920" height="720" alt="">
+    </div>
+    <canvas class="cv-debris" aria-hidden="true"></canvas><div class="cv-foot"></div><div class="cv-glow"></div>
+    <div class="cv-title"><h1><span>Nathan</span> <span>Chong</span></h1></div>
+    <div class="cv-lead"><div class="wrap"><p>Robots, drones, and the embedded software that keeps them from crashing.</p>
+      <div class="cv-act"><a class="cv-btn on" href="#projects">See my projects</a><a class="cv-btn" href="resume (3).pdf">Resume</a></div></div></div>
+    <div class="cv-dark"></div>
+  </div></section>
+  <div class="cv" id="cvTop"></div>
 
   <!-- HERO -->
   <section class="hero" id="hero">
@@ -2259,7 +2277,7 @@ html.lite .pw-strip{image-rendering:pixelated}
 
         <div class="hud">
           <div class="title px">
-            <h2><span class="sk-spider">NATHAN TRACKER</span><span class="sk-cyber">NC//TRACE: NATHAN</span><span class="sk-hail">NAV // NATHAN</span><span class="sk-craft">MAP // NATHAN</span></h2>
+            <h2><span class="sk-spider">NATHAN TRACKER</span><span class="sk-cyber">NC//TRACE: NATHAN</span><span class="sk-hail">NAV // NATHAN</span><span class="sk-craft">MAP // NATHAN</span><span class="sk-converge">Where I’ve been</span></h2>
             <p class="q">Where is Nathan going for Summer 2027?</p>
             <div class="stats" id="stats"></div>
             <div class="lastseen" id="lastseen"><i></i><span></span></div>
@@ -2432,6 +2450,8 @@ html.lite .pw-strip{image-rendering:pixelated}
     </div>
   </section>
 
+  <div class="cv" id="cvEnd"></div>
+
 </main>
 
 <!-- project case files (tracker-style pop-up) -->
@@ -2455,7 +2475,7 @@ html.lite .pw-strip{image-rendering:pixelated}
   <div class="sp-next"><b>Next issue</b><span>Summer 2027: destination unknown.</span><a href="#tracker" data-track="y2027">Track the signal ▸</a></div>
   <p class="sp-indicia">NC Comics No.1, Fall 2026. Written by Nathan Chong. Penciled at UH M&#257;noa, inked in the Mojave, lettered in Bangers. No drones were harmed. Most of them docked.</p>
 </div>
-<p>Nathan Chong, 2026. <span class="sk-spider">Made somewhere in the Mojave.</span><span class="sk-cyber">Made somewhere in the Mojave. Or Night City. Hard to tell.</span><span class="sk-hail">Made somewhere in the Mojave. Transmitted from 11.9 light-years out.</span><span class="sk-craft">Made somewhere in the Mojave. Fan-made block world, not affiliated with Mojang or Microsoft.</span></p>
+<p>Nathan Chong, 2026. <span class="sk-spider">Made somewhere in the Mojave.</span><span class="sk-cyber">Made somewhere in the Mojave. Or Night City. Hard to tell.</span><span class="sk-hail">Made somewhere in the Mojave. Transmitted from 11.9 light-years out.</span><span class="sk-craft">Made somewhere in the Mojave. Fan-made block world, not affiliated with Mojang or Microsoft.</span><span class="sk-converge">Made somewhere in the Mojave. City photography from Unsplash.</span></p>
 <div class="foot-fun"><button class="foot-btn" id="uSwitch" type="button">Switch universe ⟳</button></div>
 <div class="foot-lite"><button class="lite-btn" id="liteBtn" type="button" aria-pressed="false">Lite mode: <b>off</b></button><span>Fewer effects, smoother on older phones.</span></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2849,13 +2869,15 @@ const COL_SP={land:"#3F7EE8",land2:"#4B8AF0",coast:"#96E0F7",grat:"rgba(150,224,
 const COL_CY={land:"#0C2A33",land2:"#123A45",coast:"#FCEE0A",grat:"rgba(252,238,10,.07)",eq:"rgba(255,42,61,.35)"};
 /* Hail Mary: slate land, an amber coast, the equator drawn as a Petrova-red line */
 const COL_HM={land:"#141C2C",land2:"#1A2438",coast:"#FFB23E",grat:"rgba(255,178,62,.06)",eq:"rgba(255,106,43,.45)"};
+const COL_CV={land:"#3A4853",land2:"#44545F",coast:"#C9A273",grat:"rgba(236,231,221,.05)",eq:"rgba(224,178,122,.3)"}; // Convergence: slate land, dusk-gold coast
+const isCv=()=>document.documentElement.dataset.skin==="converge";
 const COL_MC={land:"#6E9A43",land2:"#7DAA4D",coast:"#E3D19A",grat:"rgba(255,255,255,.07)",eq:"rgba(255,255,85,.35)"}; // Overworld: grass on a water map
 const isCy=()=>document.documentElement.dataset.skin==="cyber",isHm=()=>document.documentElement.dataset.skin==="hail",isMc=()=>document.documentElement.dataset.skin==="craft";
 document.addEventListener("skinchange",()=>invalidate());
 function level(){for(const L of LEVELS)if(L.c*view.s>=5.2)return L;return LEVELS[LEVELS.length-1]}
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  const s=view.s,L=level(),cp=L.c*s,COL=isCy()?COL_CY:isHm()?COL_HM:isMc()?COL_MC:COL_SP;
+  const s=view.s,L=level(),cp=L.c*s,COL=isCy()?COL_CY:isHm()?COL_HM:isMc()?COL_MC:isCv()?COL_CV:COL_SP;
   const gap=cp<4?0:Math.max(1,Math.round(cp*.13));
   // graticule
   ctx.lineWidth=1;
@@ -3217,7 +3239,7 @@ function whenBooted(f){booted?f():onBoot.push(f)}
   // the initialization plays the first time the tracker scrolls into view
   const io=new IntersectionObserver(([e])=>{
     if(!e.isIntersecting||e.intersectionRatio<.35)return;io.disconnect();
-    const lines=isMc()
+    const lines=isCv()?["Loading map",`${confirmed.length} places`]:isMc()
       ?["> LOADING WORLD...","> GENERATING TERRAIN......OK",`> ${confirmed.length} WAYPOINTS FOUND`,"> SUMMER 2027: CHUNK NOT LOADED YET"]
       :isHm()
       ?["> NAV COMPUTER ONLINE","> PLOTTING KNOWN POSITIONS......OK",`> ${confirmed.length} CONTACTS LOGGED`,"> SUMMER 2027: BEYOND THE PETROVA LINE"]
@@ -3363,6 +3385,7 @@ const CASES=[
   stack:["Team lead","Comms","Navigation","Autonomy","Systems engineering"],
   photos:[{src:"assets/img/projects/anteres-render.webp",cap:"Concept render",pos:"70% 50%"}] }
 ];
+window.CV_CASES=CASES;
 
 (function(){
 const REDUCE=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3382,7 +3405,7 @@ function fitTall(){const im=body.querySelector(".cm-gal img");if(im){const f=()=
 function render(c){
   const i=CASES.indexOf(c);
   const sk=document.documentElement.dataset.skin,cy=sk==="cyber",hm=sk==="hail",mc=sk==="craft";
-  $("cmNum").textContent=`${cy?"Gig file":hm?"Experiment log":mc?"Build log":"Case file"} #${String(i+1).padStart(2,"0")}`;
+  $("cmNum").textContent=`${cy?"Gig file":hm?"Experiment log":mc?"Build log":sk==="converge"?"Project":"Case file"}${sk==="converge"?"":` #${String(i+1).padStart(2,"0")}`}`;
   const st=$("cmStatus");st.textContent=c.status;st.style.setProperty("--sc",CHIP[c.status]||"#96E0F7");
   $("cmPos").textContent=`${i+1} / ${CASES.length}`;
   const gap=c.gap!=null?`<div class="cm-gap"><div class="lbl">Calibration gap to an oracle, closed</div><div class="cm-track" style="--w:${c.gap}%"><div class="cm-fill"></div><div class="cm-val">${c.gap}%</div></div><div class="cm-ends"><span>Non-adapting</span><span>Oracle</span></div></div>`:"";
@@ -3396,8 +3419,8 @@ function render(c){
       <h2 class="cm-title cm-in" id="cmTitle">${c.title}</h2>
       <div class="cm-sub cm-in">${c.sub}</div>
       <dl class="cm-rows cm-in"><dt>Org</dt><dd>${c.org}</dd><dt>Dates</dt><dd>${c.dates}</dd><dt>Role</dt><dd>${c.role}</dd></dl>
-      <div class="cm-sec cm-in"><h4>&gt; ${cy?"The gig":hm?"The problem":"The mission"}</h4><p>${c.mission}</p></div>
-      <div class="cm-sec cm-in"><h4>&gt; ${c.builtLabel||"What I built"}</h4><ul>${c.built.map(b=>`<li>${b}</li>`).join("")}</ul></div>
+      <div class="cm-sec cm-in"><h4>${sk==="converge"?"":"&gt; "}${cy?"The gig":hm?"The problem":"The mission"}</h4><p>${c.mission}</p></div>
+      <div class="cm-sec cm-in"><h4>${sk==="converge"?"":"&gt; "}${c.builtLabel||"What I built"}</h4><ul>${c.built.map(b=>`<li>${b}</li>`).join("")}</ul></div>
       <div class="cm-stats cm-in">${c.stats.map(stat).join("")}</div>
       ${c.extra?`<p class="cm-extra cm-in">${c.extra}</p>`:""}
       <div class="cm-tags cm-in">${c.stack.map(t=>`<span>${t}</span>`).join("")}</div>
@@ -3416,7 +3439,7 @@ function countUp(){
 }
 const GLYPHS="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$/<>";
 function decode(el,delay){
-  if(!el||REDUCE)return;
+  if(!el||REDUCE||document.documentElement.dataset.skin==="converge")return;
   const final=el.textContent,dur=Math.min(520,140+final.length*16),start=performance.now()+delay;
   const scr=t=>t.replace(/\S/g,()=>GLYPHS[Math.random()*GLYPHS.length|0]);
   el.textContent=scr(final);
@@ -3567,7 +3590,7 @@ const MC_WORDS=["+1 XP","Mined!","Crafted!","Level up!","GG!","Block placed!","A
 const MC_COLS=[["#FFFF55","#3F3F15"],["#55FF55","#153F15"],["#FFFFFF","#3F3F3F"],["#55FFFF","#153F3F"]];
 let live=0;
 function pop(x,y){
-  if(live>5)return;live++;
+  if(live>5||document.documentElement.dataset.skin==="converge")return;live++;
   const sk=document.documentElement.dataset.skin,words=sk==="cyber"?CY_WORDS:sk==="hail"?HM_WORDS:sk==="craft"?MC_WORDS:WORDS,cols=sk==="cyber"?CY_COLS:sk==="hail"?HM_COLS:sk==="craft"?MC_COLS:COLS;
   const [c,bc]=cols[Math.floor(Math.random()*cols.length)];
   const s=document.createElement("div");s.className="pop-sfx";s.textContent=words[Math.floor(Math.random()*words.length)];
@@ -4734,7 +4757,7 @@ void main(){
 /* ---------- the switch: a web shot, then a pixel-block screen wipe into the other universe ---------- */
 const btn=$("skinBtn"),warp=$("warp");
 let busy=false;
-const menu=$("skinMenu"),NAMES={spider:"Spider-Verse",cyber:"Night City",hail:"Hail Mary",craft:"Overworld"};
+const menu=$("skinMenu"),NAMES={spider:"Spider-Verse",cyber:"Night City",hail:"Hail Mary",craft:"Overworld",converge:"Convergence"};
 function label(){
   btn.setAttribute("aria-label",`Universe: ${NAMES[skin()]}. Pick another`);
   menu.querySelectorAll("[data-skin-to]").forEach(b=>b.setAttribute("aria-checked",b.dataset.skinTo===skin()));
@@ -4774,6 +4797,7 @@ function announce(to){
   if(to==="cyber")ncSay("Universe: Earth-2077","Welcome to Night City, choom. Click the city, or hit Sandevistan.");
   else if(to==="hail")ncSay("Mission: Project Hail Mary","You're awake. Good. Engage the spin drive, or say hi in the translator down in Transmit.");
   else if(to==="craft")ncSay("World: Overworld","Survival mode. Click the world to break a block, and watch for the drone docking.");
+  else if(to==="converge")return; // the hero speaks for itself, and a toast would cover the tagline
   else ncSay("Universe: Spider-Verse","Back home.");
 }
 function jump(to){
@@ -4781,6 +4805,15 @@ function jump(to){
   fonts();
   if(REDUCE||ncLite()){apply(to);announce(to);return}
   busy=true;
+  if(to==="converge"){ // two skylines close over the page, then part on the new one
+    warp.innerHTML='<div class="cvw a"><img src="assets/img/converge/skyline.webp" alt=""></div><div class="cvw b"><img src="assets/img/converge/skyline.webp" alt=""></div>';warp.className="warp on to-cv";
+    const[a,b]=warp.children,im=a.firstChild,E="cubic-bezier(.7,0,.2,1)";let gone=false;
+    const run=()=>{if(gone)return;gone=true;
+      const mv=(e,s,x,y)=>e.animate([{transform:`translateY(${s*x}%)`},{transform:`translateY(${s*y}%)`}],{duration:720,easing:E,fill:"both"});
+      mv(b,1,102,0);mv(a,-1,102,0).onfinish=()=>{apply(to);scrollTo({top:0,behavior:"instant"});setTimeout(()=>{mv(b,1,0,102);mv(a,-1,0,102).onfinish=()=>{warp.className="warp";warp.innerHTML="";busy=false;announce(to)}},380)}};
+    a.style.transform="translateY(-102%)";b.style.transform="translateY(102%)";
+    im.decode?im.decode().then(run,run):run();setTimeout(run,1500);return;
+  }
   const toCy=to==="cyber",toHm=to==="hail",toMc=to==="craft",W=innerWidth,H=innerHeight,B=W<700?30:42,cols=Math.ceil(W/B),rows=Math.ceil(H/B);
   const bb=btn.getBoundingClientRect(),bx=bb.left+bb.width/2,by=bb.top+bb.height/2;
   const far=Math.hypot(Math.max(bx,W-bx),Math.max(by,H-by));
@@ -4838,5 +4871,6 @@ function jump(to){
 <script src="assets/js/pixel-world.js" defer></script>
 <script src="assets/js/hail-sim.js" defer></script>
 <script src="assets/js/craft-world.js" defer></script>
+<script src="assets/js/convergence.js" defer></script>
 </body>
 </html>

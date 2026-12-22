@@ -10,18 +10,19 @@ Static site built with HTML / CSS / JavaScript and hosted on GitHub Pages. No bu
 
 ### Themes
 
-Four universes. Every new visit lands in one of them at random; the **Universe** button in the header switches:
+Five universes. Every new visit lands in one of them at random; the **Universe** button in the header switches:
 
 - **Spider-Verse**: comic-book pages, a swinging spider, web shooting, a painted comic-book city in the hero, narration captions, and a comic back cover in the footer.
 - **Night City**: a Cyberpunk: Edgerunners style skin. The hero is a city painted in code (megabuildings, katakana neon, rain, flying cars, an elevated train, a hologram pyramid, a halftone moon) on a 120 BPM pulse. Click the city for an anime impact frame, or hit **Sandevistan** to slow time and smear everything into rainbow afterimages. Tap the NASA photo (or **Poster mode**) and it cracks into 13 wedges and becomes an animated Edgerunners-style poster: cel-shaded figure, flame halo, halftone, sunburst, flying low-poly shapes and tilted title rows, all in WebGL. The expensive image work is pre-baked into `assets/img/nasa-armstrong-er.png` so it runs live in the browser. The sections turn into Gigs, Builds and a Night City trace map, with netrunner extras: hex-code rain, quickhack overlays on Builds, a braindance HUD, a terminal contact box, and a playable Breach Protocol on the encrypted Summer 2027 gig.
 - **Hail Mary**: a Project Hail Mary skin styled after the iPhone Earth wallpaper. The hero is a photoreal Earth on true black (NASA Blue Marble, public domain, in `assets/img/hm-earth-day.webp`; baked city lights, clouds and ocean mask in `hm-earth-aux.webp`), lit by where the sun really is when the page loads, turning in time-lapse; drag to spin it. The Hail Mary leaves orbit on a dotted course to Tau Ceti, **Spin drive** burns to 1.5 g, tapping space brings a Beetle home, and location dots mark Honolulu and Edwards AFB. Frosted panels, pill buttons and Apple's system font (Inter elsewhere) throughout; Contact has an Eridian translator that turns your message into chords.
 - **Overworld**: a fan-made block-world skin in the style of a sandbox survival game, built from my Minecraft-style PDF portfolio. The hero is a floating voxel island that drifts like a title-screen panorama: voxel clouds pass over it with shadows, the RAAR mothership flies in and the drone docks under it (magnets!), I wave from the workshop door, XP orbs float up, and clicking the world breaks a block. Missions become a Quest log of world cards, Projects become Builds with isometric voxel scenes, and Contact asks you to join my server. Every texture, scene and sprite is drawn procedurally by `tools/craft/art.py` (no game assets); `python3 tools/craft/build_web.py` regenerates `assets/img/craft/`. Fonts: Press Start 2P and Jersey 15 (SIL OFL).
+- **Convergence**: a photo-led film title sequence with its own layout. The hero is one image cut into layers (inverted New York, sky, the real city, loose rocks): the upper city sinks by itself over about a minute, and scrolling pulls the two together until they meet in a wash of light. Clouds flow in WebGL, the falling debris is cut from the image, and the name goes from extra-wide to condensed as the gap closes (one variable font, Archivo). Work, projects and contact are built by `assets/js/convergence.js` from the text already in `index.html`, so edits there show up here too. Styles are in `assets/css/convergence.css`; image sources are in `assets/img/converge/CREDITS.md`.
 
-The switch plays a "multiverse jump" (a web shot, then a pixel-block screen wipe), and the choice sticks for the rest of the visit. Link straight to one with `?theme=spider`, `?theme=cyber`, `?theme=hail` or `?theme=craft`.
+The switch plays a "multiverse jump" (a web shot, then a pixel-block screen wipe), and the choice sticks for the rest of the visit. Link straight to one with `?theme=spider`, `?theme=cyber`, `?theme=hail`, `?theme=craft` or `?theme=converge`.
 
 ### Pixel worlds
 
-`assets/js/pixel-world.js` closes every section with a living pixel-art strip of the current universe, Terraria style, and perches pixel critters on the section titles:
+`assets/js/pixel-world.js` closes every section with a living pixel-art strip of the current universe, Terraria style, and perches pixel critters on the section titles (Convergence is photo-only and skips them):
 
 | Section | Spider-Verse | Night City | Overworld |
 |---|---|---|---|
