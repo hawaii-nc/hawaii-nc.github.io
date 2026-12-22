@@ -14,15 +14,15 @@
 [data-world=swing] .wd-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 [data-world=swing] .wd-btn.on:hover{background:var(--ink);border-color:var(--ink);color:#fff}
 /* over the film the header is white on blue; below it, ink on stone */
-@media (min-width:861px){[data-world=swing]:not(.wd-past) .header :is(.logo,.nav a){color:#fff;opacity:1}[data-world=swing]:not(.wd-past) .nav a:is(:hover,:focus-visible){color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}
+@media (min-width:861px){[data-world=swing]:not(.wd-past) .header :is(.logo,.nav a,.socials a){color:#fff;opacity:1}[data-world=swing]:not(.wd-past) .nav a:is(:hover,:focus-visible){color:#fff;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}}
 @media (max-width:860px){[data-world=swing]:not(.wd-past) .logo{color:#fff}[data-world=swing] .menu-btn{background:var(--glass)}}
 [data-world=swing] .skin-menu{box-shadow:0 20px 50px rgba(20,50,80,.28)}
 
 /* ---------- hero ---------- */
 [data-world=swing] .wd-stage{background:#7FB2DC}
-.sw-title{position:absolute;left:0;right:0;top:clamp(6.4rem,17vh,11rem);color:#fff;opacity:calc(1 - (var(--p,0) - .05)*11)}
-[data-world=swing] .wd-copy .sw-title h1{position:static;transform:none;opacity:1;text-align:left;margin:0 0 1.5rem -.04em;font:400 clamp(3.4rem,8.4vw,9.2rem)/.9 var(--fh);letter-spacing:-.035em}
-.sw-title h1 span{display:block}
+.sw-title{position:absolute;left:36vw;right:max(1.25rem,3vw);top:clamp(5.6rem,15vh,10rem);color:#fff;opacity:calc(1 - (var(--p,0) - .035)*13)}
+.sw-title .wrap{width:auto;margin:0}
+[data-world=swing] .wd-copy .sw-title h1{position:static;transform:none;opacity:1;text-align:left;margin:0 0 1.1rem -.05em;font:400 min(6.9vw,15vh)/.95 var(--fh);letter-spacing:-.035em;white-space:nowrap}
 .sw-title p{margin:0 0 1.7rem;max-width:25rem;font-size:clamp(1.1rem,1.5vw,1.4rem);line-height:1.38;text-shadow:0 0 18px rgba(12,44,84,.45)}
 .sw-title .wd-btn:not(.on){color:#fff;border-color:rgba(255,255,255,.75)}
 .sw-title .wd-btn:not(.on):hover{background:#fff;color:var(--ink)}
@@ -106,6 +106,7 @@ button.sw-stop,a.sw-stop{cursor:pointer}
 [data-world=swing] footer p{max-width:46rem;margin-inline:auto}
 
 /* ---------- tablet and phone ---------- */
+@media (max-aspect-ratio:4/5){.sw-title{left:calc((100% - var(--ww))/2);right:1.25rem;top:clamp(4.8rem,11vh,9rem)}[data-world=swing] .wd-copy .sw-title h1{font-size:min(17.5vw,12vh);line-height:.9;white-space:normal}.sw-title h1 span{display:block}}
 @media (max-width:1100px){.sw-sit figcaption{position:static;width:auto;margin:0;text-align:right;transform:none}.sw-sit{display:flex;flex-direction:column-reverse}.sw-sit figcaption{padding-bottom:.6rem}}
 @media (max-width:860px){
   .sw-intro .wrap{grid-template-columns:minmax(0,1fr)}.sw-intro figure{max-width:22rem}
@@ -118,8 +119,7 @@ button.sw-stop,a.sw-stop{cursor:pointer}
 }
 @media (max-width:600px){
   [data-world=swing] body{font-size:17px}
-  .sw-title{top:clamp(5rem,12vh,7rem)}[data-world=swing] .wd-copy .sw-title h1{font-size:clamp(3rem,16.5vw,5rem);margin-bottom:1rem}
-  .sw-title p{max-width:17rem;margin-bottom:1.2rem}
+  .sw-title{top:clamp(4.4rem,10.5vh,7rem)}[data-world=swing] .wd-copy .sw-title h1{font-size:min(17.5vw,9.4vh);margin-bottom:.8rem}.sw-title p{max-width:21rem;margin-bottom:1rem}
   .sw-map{width:min(270px,70vw)}
   .sw-hang{width:62vw;right:-4vw}
   .sw-contact .cap{left:1.25rem;right:1.25rem}

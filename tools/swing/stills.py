@@ -25,7 +25,7 @@ if name=='hang':
     for k in range(3):ph=ss_*2*np.pi/.011+k*2.094;v,fc=ck.tube(Q+(ax*np.cos(ph)[:,None]+bx*np.sin(ph)[:,None])*.00075,.00082,8);o=bpy.data.objects.new(f'cable{k}',tomesh(f'cable{k}',v,fc,{},M['steel']));col.objects.link(o)
 if name=='phone':
     # his phone: orange case, one lens, and the light of a conversation that is over
-    wl,wr,hc=d['wL'],d['wR'],d['hc'];fw=np.array([0,1.,.25]);c=(wl+wr)/2+np.array([0,.115,.17]);eye=hc+d['Rh']@np.array([0,.30,.02]);n=eye-c;n/=np.linalg.norm(n);up=np.array([0,0,1.])-n[2]*n;up/=np.linalg.norm(up);x=np.cross(up,n);R=np.stack([x,up,n],1)
+    wl,wr,hc=d['wL'],d['wR'],d['hc'];fw=np.array([0,1.,.25]);c=(wl+wr)/2+np.array([0,.085,.135]);eye=hc+d['Rh']@np.array([0,.30,.02]);n=eye-c;n/=np.linalg.norm(n);n=n*.6+np.array([0,-.62,.05]);n/=np.linalg.norm(n);up=np.array([0,0,1.])-n[2]*n;up/=np.linalg.norm(up);x=np.cross(up,n);R=np.stack([x,up,n],1)
     from sdf import *
     def slab(hx,hy,hz,r,z0,mat,h=.0055,cut=None):
         lo=np.array([-hx-.02,-hy-.02,-hz-.02]);p,_=grid(lo,-lo,h);w_=np.maximum(np.abs(p[...,:2])-[hx-r,hy-r],0);f=np.linalg.norm(w_,axis=-1)+np.minimum(np.maximum(np.abs(p[...,0])-(hx-r),np.abs(p[...,1])-(hy-r)),0)-r;b=.008;dz=np.abs(p[...,2])-hz;f=np.minimum(np.maximum(f+b,dz+b),0)+np.sqrt(np.maximum(f+b,0)**2+np.maximum(dz+b,0)**2)-b;v,fa=mc(f.astype(np.float32),lo,h);v=(np.asarray(v)+[0,0,z0])@R.T+c;o=bpy.data.objects.new('ck_ph',tomesh('ph',v.astype(np.float32),fa,{},mat));o.parent=e;col.objects.link(o)

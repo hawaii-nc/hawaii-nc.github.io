@@ -7,7 +7,7 @@ A={
  # one arm up, the rest of him given in to gravity
  'hang':P(root=(4,0,-7),spine=(-7,0,3),chest=(-9,0,5),head=(-8,-12,-10),hr=(.47,.16,1.34),er=(1,-.1,-.2),wup=(.9,.1,.3),grip=.9,hl=(-.43,.12,.26),el=(-1,-.6,.1),fl=(-.21,.17,-.22),fr=(.19,.05,-.25),kl=(-.15,1,.2),kr=(.15,1,.2),tl=-24,tr=-34,earl=.9,earr=.7,claw=0,sad=1.),
  # both paws on the phone
- 'phone':P(pel=(6,0,0),spine=(4,0,0),chest=(-2,0,0),head=(-38,4,6),hl=(-.17,.56,.27),hr=(.17,.56,.27),el=(-1,-.35,-.45),er=(1,-.35,-.45),fl=(-.24,.46,-.11),fr=(.25,.47,-.12),kl=(-.2,1,.5),kr=(.2,1,.5),tl=-8,tr=6,earl=.95,earr=.60,claw=1,grip=.7,wup=(.8,-.2,.8),sad=1.)}
+ 'phone':P(pel=(6,0,0),spine=(4,0,0),chest=(-2,0,0),head=(-45,4,6),hl=(-.155,.53,.40),hr=(.155,.53,.40),el=(-1,-.35,-.45),er=(1,-.35,-.45),fl=(-.24,.46,-.11),fr=(.25,.47,-.12),kl=(-.2,1,.5),kr=(.2,1,.5),tl=-8,tr=6,earl=.95,earr=.60,claw=1,grip=.7,wup=(.8,-.2,.8),sad=1.)}
 def make(n):
     parts,h,s=ck.build(A[n],fur=150000);d={f'{k}|{a}':x for k,v in parts.items() for a,x in {'v':v[0],'f':v[1],**{'@'+q:w for q,w in v[2].items()}}.items()};d.update(H=h[0],HC=h[1],HR=h[2],wL=s['wL'],wR=s['wR'],hc=s['hc'],Rh=s['Rh'])
     if n=='hang':

@@ -96,7 +96,7 @@ EYE=np.array([.172,.292,.050]);ER=.104;ED=np.array([.64,.76,.05]) # big, dark, a
 GOLD=(.50,.190,.062);DEEP=(.33,.115,.038);CREAM=(.83,.735,.60);DARK=(.115,.056,.029)
 def head(p,s=None):
     x=np.abs(p[...,0]);q=np.stack([x,p[...,1],p[...,2]],-1);f=ell(q,(0,-.02,.03),(.355,.36,.325));f=smin(f,ell(q,(.225,.10,-.135),(.180,.210,.165)),.10);f=smin(f,ell(q,(0,.300,-.060),(.132,.175,.105)),.085);f=smin(f,ell(q,(.056,.412,-.092),(.066,.060,.052)),.030);f=smin(f,ell(q,(0,.360,-.165),(.066,.070,.046)),.04)
-    f=smin(f,cap(q,np.array([.070,.292,.198]),np.array([.215,.262,.150]),.030,.022),.045) # brow ridge, higher in the middle
+    f=smin(f,cap(q,np.array([.066,.262,.222]),np.array([.232,.250,.128]),.026,.020),.045) # brow ridge, higher in the middle
     f=smax(f,-ell(q,EYE*[1.05,1.05,1.],(.102,.098,.098)),.028);return f
 def ear(p,side,droop):
     """a thin cupped disc; droop folds it out and down"""
@@ -109,9 +109,9 @@ def furcol(p,rng):
     k=np.clip(np.maximum.reduce([1-m,muz,under]),0,1)[:,None];top=np.clip((z-.10)/.22,0,1)[:,None]*.75;c=gold*(1-top)+deep*top;c=c*(1-k)+cream*k
     def mark(w,a):
         nonlocal c;w=np.clip(w,0,1)[:,None]*a;c=c*(1-w)+dark*w
-    mark(np.exp(-(x/(.030+.085*np.clip(.30-y,0,.7)))**2)*np.clip((z-.13+n)/.09,0,1)*np.clip((.34-y)/.08,0,1),.80)       # stripe over the crown and down the back
+    mark(np.exp(-(x/(.026+.10*np.clip(.20-y,0,.7)))**2)*np.clip((z-.18+n)/.09,0,1)*np.clip((.17-y)/.10,0,1),.80);k2=(np.exp(-(x/.055)**2)*np.exp(-((z-.17)/.07)**2)*(y>.12)*.6)[:,None];c=c*(1-k2)+cream*k2       # stripe over the crown and down the back
     mark(np.exp(-((z+.060+.40*(y-.02)+n)/.046)**2)*np.clip((x-.25)/.05,0,1)*np.clip((.22-y)/.08,0,1),.85)                # cheek flash
-    t_=np.clip((x-.060)/.165,0,1);mark(np.exp(-((z-(.222-.075*t_**1.2)+n*.4)/.019)**2)*np.clip((x-.045)/.02,0,1)*np.clip((.245-x)/.03,0,1)*(y>.10),.88)  # brows, tipped up in the middle
+    t_=np.clip((x-.060)/.165,0,1);mark(np.exp(-((z-(.248-.112*t_**1.1)+n*.3)/.021)**2)*np.clip((x-.045)/.02,0,1)*np.clip((.245-x)/.03,0,1)*(y>.08),.97)  # brows, tipped up in the middle
     de=L(np.stack([x,y,z],1)-EYE);mark(np.exp(-((de-ER)/.020)**2)*(z>-.02),.55);mark(np.exp(-((x-.235)**2+(y+.03)**2+(z-.27)**2)/.0085),.6)
     return c*np.exp(rng.normal(0,.13,(len(p),1)))
 def furcol_v1(p,rng):
@@ -135,7 +135,7 @@ def headfur(s,n=95000,seed=1):
     rng=np.random.default_rng(seed);v,f=hgeo();p=sample(v,f,int(n*1.18),rng);p,nr=proj(lambda q,_:head(q),p,None,3);x=np.abs(p[:,0]);de=L(np.stack([x,p[:,1],p[:,2]],1)-EYE);dn=L(p-np.array([0,.468,-.045]));keep=(de>ER*1.02)&(dn>.040)&~((p[:,2]<-.24)&(p[:,1]<.05)&(rng.random(len(p))<.5))
     p,nr=p[keep][:n],nr[keep][:n];x=np.abs(p[:,0]);nose=np.array([0,.485,-.035]);fl=p-nose;fl=U(fl-(fl*nr).sum(1,keepdims=True)*nr);ey=np.stack([np.sign(p[:,0])*EYE[0],np.full(len(p),EYE[1]),np.full(len(p),EYE[2])],1);r=p-ey;de=L(r);fl=U(fl+U(r)*np.exp(-de/.05)[:,None]*1.3);fl[:,2]-=.25*np.clip((x-.2)/.1,0,1)
     d=L(p-nose);ln=np.interp(d,[0,.10,.22,.40,.62,.9],[.026,.036,.062,.105,.125,.135])*np.interp(de,[.08,.13],[.45,1]);ln*=rng.uniform(.62,1.15,len(p));ln=np.where(rng.random(len(p))<.05,ln*1.3,ln)
-    t_=np.clip((x-.060)/.165,0,1);bw=np.exp(-((p[:,2]-(.222-.075*t_**1.2))/.024)**2)*np.clip((x-.045)/.02,0,1)*np.clip((.245-x)/.03,0,1)*(p[:,1]>.10);ln*=1+.55*bw;fl=U(fl+bw[:,None]*np.stack([-np.sign(p[:,0])*.9,0*x,1.1+0*x],1));c=grow(p,nr*(1+.5*bw)[:,None],fl,ln,rng);return c,furcol(p,rng),rng.uniform(.0021,.0032,len(p))
+    t_=np.clip((x-.060)/.165,0,1);bw=np.exp(-((p[:,2]-(.248-.112*t_**1.1))/.024)**2)*np.clip((x-.045)/.02,0,1)*np.clip((.245-x)/.03,0,1)*(p[:,1]>.08);ln*=1+.35*bw;fl=U(fl+bw[:,None]*np.stack([-np.sign(p[:,0])*.9,0*x,1.1+0*x],1));c=grow(p,nr*(1+.5*bw)[:,None],fl,ln,rng);return c,furcol(p,rng),rng.uniform(.0021,.0032,len(p))
 def STRAP(p):return .175+.115*np.clip(p[:,1]/.36,-1,1)
 def earparts(side,droop,rng,n=5200,back=0.):
     """ear in head space: a cupped leaf, thin, darker outside, pink inside; droop 0 upright .. 1 folded down"""
