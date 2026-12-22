@@ -11,4 +11,4 @@ Everything here runs outside the repository, in `/root/w`, with a stock Blender 
 7. `stillpose.py`, `stillcam.py`, `stills.py`, `stillcomp.py`: the three quiet moments further down the page.
 8. `pack.py`: WebP frames into `assets/img/swing/`.
 
-`queue.sh` runs the final frames from start to finish and skips whatever is already done.
+`plates.sh` renders the city and `queue2.sh` everything after it, frame by frame. Both skip whatever is already done.
