@@ -32,7 +32,7 @@ def frame(st,far,near,lt,out=None,seed=0,**k):
         p,s=dust();q=p-np.array([st["drift"][0],st["drift"][1],h]);
         if abs(h)<120:
             d=q@F;ok=d>1.2;q,d,s=q[ok],d[ok],s[ok];X=(q@Q/d/tw+1)*W/2-.5;Y=(H-(q@U)/d/tw*W)/2-.5;ok=(X>3)&(X<W-5)&(Y>3)&(Y<H-5);q,d,s,X,Y=q[ok],d[ok],s[ok],X[ok],Y[ok];r=np.linalg.norm(q,axis=1);ix,iy=np.floor(X).astype(int),np.floor(Y).astype(int);v=np.where(z>1e8,1e9,z)[iy,ix]>d;q,d,s,X,Y,r,ix,iy=[t[v] for t in(q,d,s,X,Y,r,ix,iy)]
-            pa=2*tw/W;px=s/(r*pa);rg=np.random.default_rng(1000+seed);fl=np.pi*np.minimum(px,2.2)**2*1.5*np.clip((r-4)/12,0,1);w=q/r[:,None];e=col(w@sA,eA,.80,.3)+col(w@sB,eB,.80,.3);gl=rg.random(len(px))**60*26;e=e*(1+gl)[:,None];sz=np.clip(px*.7,.50,1.5);im=np.zeros((H,W,3),f4) # a few facets catch a sun and flash
+            pa=2*tw/W;px=s/(r*pa);rg=np.random.default_rng(1000+seed);fl=np.pi*np.minimum(px,1.5)**2*.95*np.clip((r-7)/22,0,1);w=q/r[:,None];e=col(w@sA,eA,.84,.12)+col(w@sB,eB,.84,.12);gl=rg.random(len(px))**110*24;e=e*(1+gl)[:,None];sz=np.clip(px*.7,.50,1.5);im=np.zeros((H,W,3),f4) # a few facets catch a sun and flash
             for j in range(-5,7):
                 for i in range(-5,7):
                     d2=(ix+i-X)**2+(iy+j-Y)**2;g=np.exp(-d2/(2*sz*sz))/(2*np.pi*sz*sz);k2=(g*fl>3e-5)&(d2<27)
